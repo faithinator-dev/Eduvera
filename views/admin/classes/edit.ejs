@@ -25,21 +25,15 @@
 
 <body>
 
-<div class="admin-shell">
+<div class="dashboard-layout">
 
-    <%- include("../partials/sidebar", {
-        user,
-        school
-    }) %>
+    <%- include("../partials/sidebar", { user, school, activePage: "classes" }) %>
 
-    <main class="admin-main">
+    <main class="main-content">
 
-        <%- include("../partials/topbar", {
-            user,
-            school
-        }) %>
+        <%- include("../partials/topbar", { user, pageTitle: "Edit Class" }) %>
 
-        <section class="page-content">
+        <section class="dashboard-content">
 
             <div class="form-header">
 
@@ -269,6 +263,11 @@
     </main>
 
 </div>
+
+
+<div class="mobile-overlay" id="mobileOverlay"></div>
+
+<script src="/js/admin.js"></script>
 
 </body>
 </html>
