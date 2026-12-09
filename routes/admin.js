@@ -43,7 +43,7 @@ router.get(
                Get school statistics
             ------------------------------------------------- */
 
-      const [totalUsers, teachers, students, parents] = await Promise.all([
+      const [totalUsers, totalTeachers, totalStudents, totalParents] = await Promise.all([
         User.countDocuments({
           school: user.school,
         }),
@@ -67,9 +67,9 @@ router.get(
 
       const stats = {
         totalUsers,
-        teachers,
-        students,
-        parents,
+        totalTeachers,
+        totalStudents,
+        totalParents,
       };
 
       /* -------------------------------------------------
