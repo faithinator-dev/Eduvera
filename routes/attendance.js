@@ -551,12 +551,25 @@ router.get(
         .sort({ date: -1 })
         .lean();
 
+      const studentStats = {
+        present: records.filter((record) => record.status === "present").length,
+        absent: records.filter((record) => record.status === "absent").length,
+        late: records.filter((record) => record.status === "late").length,
+        excused: records.filter((record) => record.status === "excused").length,
+      };
+      const expected = studentStats.present + studentStats.absent + studentStats.late;
+      const attendanceRate = expected
+        ? Math.round(((studentStats.present + studentStats.late) / expected) * 100)
+        : 0;
+
       return res.render("admin/attendance/history", {
         title: "Student Attendance History — Eduvera",
         user: req.user,
         school: req.school,
         student,
         records,
+        studentStats,
+        attendanceRate,
         fromKey,
         toKey,
       });

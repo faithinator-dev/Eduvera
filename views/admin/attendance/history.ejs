@@ -23,6 +23,14 @@
         <span class="attendance-count"><%= records.length %> records</span>
       </div>
 
+      <div class="attendance-stat-grid report-stats">
+        <div class="attendance-stat"><span>Attendance rate</span><strong><%= attendanceRate %>%</strong><small>Present and late, excluding excused records</small></div>
+        <div class="attendance-stat"><span>Present</span><strong class="present"><%= studentStats.present %></strong></div>
+        <div class="attendance-stat"><span>Absent</span><strong class="absent"><%= studentStats.absent %></strong></div>
+        <div class="attendance-stat"><span>Late</span><strong class="late"><%= studentStats.late %></strong></div>
+        <div class="attendance-stat"><span>Excused</span><strong class="excused"><%= studentStats.excused %></strong></div>
+      </div>
+
       <form class="attendance-filter" method="GET" action="/admin/attendance/student/<%= student._id %>">
         <div><label for="historyFrom">From</label><input type="date" id="historyFrom" name="from" value="<%= fromKey %>"></div>
         <div><label for="historyTo">To</label><input type="date" id="historyTo" name="to" value="<%= toKey %>"></div>
