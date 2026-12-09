@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/teacher-portal.css">
+  <link rel="stylesheet" href="/css/timetable.css">
+</head>
+<body>
+<div class="dashboard-layout teacher-layout">
+  <aside class="sidebar teacher-sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="/teacher/dashboard" class="brand"><span class="brand-mark">E</span><span class="brand-text">Eduvera</span></a><button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">×</button></div>
+    <div class="school-mini"><div class="school-avatar"><%= school.name.charAt(0).toUpperCase() %></div><div class="school-mini-info"><strong><%= school.name %></strong><span>Teacher portal</span></div></div>
+    <nav class="sidebar-nav">
+      <p class="nav-label">MY WORKSPACE</p>
+      <a href="/teacher/dashboard" class="nav-item"><span class="nav-icon">⌂</span><span>Overview</span></a>
+      <p class="nav-label">ACADEMICS</p>
+      <a href="/teacher/timetable" class="nav-item active"><span class="nav-icon">▦</span><span>My timetable</span></a>
+      <a href="/teacher/attendance" class="nav-item"><span class="nav-icon">✓</span><span>Attendance</span></a>
+    </nav>
+    <div class="sidebar-bottom"><form action="/logout" method="POST"><button type="submit" class="logout-button"><span>↪</span> Sign out</button></form></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar teacher-topbar">
+      <div class="topbar-left"><button class="menu-button" id="menuButton" type="button" aria-label="Open navigation">☰</button><div class="page-heading"><span>TEACHER WORKSPACE</span><h1>My timetable</h1></div></div>
+      <div class="teacher-topbar-user"><span class="teacher-topbar-avatar"><%= user.firstName.charAt(0).toUpperCase() %></span><span><strong><%= user.firstName %> <%= user.lastName %></strong><small>Teacher</small></span></div>
+    </header>
+    <section class="dashboard-content teacher-dashboard-content timetable-content">
+      <div class="timetable-heading"><div><p class="eyebrow">WEEKLY TEACHING SCHEDULE</p><h2>My timetable</h2><p>Your assigned classes, subjects, lesson periods and rooms for <strong><%= academicSession %></strong>.</p></div><span class="timetable-period-count"><%= entries.length %> lessons this week</span></div>
+      <% if (!periods.length) { %><div class="timetable-empty"><span>▦</span><h3>No school periods configured</h3><p>Your school administrator needs to configure timetable periods before schedules can be displayed.</p></div>
+      <% } else { %>
+        <section class="timetable-grid-panel">
+          <div class="timetable-grid-heading"><div><h3>Weekly teaching schedule</h3><p>All lessons assigned to your account are shown here.</p></div></div>
+          <div class="timetable-grid-wrap">
+            <table class="timetable-grid teacher-timetable-grid">
+              <thead><tr><th class="period-column">Period</th><% days.forEach(day => { %><th><%= day.label %></th><% }) %></tr></thead>
+              <tbody>
+                <% periods.forEach(period => { %>
+                  <tr class="<%= period.isBreak ? 'break-row' : '' %>">
+                    <th class="period-cell"><strong><%= period.name %></strong><small><%= period.startTime %> – <%= period.endTime %></small><% if (period.isBreak) { %><span class="break-tag">BREAK</span><% } %></th>
+                    <% days.forEach(day => {
+                      const lesson = entries.find(item => item.period && item.period._id.toString() === period._id.toString() && item.dayOfWeek === day.key);
+                    %>
+                      <td>
+                        <% if (period.isBreak) { %><div class="timetable-break-cell">Break</div>
+                        <% } else if (lesson) { %>
+                          <div class="timetable-lesson teacher-lesson">
+                            <strong><%= lesson.subject?.name || "Subject unavailable" %></strong>
+                            <span><%= lesson.class ? lesson.class.name + (lesson.class.section ? " " + lesson.class.section : "") : "Class unavailable" %></span>
+                            <small><%= lesson.room || "Room not set" %></small>
+                          </div>
+                        <% } else { %><div class="timetable-no-lesson">—</div><% } %>
+                      </td>
+                    <% }) %>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      <% } %>
+      <% if (!entries.length) { %><div class="timetable-footnote">There are no lessons assigned to your account for the current academic session. Contact your administrator if you expect to see a timetable.</div><% } %>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

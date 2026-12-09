@@ -2,6 +2,7 @@ const express = require("express");
 
 const Subject = require("../models/Subject");
 const ClassSubject = require("../models/ClassSubject");
+const TimetableEntry = require("../models/TimetableEntry");
 const ClassModel = require("../models/Class");
 const User = require("../models/User");
 const School = require("../models/School");
@@ -375,6 +376,30 @@ router.post(
         });
       }
 
+      const nextStatus = req.body.status || "active";
+      if (nextStatus === "inactive") {
+        const currentSession = req.school.academicSession?.name || "2026/2027";
+        const scheduled = await TimetableEntry.exists({
+          school: req.user.school,
+          subject: req.params.id,
+          academicSession: currentSession,
+        });
+        if (scheduled) {
+          const currentSubject = await Subject.findOne({
+            _id: req.params.id,
+            school: req.user.school,
+          }).lean();
+          if (!currentSubject) return res.status(404).send("Subject not found.");
+          return res.status(409).render("admin/subjects/edit", {
+            title: "Edit Subject — Eduvera",
+            user: req.user,
+            school: req.school,
+            subject: { ...currentSubject, ...req.body },
+            error: "This subject has lessons in the current timetable. Remove or reschedule those lessons before making the subject inactive.",
+          });
+        }
+      }
+
       const subject = await Subject.findOneAndUpdate(
         {
           _id: req.params.id,
@@ -386,7 +411,7 @@ router.post(
           shortName: String(req.body.shortName || "").trim(),
           description: String(req.body.description || "").trim(),
           category: req.body.category || "core",
-          status: req.body.status || "active",
+          status: nextStatus,
         },
         {
           new: true,
@@ -569,6 +594,20 @@ router.post(
         teacherId = teacher._id;
       }
 
+      const scheduleExists = await TimetableEntry.exists({
+        school: req.user.school,
+        classSubject: assignment._id,
+      });
+
+      if (
+        scheduleExists &&
+        String(assignment.teacher || "") !== String(teacherId || "")
+      ) {
+        return res.redirect(
+          `/admin/subjects/${req.params.id}?assignmentError=timetable_in_use`,
+        );
+      }
+
       assignment.teacher = teacherId;
       await assignment.save();
 
@@ -593,8 +632,29 @@ router.post(
   loadSchool,
   async (req, res) => {
     try {
-      const removed = await ClassSubject.findOneAndDelete({
+      const existingAssignment = await ClassSubject.findOne({
         _id: req.params.assignmentId,
+        subject: req.params.id,
+        school: req.user.school,
+      });
+
+      if (!existingAssignment) {
+        return res.status(404).send("Subject assignment not found.");
+      }
+
+      const scheduleExists = await TimetableEntry.exists({
+        school: req.user.school,
+        classSubject: existingAssignment._id,
+      });
+
+      if (scheduleExists) {
+        return res.redirect(
+          `/admin/subjects/${req.params.id}?assignmentError=timetable_in_use`,
+        );
+      }
+
+      const removed = await ClassSubject.findOneAndDelete({
+        _id: existingAssignment._id,
         subject: req.params.id,
         school: req.user.school,
       });

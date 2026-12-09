@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/timetable.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "timetable" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: entry ? "Edit Timetable Lesson" : "Add Timetable Lesson" }) %>
+    <section class="dashboard-content timetable-content">
+      <a class="timetable-back-link" href="/admin/timetable<%= formData.classId ? '?classId=' + formData.classId : '' %>">← Back to timetable</a>
+      <div class="timetable-heading">
+        <div><p class="eyebrow">TIMETABLE PLANNER</p><h2><%= entry ? "Edit lesson" : "Schedule a lesson" %></h2><p>Choose an existing class-subject allocation. The allocated teacher will be assigned automatically.</p></div>
+      </div>
+      <% if (error) { %><div class="timetable-error"><%= error %></div><% } %>
+
+      <form method="GET" action="<%= entry ? '/admin/timetable/entries/' + entry._id + '/edit' : '/admin/timetable/entries/new' %>" class="timetable-class-picker">
+        <label for="classPicker">Class being scheduled</label>
+        <select id="classPicker" name="classId" required onchange="this.form.submit()">
+          <option value="">Choose a class</option>
+          <% classes.forEach(item => { %>
+            <option value="<%= item._id %>" <%= formData.classId && formData.classId.toString() === item._id.toString() ? "selected" : "" %>><%= item.name %><%= item.section ? " " + item.section : "" %> · <%= item.academicSession %></option>
+          <% }) %>
+        </select>
+        <noscript><button class="timetable-button secondary" type="submit">Load class</button></noscript>
+      </form>
+
+      <form method="POST" action="<%= entry ? '/admin/timetable/entries/' + entry._id : '/admin/timetable/entries' %>" class="timetable-form">
+        <input type="hidden" name="classId" value="<%= formData.classId || '' %>">
+        <div class="timetable-form-grid">
+          <div class="timetable-field">
+            <label for="classSubjectId">Subject and assigned teacher *</label>
+            <select name="classSubjectId" id="classSubjectId" required>
+              <option value="">Select an allocated subject</option>
+              <% assignments.forEach(item => { %>
+                <option value="<%= item._id %>" <%= formData.classSubjectId && formData.classSubjectId.toString() === item._id.toString() ? "selected" : "" %>><%= item.subject.name %> · <%= item.teacher.firstName %> <%= item.teacher.lastName %></option>
+              <% }) %>
+            </select>
+            <% if (formData.classId && !assignments.length) { %><small class="timetable-field-help">This class has no active subject allocations with active teachers. Assign the subject and teacher in Subject Management first.</small><% } %>
+          </div>
+          <div class="timetable-field">
+            <label for="dayOfWeek">School day *</label>
+            <select name="dayOfWeek" id="dayOfWeek" required>
+              <% days.forEach(day => { %><option value="<%= day.key %>" <%= (formData.dayOfWeek || days[0]?.key) === day.key ? "selected" : "" %>><%= day.label %></option><% }) %>
+            </select>
+          </div>
+          <div class="timetable-field">
+            <label for="periodId">Period *</label>
+            <select name="periodId" id="periodId" required>
+              <option value="">Select a lesson period</option>
+              <% periods.forEach(period => { %>
+                <option value="<%= period._id %>" <%= formData.periodId && formData.periodId.toString() === period._id.toString() ? "selected" : "" %>><%= period.name %> · <%= period.startTime %>–<%= period.endTime %></option>
+              <% }) %>
+            </select>
+            <% if (!periods.length) { %><small class="timetable-field-help">Create lesson periods in Timetable Settings before scheduling lessons.</small><% } %>
+          </div>
+          <div class="timetable-field">
+            <label for="room">Room / venue</label>
+            <input type="text" id="room" name="room" maxlength="80" placeholder="e.g. Science Lab 2" value="<%= formData.room || '' %>">
+          </div>
+          <div class="timetable-field full">
+            <label for="notes">Lesson notes</label>
+            <textarea id="notes" name="notes" rows="3" maxlength="500" placeholder="Optional notes for school staff"><%= formData.notes || '' %></textarea>
+          </div>
+        </div>
+
+        <div class="timetable-conflict-note">
+          <strong>Automatic conflict checks</strong>
+          <p>Eduvera checks class availability, teacher availability and room availability for the selected day, period and academic session. Overlapping school periods are blocked in settings.</p>
+        </div>
+        <div class="timetable-form-footer">
+          <a href="/admin/timetable<%= formData.classId ? '?classId=' + formData.classId : '' %>" class="timetable-button secondary">Cancel</a>
+          <button type="submit" class="timetable-button" <%= !formData.classId || !periods.length || !assignments.length ? 'disabled' : '' %>><%= entry ? "Save changes" : "Add to timetable" %></button>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

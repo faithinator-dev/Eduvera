@@ -5,6 +5,7 @@ const ClassSubject = require("../models/ClassSubject");
 const Student = require("../models/Student");
 const User = require("../models/User");
 const School = require("../models/School");
+const TimetableEntry = require("../models/TimetableEntry");
 
 const { protect, requireRole } = require("../middleware/auth");
 
@@ -470,6 +471,19 @@ router.post(
         return res
           .status(400)
           .send("Another class already uses this class code.");
+      }
+
+      if (status === "inactive") {
+        const scheduled = await TimetableEntry.exists({
+          school: req.user.school,
+          class: req.params.id,
+          academicSession: academicSession.trim(),
+        });
+        if (scheduled) {
+          return res.status(409).send(
+            "This class has timetable lessons in the selected academic session. Remove or reschedule those lessons before deactivating the class.",
+          );
+        }
       }
 
       let teacherId = null;

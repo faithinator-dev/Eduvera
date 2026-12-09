@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/timetable.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "timetable" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Timetable Settings" }) %>
+    <section class="dashboard-content timetable-content">
+      <a class="timetable-back-link" href="/admin/timetable">← Back to timetable planner</a>
+      <div class="timetable-heading"><div><p class="eyebrow">SCHOOL CONFIGURATION</p><h2>School days & periods</h2><p>Configure the days your school operates and the shared periods used by every class.</p></div></div>
+      <% if (saved) { %><div class="timetable-alert">Timetable settings saved successfully.</div><% } %>
+
+      <section class="timetable-settings-panel">
+        <div class="timetable-panel-heading"><div><h3>School days</h3><p>Choose which days appear in weekly class and teacher timetables.</p></div></div>
+        <form method="POST" action="/admin/timetable/settings/days" class="timetable-days-form">
+          <div class="timetable-day-options">
+            <% days.forEach(day => { %>
+              <label class="timetable-day-option"><input type="checkbox" name="schoolDays" value="<%= day.key %>" <%= selectedDays.includes(day.key) ? "checked" : "" %>><span><%= day.label %></span></label>
+            <% }) %>
+          </div>
+          <button type="submit" class="timetable-button">Save school days</button>
+        </form>
+      </section>
+
+      <section class="timetable-settings-panel">
+        <div class="timetable-panel-heading"><div><h3>Configured periods</h3><p>Lesson periods and breaks are shared across all classes. Times cannot overlap.</p></div><span><%= periods.length %> periods</span></div>
+        <% if (!periods.length) { %><div class="timetable-settings-empty">No periods yet. Add your first period below.</div><% } else { %>
+          <div class="timetable-period-list">
+            <% periods.forEach(period => { %>
+              <form method="POST" action="/admin/timetable/periods/<%= period._id %>" class="timetable-period-row">
+                <div class="period-order"><%= period.sortOrder %></div>
+                <div class="timetable-field"><label>Period name</label><input name="name" type="text" maxlength="60" value="<%= period.name %>" required></div>
+                <div class="timetable-field"><label>Start</label><input name="startTime" type="time" value="<%= period.startTime %>" required></div>
+                <div class="timetable-field"><label>End</label><input name="endTime" type="time" value="<%= period.endTime %>" required></div>
+                <div class="timetable-field"><label>Order</label><input name="sortOrder" type="number" min="1" value="<%= period.sortOrder %>" required></div>
+                <label class="timetable-break-toggle"><input type="checkbox" name="isBreak" <%= period.isBreak ? "checked" : "" %>><span>Break</span></label>
+                <div class="timetable-period-actions"><button type="submit" class="timetable-mini-button">Save</button></div>
+              </form>
+              <form method="POST" action="/admin/timetable/periods/<%= period._id %>/delete" class="timetable-delete-period" onsubmit="return confirm('Delete this period? Periods used by timetable lessons cannot be deleted.')"><button type="submit">Delete period</button></form>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="timetable-settings-panel">
+        <div class="timetable-panel-heading"><div><h3>Add a period</h3><p>Use the same time blocks throughout the school week. Mark recess or lunch as a break.</p></div></div>
+        <form method="POST" action="/admin/timetable/periods" class="timetable-period-create">
+          <div class="timetable-field"><label for="periodName">Period name *</label><input type="text" id="periodName" name="name" placeholder="e.g. Period 1" maxlength="60" required></div>
+          <div class="timetable-field"><label for="periodStart">Start time *</label><input type="time" id="periodStart" name="startTime" required></div>
+          <div class="timetable-field"><label for="periodEnd">End time *</label><input type="time" id="periodEnd" name="endTime" required></div>
+          <div class="timetable-field"><label for="periodOrder">Display order *</label><input type="number" id="periodOrder" name="sortOrder" min="1" value="<%= periods.length + 1 %>" required></div>
+          <label class="timetable-break-toggle"><input type="checkbox" name="isBreak"><span>Break period</span></label>
+          <button type="submit" class="timetable-button">Add period</button>
+        </form>
+      </section>
+      <p class="timetable-settings-note">A period can only be deleted when no lessons use it. A break period cannot contain lessons. Existing timetable entries are kept when a class or teacher assignment is later edited, so review schedules after changing school allocations.</p>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>
