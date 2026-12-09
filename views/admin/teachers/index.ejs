@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="/css/teachers.css">
+</head>
+<body>
+<div class="dashboard-layout">
+    <%- include("../partials/sidebar", { user, school, activePage: "teachers" }) %>
+    <main class="main-content">
+        <%- include("../partials/topbar", { user, pageTitle: "Teachers" }) %>
+        <section class="dashboard-content">
+            <div class="teacher-page-header">
+                <div>
+                    <p class="eyebrow">SCHOOL MANAGEMENT</p>
+                    <h2>Teacher directory</h2>
+                    <p class="page-description">Manage staff accounts, employment details, class leadership and subject allocations.</p>
+                </div>
+                <a href="/admin/teachers/new" class="teacher-primary-btn">+ Add teacher</a>
+            </div>
+
+            <% if (created) { %><div class="teacher-alert success">Teacher account created successfully.</div><% } %>
+            <% if (updated) { %><div class="teacher-alert success">Teacher profile updated successfully.</div><% } %>
+            <% if (statusChanged) { %><div class="teacher-alert success">Teacher account status updated.</div><% } %>
+
+            <div class="teacher-summary-grid">
+                <article class="teacher-summary-card"><span>Total teachers</span><strong><%= totalTeachers %></strong><small>Staff accounts in this school</small></article>
+                <article class="teacher-summary-card"><span>Active</span><strong><%= activeTeachers %></strong><small>Can sign in and receive assignments</small></article>
+                <article class="teacher-summary-card"><span>Inactive</span><strong><%= inactiveTeachers %></strong><small>Access currently disabled</small></article>
+            </div>
+
+            <section class="teacher-panel">
+                <div class="teacher-panel-toolbar">
+                    <div><h3>All teachers</h3><span><%= totalTeachers %> staff accounts</span></div>
+                    <label class="teacher-search">
+                        <span aria-hidden="true">⌕</span>
+                        <input type="search" id="teacherSearch" placeholder="Search name, email, staff ID or department">
+                    </label>
+                </div>
+
+                <% if (!teachers.length) { %>
+                    <div class="teacher-empty">
+                        <div class="teacher-empty-icon">◉</div>
+                        <h3>No teachers added yet</h3>
+                        <p>Create a teacher account to start assigning staff to classes and subjects.</p>
+                        <a href="/admin/teachers/new" class="teacher-primary-btn">Add first teacher</a>
+                    </div>
+                <% } else { %>
+                    <div class="teacher-table-wrap">
+                        <table class="teacher-table">
+                            <thead>
+                                <tr><th>Teacher</th><th>Staff ID</th><th>Department</th><th>Class roles</th><th>Subjects</th><th>Status</th><th></th></tr>
+                            </thead>
+                            <tbody id="teacherTableBody">
+                                <% teachers.forEach(teacher => { %>
+                                    <tr data-search="<%= [teacher.firstName, teacher.lastName, teacher.email, teacher.profile?.employeeId, teacher.profile?.department, teacher.profile?.designation].filter(Boolean).join(' ').toLowerCase() %>">
+                                        <td>
+                                            <a href="/admin/teachers/<%= teacher._id %>" class="teacher-name-cell">
+                                                <span class="teacher-avatar"><%= teacher.firstName.charAt(0).toUpperCase() %></span>
+                                                <span><strong><%= teacher.firstName %> <%= teacher.lastName %></strong><small><%= teacher.email %></small></span>
+                                            </a>
+                                        </td>
+                                        <td><%= teacher.profile?.employeeId || "—" %></td>
+                                        <td><%= teacher.profile?.department || "Not set" %></td>
+                                        <td><%= teacher.classCount %></td>
+                                        <td><%= teacher.subjectCount %></td>
+                                        <td><span class="teacher-status <%= teacher.isActive ? "active" : "inactive" %>"><%= teacher.isActive ? "Active" : "Inactive" %></span></td>
+                                        <td><a class="teacher-table-link" href="/admin/teachers/<%= teacher._id %>">View →</a></td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="teacher-empty teacher-no-results" id="teacherNoResults" hidden><h3>No matching teachers</h3><p>Try another name, email or staff detail.</p></div>
+                <% } %>
+            </section>
+        </section>
+    </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+<script src="/js/teachers.js"></script>
+</body>
+</html>
