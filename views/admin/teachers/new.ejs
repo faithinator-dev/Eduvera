@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="/css/teachers.css">
+</head>
+<body>
+<div class="dashboard-layout">
+    <%- include("../partials/sidebar", { user, school, activePage: "teachers" }) %>
+    <main class="main-content">
+        <%- include("../partials/topbar", { user, pageTitle: "Add Teacher" }) %>
+        <section class="dashboard-content">
+            <div class="teacher-page-header compact">
+                <div><a href="/admin/teachers" class="teacher-back-link">← Teachers</a><h2>Add a teacher</h2><p class="page-description">Create the staff login and employment profile.</p></div>
+            </div>
+
+            <% if (typeof error !== "undefined" && error) { %><div class="teacher-alert error"><%= error %></div><% } %>
+
+            <form action="/admin/teachers" method="POST" class="teacher-form">
+                <section class="teacher-form-section">
+                    <div class="teacher-form-heading"><span>01</span><div><h3>Personal and account details</h3><p>These details identify the teacher and provide their sign-in account.</p></div></div>
+                    <div class="teacher-form-grid">
+                        <div class="teacher-field"><label for="firstName">First name <b>*</b></label><input id="firstName" name="firstName" required maxlength="60" value="<%= formData.firstName || '' %>"></div>
+                        <div class="teacher-field"><label for="lastName">Last name <b>*</b></label><input id="lastName" name="lastName" required maxlength="60" value="<%= formData.lastName || '' %>"></div>
+                        <div class="teacher-field"><label for="email">Email address <b>*</b></label><input id="email" name="email" type="email" required autocomplete="email" value="<%= formData.email || '' %>"></div>
+                        <div class="teacher-field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" value="<%= formData.phone || '' %>"></div>
+                        <div class="teacher-field"><label for="password">Initial password <b>*</b></label><input id="password" name="password" type="password" minlength="8" required autocomplete="new-password"><small>At least 8 characters. The teacher can change it later when password management is added.</small></div>
+                        <div class="teacher-field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password"></div>
+                    </div>
+                </section>
+
+                <section class="teacher-form-section">
+                    <div class="teacher-form-heading"><span>02</span><div><h3>Employment information</h3><p>Used for the school's internal staff records.</p></div></div>
+                    <div class="teacher-form-grid">
+                        <div class="teacher-field"><label for="employeeId">Staff ID</label><input id="employeeId" name="employeeId" maxlength="30" placeholder="e.g. TCH-001" value="<%= formData.employeeId || '' %>"></div>
+                        <div class="teacher-field"><label for="designation">Designation</label><input id="designation" name="designation" maxlength="80" placeholder="Subject Teacher" value="<%= formData.designation || 'Teacher' %>"></div>
+                        <div class="teacher-field"><label for="department">Department</label><input id="department" name="department" maxlength="80" placeholder="Sciences" value="<%= formData.department || '' %>"></div>
+                        <div class="teacher-field"><label for="qualification">Highest qualification</label><input id="qualification" name="qualification" maxlength="120" placeholder="B.Ed. Mathematics" value="<%= formData.qualification || '' %>"></div>
+                        <div class="teacher-field"><label for="specialization">Specialization</label><input id="specialization" name="specialization" maxlength="120" placeholder="Mathematics education" value="<%= formData.specialization || '' %>"></div>
+                        <div class="teacher-field"><label for="employmentType">Employment type</label><select id="employmentType" name="employmentType"><option value="full_time" <%= (formData.employmentType || "full_time") === "full_time" ? "selected" : "" %>>Full-time</option><option value="part_time" <%= formData.employmentType === "part_time" ? "selected" : "" %>>Part-time</option><option value="contract" <%= formData.employmentType === "contract" ? "selected" : "" %>>Contract</option></select></div>
+                        <div class="teacher-field"><label for="hireDate">Date hired</label><input id="hireDate" name="hireDate" type="date" value="<%= formData.hireDate || '' %>"></div>
+                        <div class="teacher-field full"><label for="address">Address</label><input id="address" name="address" maxlength="250" value="<%= formData.address || '' %>"></div>
+                        <div class="teacher-field full"><label for="notes">Internal notes</label><textarea id="notes" name="notes" rows="3" maxlength="1000"><%= formData.notes || '' %></textarea></div>
+                    </div>
+                </section>
+
+                <div class="teacher-form-actions"><a href="/admin/teachers" class="teacher-secondary-btn">Cancel</a><button type="submit" class="teacher-primary-btn">Create teacher account</button></div>
+            </form>
+        </section>
+    </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>
