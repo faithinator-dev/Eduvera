@@ -253,12 +253,29 @@ router.get(
         return res.status(404).send("Subject not found.");
       }
 
+      const allocatedClassSessions = new Set(
+        assignments
+          .filter((item) => item.class)
+          .map(
+            (item) =>
+              `${item.class._id.toString()}:${item.academicSession}`,
+          ),
+      );
+
+      const availableClasses = classes.filter(
+        (classItem) =>
+          !allocatedClassSessions.has(
+            `${classItem._id.toString()}:${classItem.academicSession}`,
+          ),
+      );
+
       return res.render(
         "admin/subjects/view",
         subjectPageData(req, subject, {
           title: `${subject.name} — Eduvera`,
           assignments,
-          classes,
+          classes: availableClasses,
+          hasActiveClasses: classes.length > 0,
           teachers,
           assigned: req.query.assigned === "1",
           assignmentUpdated: req.query.assignmentUpdated === "1",
@@ -455,6 +472,12 @@ router.post(
       ]);
 
       if (!subject) return res.status(404).send("Subject not found.");
+
+      if (subject.status !== "active") {
+        return res.redirect(
+          `/admin/subjects/${subject._id}?assignmentError=inactive_subject`,
+        );
+      }
 
       if (!classDoc) {
         return res.redirect(
