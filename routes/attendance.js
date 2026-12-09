@@ -17,9 +17,12 @@ const clean = (value) => String(value || "").trim();
 
 const todayKey = () => new Date().toISOString().slice(0, 10);
 
-const isDateKey = (value) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(String(value || "")) &&
-  !Number.isNaN(new Date(String(value) + "T00:00:00.000Z").getTime());
+const isDateKey = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return false;
+  const parsed = new Date(String(value) + "T00:00:00.000Z");
+  return !Number.isNaN(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 10) === String(value);
+};
 
 const toUtcDate = (value) => new Date(value + "T00:00:00.000Z");
 
@@ -464,7 +467,8 @@ router.get(
         dayRow.total += 1;
       });
 
-      const classRows = allClasses.map((classDoc) => {
+      const comparisonClasses = selectedClass ? [selectedClass] : allClasses;
+      const classRows = comparisonClasses.map((classDoc) => {
         const id = classDoc._id.toString();
         return classMap.get(id) || {
           id,
