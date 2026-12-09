@@ -57,8 +57,6 @@
                     <div class="subject-inline-empty"><strong>No active classes available</strong><p>Create or activate a class before assigning this subject.</p><a href="/admin/classes" class="subject-table-link">Open Class Management →</a></div>
                 <% } else if (!classes.length) { %>
                     <div class="subject-inline-empty"><strong>All active classes already have this subject</strong><p>There are no remaining class allocations to create.</p><a href="#class-allocations" class="subject-table-link">Review allocations ↓</a></div>
-                <% } else if (subject.status !== "active") { %>
-                    <div class="subject-inline-empty"><strong>This subject is inactive</strong><p>Activate it before assigning it to a class.</p></div>
                 <% } else { %>
                     <form action="/admin/subjects/<%= subject._id %>/assignments" method="POST" class="subject-assignment-form">
                         <div class="subject-field"><label for="classId">Class</label><select name="classId" id="classId" required><option value="">Select a class</option><% classes.forEach(classItem => { %><option value="<%= classItem._id %>"><%= classItem.name %><%= classItem.section ? " " + classItem.section : "" %> · <%= classItem.academicSession %></option><% }) %></select></div>
