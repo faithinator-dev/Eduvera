@@ -473,15 +473,38 @@ router.post(
           .send("Another class already uses this class code.");
       }
 
+      const currentClass = await ClassModel.findOne({
+        _id: req.params.id,
+        school: req.user.school,
+      }).select("academicSession status");
+
+      if (!currentClass) {
+        return res.status(404).send("Class not found.");
+      }
+
+      const hasTimetableEntries = await TimetableEntry.exists({
+        school: req.user.school,
+        class: currentClass._id,
+      });
+
+      if (
+        hasTimetableEntries &&
+        currentClass.academicSession !== academicSession.trim()
+      ) {
+        return res.status(409).send(
+          "This class has timetable entries. Remove or archive its lessons before changing the academic session.",
+        );
+      }
+
       if (status === "inactive") {
         const scheduled = await TimetableEntry.exists({
           school: req.user.school,
           class: req.params.id,
-          academicSession: academicSession.trim(),
+          academicSession: currentClass.academicSession,
         });
         if (scheduled) {
           return res.status(409).send(
-            "This class has timetable lessons in the selected academic session. Remove or reschedule those lessons before deactivating the class.",
+            "This class has timetable lessons in the current academic session. Remove or reschedule those lessons before deactivating the class.",
           );
         }
       }

@@ -55,7 +55,7 @@
           <div class="timetable-field"><label for="periodName">Period name *</label><input type="text" id="periodName" name="name" placeholder="e.g. Period 1" maxlength="60" required></div>
           <div class="timetable-field"><label for="periodStart">Start time *</label><input type="time" id="periodStart" name="startTime" required></div>
           <div class="timetable-field"><label for="periodEnd">End time *</label><input type="time" id="periodEnd" name="endTime" required></div>
-          <div class="timetable-field"><label for="periodOrder">Display order *</label><input type="number" id="periodOrder" name="sortOrder" min="1" value="<%= periods.length + 1 %>" required></div>
+          <div class="timetable-field"><label for="periodOrder">Display order *</label><input type="number" id="periodOrder" name="sortOrder" min="1" value="<%= periods.reduce((max, period) => Math.max(max, period.sortOrder), 0) + 1 %>" required></div>
           <label class="timetable-break-toggle"><input type="checkbox" name="isBreak"><span>Break period</span></label>
           <button type="submit" class="timetable-button">Add period</button>
         </form>
