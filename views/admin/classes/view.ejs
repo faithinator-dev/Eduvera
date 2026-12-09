@@ -233,6 +233,57 @@
             </div>
 
 
+            <div class="students-panel class-subjects-panel">
+
+                <div class="students-panel-heading">
+                    <div>
+                        <h2>Subjects</h2>
+                        <p>Subjects offered to this class and their allocated teachers.</p>
+                    </div>
+                    <a href="/admin/subjects" class="class-edit-btn">Manage subjects</a>
+                </div>
+
+                <% if (!classSubjects.length) { %>
+                    <div class="empty-class-state compact">
+                        <div class="empty-icon">◈</div>
+                        <h2>No subjects assigned</h2>
+                        <p>Open Subject Management to add subjects to this class.</p>
+                        <a href="/admin/subjects" class="class-primary-btn">Open subjects</a>
+                    </div>
+                <% } else { %>
+                    <div class="student-table-wrap">
+                        <table class="class-student-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Code</th>
+                                    <th>Teacher</th>
+                                    <th>Academic session</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% classSubjects.forEach(item => { %>
+                                    <tr>
+                                        <td>
+                                            <strong><%= item.subject?.name || "Subject unavailable" %></strong>
+                                        </td>
+                                        <td><%= item.subject?.code || "—" %></td>
+                                        <td><%= item.teacher ? item.teacher.firstName + " " + item.teacher.lastName : "Not assigned" %></td>
+                                        <td><%= item.academicSession %></td>
+                                        <td>
+                                            <span class="status-pill <%= item.status %>"><%= item.status %></span>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+
+            </div>
+
+
             <div class="students-panel">
 
                 <div class="students-panel-heading">

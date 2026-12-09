@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="/css/subjects.css">
+</head>
+<body>
+<div class="dashboard-layout">
+    <%- include("../partials/sidebar", { user, school, activePage: "subjects" }) %>
+    <main class="main-content">
+        <%- include("../partials/topbar", { user, pageTitle: "Subjects" }) %>
+        <section class="dashboard-content">
+            <div class="subject-page-header">
+                <div>
+                    <p class="eyebrow">ACADEMIC SETUP</p>
+                    <h2>Subject catalogue</h2>
+                    <p class="page-description">Create subjects once, then offer them to classes and assign teachers.</p>
+                </div>
+                <a href="/admin/subjects/new" class="subject-primary-btn">+ Add subject</a>
+            </div>
+            <% if (created) { %><div class="subject-alert success">Subject created successfully.</div><% } %>
+            <% if (updated) { %><div class="subject-alert success">Subject updated successfully.</div><% } %>
+            <% if (deleted) { %><div class="subject-alert success">Subject deleted successfully.</div><% } %>
+
+            <div class="subject-summary-grid">
+                <article class="subject-summary-card"><span>Subjects in catalogue</span><strong><%= subjects.length %></strong><small>All school subjects</small></article>
+                <article class="subject-summary-card"><span>Active subjects</span><strong><%= activeSubjects %></strong><small>Available for class allocation</small></article>
+                <article class="subject-summary-card"><span>Class allocations</span><strong><%= totalAssignments %></strong><small>Active subject-to-class links</small></article>
+            </div>
+
+            <section class="subject-panel">
+                <div class="subject-panel-toolbar">
+                    <div><h3>All subjects</h3><span><%= subjects.length %> in your catalogue</span></div>
+                    <label class="subject-search"><span aria-hidden="true">⌕</span><input id="subjectSearch" type="search" placeholder="Search by name, code or category"></label>
+                </div>
+                <% if (!subjects.length) { %>
+                    <div class="subject-empty">
+                        <div class="subject-empty-icon">◈</div>
+                        <h3>Your subject catalogue is empty</h3>
+                        <p>Add your school's first subject. You can assign it to classes and teachers afterward.</p>
+                        <a href="/admin/subjects/new" class="subject-primary-btn">Add first subject</a>
+                    </div>
+                <% } else { %>
+                    <div class="subject-table-wrap">
+                        <table class="subject-table">
+                            <thead><tr><th>Subject</th><th>Code</th><th>Category</th><th>Class allocations</th><th>Status</th><th></th></tr></thead>
+                            <tbody id="subjectTableBody">
+                                <% subjects.forEach(subject => { %>
+                                    <tr data-search="<%= [subject.name, subject.code, subject.shortName, subject.category].join(' ').toLowerCase() %>">
+                                        <td>
+                                            <a class="subject-name-cell" href="/admin/subjects/<%= subject._id %>">
+                                                <span class="subject-mark"><%= subject.name.charAt(0).toUpperCase() %></span>
+                                                <span><strong><%= subject.name %></strong><small><%= subject.shortName || "No abbreviation" %></small></span>
+                                            </a>
+                                        </td>
+                                        <td><span class="subject-code"><%= subject.code %></span></td>
+                                        <td><span class="subject-category"><%= subject.category %></span></td>
+                                        <td><%= subject.assignmentCount %></td>
+                                        <td><span class="subject-status <%= subject.status %>"><%= subject.status %></span></td>
+                                        <td><a class="subject-table-link" href="/admin/subjects/<%= subject._id %>">Manage →</a></td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="subject-empty subject-no-results" id="subjectNoResults" hidden><h3>No matching subjects</h3><p>Try a different name, code or category.</p></div>
+                <% } %>
+            </section>
+        </section>
+    </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+<script src="/js/subjects.js"></script>
+</body>
+</html>

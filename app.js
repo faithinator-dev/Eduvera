@@ -9,6 +9,7 @@ const authRoutes = require("./routes/auth");
 const adminRoutes = require("./routes/admin");
 const studentRoutes = require("./routes/students");
 const classRoutes = require("./routes/classes");
+const subjectRoutes = require("./routes/subjects");
 
 const app = express();
 
@@ -45,6 +46,8 @@ app.use("/admin", adminRoutes);
 app.use("/admin", studentRoutes);
 
 app.use("/admin", classRoutes);
+
+app.use("/admin", subjectRoutes);
 
 app.use((req, res) => {
   res.status(404).send("Page not found");
