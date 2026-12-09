@@ -1,0 +1,260 @@
+.teacher-sidebar .sidebar-nav {
+    flex: 1;
+}
+
+.teacher-nav-disabled {
+    cursor: default;
+    opacity: .58;
+}
+
+.teacher-topbar {
+    justify-content: space-between;
+}
+
+.teacher-topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.teacher-topbar-user > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.teacher-topbar-user strong {
+    color: #344054;
+    font-size: 11px;
+}
+
+.teacher-topbar-user small {
+    color: #98a2b3;
+    font-size: 9px;
+}
+
+.teacher-topbar-avatar {
+    display: grid;
+    width: 35px;
+    height: 35px;
+    place-items: center;
+    border-radius: 11px;
+    background: #f2f4f7;
+    border: 1px solid #eaecf0;
+    color: #344054;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.teacher-dashboard-content {
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.teacher-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.teacher-welcome h2 {
+    margin: 5px 0 7px;
+    color: #101828;
+    font-size: 27px;
+    letter-spacing: -.8px;
+}
+
+.teacher-welcome p:not(.eyebrow) {
+    color: #667085;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.teacher-session-card {
+    min-width: 175px;
+    padding: 14px 17px;
+    border: 1px solid #eaecf0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.teacher-session-card span,
+.teacher-session-card strong {
+    display: block;
+}
+
+.teacher-session-card span {
+    margin-bottom: 6px;
+    color: #98a2b3;
+    font-size: 9px;
+}
+
+.teacher-session-card strong {
+    color: #101828;
+    font-size: 13px;
+}
+
+.teacher-portal-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.teacher-portal-stats article {
+    min-width: 0;
+    padding: 17px 19px;
+    border: 1px solid #eaecf0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.teacher-portal-stats span,
+.teacher-portal-stats small {
+    display: block;
+    color: #98a2b3;
+    font-size: 9px;
+}
+
+.teacher-portal-stats strong {
+    display: block;
+    margin: 8px 0 5px;
+    color: #101828;
+    font-size: 25px;
+}
+
+.teacher-portal-panel {
+    margin-bottom: 17px;
+    overflow: hidden;
+    border: 1px solid #eaecf0;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04);
+}
+
+.teacher-portal-panel-heading {
+    padding: 17px 19px;
+    border-bottom: 1px solid #eaecf0;
+}
+
+.teacher-portal-panel-heading h3 {
+    margin-bottom: 4px;
+    color: #101828;
+    font-size: 14px;
+}
+
+.teacher-portal-panel-heading p {
+    color: #98a2b3;
+    font-size: 10px;
+}
+
+.teacher-portal-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.teacher-portal-table {
+    width: 100%;
+    min-width: 570px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.teacher-portal-table th {
+    padding: 12px 17px;
+    background: #fcfcfd;
+    border-bottom: 1px solid #eaecf0;
+    color: #667085;
+    font-size: 9px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+
+.teacher-portal-table td {
+    padding: 13px 17px;
+    border-bottom: 1px solid #f2f4f7;
+    color: #475467;
+    font-size: 11px;
+}
+
+.teacher-portal-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.teacher-portal-table td strong,
+.teacher-portal-table td small {
+    display: block;
+}
+
+.teacher-portal-table td strong {
+    color: #101828;
+    font-size: 11px;
+}
+
+.teacher-portal-table td small {
+    margin-top: 3px;
+    color: #98a2b3;
+    font-size: 9px;
+}
+
+.teacher-portal-status {
+    display: inline-flex;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: #f2f4f7;
+    color: #475467;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.teacher-portal-status.active {
+    background: #ecfdf3;
+    color: #027a48;
+}
+
+.teacher-portal-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 25px 20px;
+}
+
+.teacher-portal-empty strong {
+    color: #344054;
+    font-size: 11px;
+}
+
+.teacher-portal-empty span {
+    color: #98a2b3;
+    font-size: 10px;
+}
+
+.teacher-portal-note {
+    padding: 5px 0 12px;
+    color: #98a2b3;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+@media (max-width: 750px) {
+    .teacher-welcome {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .teacher-session-card {
+        width: 100%;
+    }
+
+    .teacher-portal-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .teacher-topbar-user > span:last-child {
+        display: none;
+    }
+}
