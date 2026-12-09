@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/attendance.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "attendance" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Attendance" }) %>
+    <section class="dashboard-content attendance-content">
+      <div class="attendance-heading">
+        <div>
+          <p class="eyebrow">ACADEMIC MANAGEMENT</p>
+          <h2>Attendance</h2>
+          <p>Take daily registers, review class attendance and track student participation.</p>
+        </div>
+        <a class="attendance-button attendance-button-secondary" href="/admin/attendance/reports">View reports <span>→</span></a>
+      </div>
+
+      <% if (saved) { %>
+        <div class="attendance-alert success">Attendance was saved successfully.</div>
+      <% } %>
+
+      <form class="attendance-filter" method="GET" action="/admin/attendance">
+        <div>
+          <label for="attendanceDate">Register date</label>
+          <input type="date" id="attendanceDate" name="date" value="<%= dateKey %>" required>
+        </div>
+        <button class="attendance-button" type="submit">Load classes</button>
+      </form>
+
+      <div class="attendance-section-heading">
+        <div>
+          <h3>Active classes</h3>
+          <p>Select a class to open its daily register for <strong><%= dateKey %></strong>.</p>
+        </div>
+        <span class="attendance-count"><%= classes.length %> classes</span>
+      </div>
+
+      <% if (!classes.length) { %>
+        <div class="attendance-empty">
+          <span class="attendance-empty-icon">✓</span>
+          <h3>No active classes yet</h3>
+          <p>Create and activate a class before taking attendance.</p>
+          <a href="/admin/classes/new" class="attendance-button">Create a class</a>
+        </div>
+      <% } else { %>
+        <div class="attendance-table-wrap">
+          <table class="attendance-table">
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Class teacher</th>
+                <th>Present</th>
+                <th>Absent</th>
+                <th>Late</th>
+                <th>Excused</th>
+                <th>Recorded</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% classes.forEach(item => { %>
+                <tr>
+                  <td>
+                    <strong><%= item.name %><%= item.section ? " " + item.section : "" %></strong>
+                    <small><%= item.code %> · <%= item.academicSession %></small>
+                  </td>
+                  <td><%= item.classTeacher ? item.classTeacher.firstName + " " + item.classTeacher.lastName : "Not assigned" %></td>
+                  <td><span class="attendance-number present"><%= item.summary.present %></span></td>
+                  <td><span class="attendance-number absent"><%= item.summary.absent %></span></td>
+                  <td><span class="attendance-number late"><%= item.summary.late %></span></td>
+                  <td><span class="attendance-number excused"><%= item.summary.excused %></span></td>
+                  <td><%= item.summary.total %></td>
+                  <td><a class="attendance-table-link" href="/admin/attendance/class/<%= item._id %>?date=<%= dateKey %>">Open register →</a></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+      <p class="attendance-footnote">The recorded count includes students with a saved status for the selected date. Excused students are excluded from the attendance-rate denominator in reports.</p>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

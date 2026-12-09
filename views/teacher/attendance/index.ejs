@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/teacher-portal.css">
+  <link rel="stylesheet" href="/css/attendance.css">
+</head>
+<body>
+<div class="dashboard-layout teacher-layout">
+  <aside class="sidebar teacher-sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="/teacher/dashboard" class="brand"><span class="brand-mark">E</span><span class="brand-text">Eduvera</span></a><button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">×</button></div>
+    <div class="school-mini"><div class="school-avatar"><%= school.name.charAt(0).toUpperCase() %></div><div class="school-mini-info"><strong><%= school.name %></strong><span>Teacher portal</span></div></div>
+    <nav class="sidebar-nav">
+      <p class="nav-label">MY WORKSPACE</p>
+      <a href="/teacher/dashboard" class="nav-item"><span class="nav-icon">⌂</span><span>Overview</span></a>
+      <a href="/teacher/dashboard#my-classes" class="nav-item"><span class="nav-icon">▦</span><span>My classes</span></a>
+      <p class="nav-label">ACADEMICS</p>
+      <a href="/teacher/attendance" class="nav-item active"><span class="nav-icon">✓</span><span>Attendance</span></a>
+    </nav>
+    <div class="sidebar-bottom"><form action="/logout" method="POST"><button type="submit" class="logout-button"><span>↪</span> Sign out</button></form></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar teacher-topbar">
+      <div class="topbar-left"><button class="menu-button" id="menuButton" type="button" aria-label="Open navigation">☰</button><div class="page-heading"><span>TEACHER WORKSPACE</span><h1>Attendance</h1></div></div>
+      <div class="teacher-topbar-user"><span class="teacher-topbar-avatar"><%= user.firstName.charAt(0).toUpperCase() %></span><span><strong><%= user.firstName %> <%= user.lastName %></strong><small>Teacher</small></span></div>
+    </header>
+    <section class="dashboard-content teacher-dashboard-content attendance-content">
+      <div class="attendance-heading">
+        <div><p class="eyebrow">YOUR ASSIGNED CLASSES</p><h2>Take attendance</h2><p>Open a class register for the date you are recording. Only classes assigned to you appear here.</p></div>
+        <span class="attendance-count"><%= classes.length %> assigned classes</span>
+      </div>
+      <form class="attendance-filter" method="GET" action="/teacher/attendance">
+        <div><label for="teacherDate">Register date</label><input type="date" id="teacherDate" name="date" value="<%= dateKey %>" required></div>
+        <button class="attendance-button" type="submit">Load date</button>
+      </form>
+      <% if (!classes.length) { %>
+        <div class="attendance-empty"><span class="attendance-empty-icon">✓</span><h3>No attendance classes assigned</h3><p>Your school administrator can assign you as a class teacher or allocate a subject to you in a class.</p></div>
+      <% } else { %>
+        <div class="attendance-class-grid">
+          <% classes.forEach(item => { %>
+            <article class="attendance-class-card">
+              <div class="attendance-class-card-top"><span class="attendance-class-icon">▦</span><span class="attendance-class-session"><%= item.academicSession %></span></div>
+              <h3><%= item.name %><%= item.section ? " " + item.section : "" %></h3>
+              <p><%= item.code %></p>
+              <div class="attendance-class-meta"><span>Class teacher</span><strong><%= item.classTeacher ? item.classTeacher.firstName + " " + item.classTeacher.lastName : "Assigned subject teacher" %></strong></div>
+              <a href="/teacher/attendance/class/<%= item._id %>?date=<%= dateKey %>" class="attendance-button">Open register →</a>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

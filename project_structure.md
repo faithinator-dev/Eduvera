@@ -16,7 +16,8 @@ eduvera/
 │   ├── Class.js
 │   ├── Subject.js
 │   ├── ClassSubject.js
-│   └── TeacherProfile.js
+│   ├── TeacherProfile.js
+│   └── AttendanceRecord.js
 ├── routes/
 │   ├── auth.js
 │   ├── admin.js
@@ -40,7 +41,8 @@ eduvera/
 │       ├── admin.js
 │       ├── students.js
 │       ├── subjects.js
-│       └── teachers.js
+│       ├── teachers.js
+│       └── attendance.js
 └── views/
     ├── index.ejs
     ├── auth/
@@ -92,3 +94,13 @@ eduvera/
 - Subject teaching assignments use `ClassSubject.teacher`.
 - Deactivating a teacher disables sign-in without deleting their staff profile or assignment history.
 - Teacher account, profile, class and subject queries are scoped to the authenticated school.
+
+## Attendance relationships
+
+- An `AttendanceRecord` is scoped to a school, class, student and UTC calendar date.
+- A unique index prevents duplicate attendance entries for the same student in the same class on the same date.
+- Attendance statuses are `present`, `absent`, `late` and `excused`.
+- Teachers can mark attendance only for active classes where they are the class teacher or have an active subject allocation.
+- School administrators can view all active school classes, review reports and access student attendance history.
+- Changes to a saved status require a reason and append a user-attributed audit event; earlier entries remain in the record history.
+- Attendance-rate reports count present and late as attended and exclude excused records from the denominator.

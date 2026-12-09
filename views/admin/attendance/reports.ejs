@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/attendance.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "attendance" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Attendance Reports" }) %>
+    <section class="dashboard-content attendance-content">
+      <a class="attendance-back-link" href="/admin/attendance">← Back to attendance overview</a>
+      <div class="attendance-heading">
+        <div>
+          <p class="eyebrow">SCHOOL-WIDE INSIGHTS</p>
+          <h2>Attendance reports</h2>
+          <p>Review attendance patterns by date, class and recorded status.</p>
+        </div>
+      </div>
+
+      <form class="attendance-filter report-filter" method="GET" action="/admin/attendance/reports">
+        <div><label for="fromDate">From</label><input type="date" id="fromDate" name="from" value="<%= fromKey %>" required></div>
+        <div><label for="toDate">To</label><input type="date" id="toDate" name="to" value="<%= toKey %>" required></div>
+        <div>
+          <label for="classFilter">Class</label>
+          <select id="classFilter" name="classId">
+            <option value="">All active classes</option>
+            <% classes.forEach(item => { %>
+              <option value="<%= item._id %>" <%= selectedClass && selectedClass._id.toString() === item._id.toString() ? "selected" : "" %>><%= item.name %><%= item.section ? " " + item.section : "" %></option>
+            <% }) %>
+          </select>
+        </div>
+        <button class="attendance-button" type="submit">Generate report</button>
+      </form>
+
+      <div class="attendance-report-caption">Report period: <strong><%= fromKey %></strong> to <strong><%= toKey %></strong><% if (selectedClass) { %> · <strong><%= selectedClass.name %><%= selectedClass.section ? " " + selectedClass.section : "" %></strong><% } %></div>
+
+      <div class="attendance-stat-grid report-stats">
+        <div class="attendance-stat"><span>Attendance rate</span><strong><%= attendanceRate %>%</strong><small>Present and late, excluding excused records</small></div>
+        <div class="attendance-stat"><span>Present</span><strong class="present"><%= total.present %></strong></div>
+        <div class="attendance-stat"><span>Absent</span><strong class="absent"><%= total.absent %></strong></div>
+        <div class="attendance-stat"><span>Late</span><strong class="late"><%= total.late %></strong></div>
+        <div class="attendance-stat"><span>Excused</span><strong class="excused"><%= total.excused %></strong></div>
+      </div>
+
+      <section class="attendance-panel">
+        <div class="attendance-panel-heading"><div><h3>Class comparison</h3><p>Attendance rate is calculated as (present + late) ÷ (present + absent + late).</p></div></div>
+        <div class="attendance-table-wrap">
+          <table class="attendance-table">
+            <thead><tr><th>Class</th><th>Present</th><th>Absent</th><th>Late</th><th>Excused</th><th>Rate</th><th>Records</th></tr></thead>
+            <tbody>
+              <% classRows.forEach(item => {
+                const denominator = item.present + item.absent + item.late;
+                const rate = denominator ? Math.round(((item.present + item.late) / denominator) * 100) : 0;
+              %>
+                <tr>
+                  <td><strong><%= item.label %></strong></td>
+                  <td><%= item.present %></td><td><%= item.absent %></td><td><%= item.late %></td><td><%= item.excused %></td>
+                  <td><div class="attendance-rate-cell"><strong><%= rate %>%</strong><span class="attendance-rate-track"><i style="width:<%= rate %>%"></i></span></div></td>
+                  <td><%= item.total %></td>
+                </tr>
+              <% }) %>
+              <% if (!classRows.length) { %><tr><td colspan="7" class="attendance-no-data">No active classes found.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="attendance-panel">
+        <div class="attendance-panel-heading"><div><h3>Daily summary</h3><p>Daily totals for all saved registers in the selected period.</p></div></div>
+        <div class="attendance-table-wrap">
+          <table class="attendance-table">
+            <thead><tr><th>Date</th><th>Present</th><th>Absent</th><th>Late</th><th>Excused</th><th>Records</th></tr></thead>
+            <tbody>
+              <% dayRows.forEach(item => { %>
+                <tr><td><strong><%= item.date %></strong></td><td><%= item.present %></td><td><%= item.absent %></td><td><%= item.late %></td><td><%= item.excused %></td><td><%= item.total %></td></tr>
+              <% }) %>
+              <% if (!dayRows.length) { %><tr><td colspan="6" class="attendance-no-data">No attendance records found for this period.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <p class="attendance-footnote">Reports use saved student-level registers. Excused records are displayed but excluded from the attendance-rate denominator so authorised absences do not reduce the rate.</p>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>
