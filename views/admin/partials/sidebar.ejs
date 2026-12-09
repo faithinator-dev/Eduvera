@@ -22,14 +22,14 @@
   <nav class="sidebar-nav">
     <p class="nav-label">OVERVIEW</p>
 
-    <a href="/admin/dashboard" class="nav-item active">
+    <a href="/admin/dashboard" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>">
       <span class="nav-icon">⌂</span>
       <span>Dashboard</span>
     </a>
 
     <p class="nav-label">SCHOOL MANAGEMENT</p>
 
-    <a href="/admin/students" class="nav-item">
+    <a href="/admin/students" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'students' ? 'active' : '' %>">
       <span class="nav-icon">♙</span>
       <span>Students</span>
     </a>
@@ -41,7 +41,7 @@
 
     <a
       href="/admin/classes"
-      class="nav-item"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'classes' ? 'active' : '' %>"
     >
       <span class="nav-icon">▦</span>
       <span>Classes</span>
