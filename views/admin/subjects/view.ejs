@@ -38,7 +38,8 @@
             <% if (assignmentError === "in_use") { %><div class="subject-alert error">This subject still has class allocations. Remove those allocations before deleting the subject.</div>
             <% } else if (assignmentError === "duplicate") { %><div class="subject-alert error">This subject is already assigned to that class for its academic session.</div>
             <% } else if (assignmentError === "invalid_class") { %><div class="subject-alert error">Select an active class belonging to your school.</div>
-            <% } else if (assignmentError === "invalid_teacher") { %><div class="subject-alert error">Select an active teacher belonging to your school.</div><% } %>
+            <% } else if (assignmentError === "invalid_teacher") { %><div class="subject-alert error">Select an active teacher belonging to your school.</div>
+            <% } else if (assignmentError === "inactive_subject") { %><div class="subject-alert error">Activate this subject before assigning it to a class.</div><% } %>
 
             <% if (subject.description) { %><div class="subject-description-panel"><p><%= subject.description %></p></div><% } %>
 
@@ -50,8 +51,12 @@
 
             <section class="subject-panel subject-allocation-panel">
                 <div class="subject-panel-toolbar"><div><h3>Offer this subject to a class</h3><span>Choose a class and optionally allocate its teacher.</span></div></div>
-                <% if (!classes.length) { %>
+                <% if (subject.status !== "active") { %>
+                    <div class="subject-inline-empty"><strong>This subject is inactive</strong><p>Activate it before assigning it to a class.</p></div>
+                <% } else if (!hasActiveClasses) { %>
                     <div class="subject-inline-empty"><strong>No active classes available</strong><p>Create or activate a class before assigning this subject.</p><a href="/admin/classes" class="subject-table-link">Open Class Management →</a></div>
+                <% } else if (!classes.length) { %>
+                    <div class="subject-inline-empty"><strong>All active classes already have this subject</strong><p>There are no remaining class allocations to create.</p><a href="#class-allocations" class="subject-table-link">Review allocations ↓</a></div>
                 <% } else if (subject.status !== "active") { %>
                     <div class="subject-inline-empty"><strong>This subject is inactive</strong><p>Activate it before assigning it to a class.</p></div>
                 <% } else { %>
@@ -63,7 +68,7 @@
                 <% } %>
             </section>
 
-            <section class="subject-panel">
+            <section class="subject-panel" id="class-allocations">
                 <div class="subject-panel-toolbar"><div><h3>Class allocations</h3><span>Each class can have its own subject teacher.</span></div></div>
                 <% if (!assignments.length) { %>
                     <div class="subject-empty compact"><div class="subject-empty-icon">▦</div><h3>No class allocations yet</h3><p>Assign this subject to a class to make it part of that class's curriculum.</p></div>
