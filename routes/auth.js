@@ -86,8 +86,6 @@ router.get("/register-school", (req, res) => {
 
 router.post("/register-school", async (req, res) => {
   try {
-    console.log("REGISTER BODY:", req.body);
-
     /*
      * Support multiple possible field names.
      * This prevents the form/server naming mismatch
@@ -384,8 +382,6 @@ router.post("/register-school", async (req, res) => {
 
 router.post("/login", async (req, res) => {
   try {
-    console.log("LOGIN BODY:", req.body);
-
     const email = value(
       req.body.email,
       req.body.adminEmail,
