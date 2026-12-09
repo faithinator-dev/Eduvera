@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="/css/teachers.css">
+</head>
+<body>
+<div class="dashboard-layout">
+    <%- include("../partials/sidebar", { user, school, activePage: "teachers" }) %>
+    <main class="main-content">
+        <%- include("../partials/topbar", { user, pageTitle: "Teacher Profile" }) %>
+        <section class="dashboard-content">
+            <div class="teacher-detail-header">
+                <div>
+                    <a href="/admin/teachers" class="teacher-back-link">← Teachers</a>
+                    <div class="teacher-detail-identity">
+                        <span class="teacher-avatar large"><%= teacher.firstName.charAt(0).toUpperCase() %></span>
+                        <div>
+                            <p class="eyebrow">STAFF PROFILE</p>
+                            <h2><%= teacher.firstName %> <%= teacher.lastName %></h2>
+                            <p><%= teacher.email %> · <%= teacher.profile?.designation || profile?.designation || "Teacher" %></p>
+                            <span class="teacher-status <%= teacher.isActive ? "active" : "inactive" %>"><%= teacher.isActive ? "Active account" : "Inactive account" %></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="teacher-detail-actions">
+                    <a href="/admin/teachers/<%= teacher._id %>/edit" class="teacher-secondary-btn">Edit profile</a>
+                    <form action="/admin/teachers/<%= teacher._id %>/status" method="POST" onsubmit="return confirm('<%= teacher.isActive ? "Deactivate this teacher? They will no longer be able to sign in." : "Reactivate this teacher account?" %>')">
+                        <button type="submit" name="action" value="<%= teacher.isActive ? "deactivate" : "activate" %>" class="<%= teacher.isActive ? "teacher-danger-btn" : "teacher-primary-btn" %>"><%= teacher.isActive ? "Deactivate account" : "Reactivate account" %></button>
+                    </form>
+                </div>
+            </div>
+
+            <% if (updated) { %><div class="teacher-alert success">Teacher profile updated.</div><% } %>
+            <% if (statusChanged) { %><div class="teacher-alert success">Teacher account status changed.</div><% } %>
+
+            <div class="teacher-summary-grid detail">
+                <article class="teacher-summary-card"><span>Class leadership</span><strong><%= classes.length %></strong><small>Classes with this class teacher</small></article>
+                <article class="teacher-summary-card"><span>Subject allocations</span><strong><%= subjectAssignments.length %></strong><small>Class subjects assigned</small></article>
+                <article class="teacher-summary-card"><span>Employment</span><strong class="teacher-summary-type"><%= (profile?.employmentType || "full_time").replace("_", " ") %></strong><small><%= profile?.department || "Department not set" %></small></article>
+            </div>
+
+            <section class="teacher-panel">
+                <div class="teacher-panel-heading"><h3>Staff information</h3><span>School employment record</span></div>
+                <div class="teacher-info-grid">
+                    <div><small>Staff ID</small><strong><%= profile?.employeeId || "Not assigned" %></strong></div>
+                    <div><small>Designation</small><strong><%= profile?.designation || "Teacher" %></strong></div>
+                    <div><small>Department</small><strong><%= profile?.department || "Not set" %></strong></div>
+                    <div><small>Qualification</small><strong><%= profile?.qualification || "Not provided" %></strong></div>
+                    <div><small>Specialization</small><strong><%= profile?.specialization || "Not provided" %></strong></div>
+                    <div><small>Employment type</small><strong><%= (profile?.employmentType || "full_time").replace("_", " ") %></strong></div>
+                    <div><small>Date hired</small><strong><%= profile?.hireDate ? new Date(profile.hireDate).toLocaleDateString() : "Not recorded" %></strong></div>
+                    <div><small>Phone</small><strong><%= teacher.phone || "Not provided" %></strong></div>
+                    <div class="full"><small>Address</small><strong><%= profile?.address || "Not provided" %></strong></div>
+                    <% if (profile?.notes) { %><div class="full"><small>Internal notes</small><strong><%= profile.notes %></strong></div><% } %>
+                    <div><small>Last sign-in</small><strong><%= teacher.lastLogin ? new Date(teacher.lastLogin).toLocaleString() : "Never signed in" %></strong></div>
+                </div>
+            </section>
+
+            <section class="teacher-panel">
+                <div class="teacher-panel-heading"><div><h3>Class leadership</h3><span>Classes where this teacher is the class teacher</span></div></div>
+                <% if (!classes.length) { %>
+                    <div class="teacher-inline-empty">This teacher is not currently assigned as a class teacher.</div>
+                <% } else { %>
+                    <div class="teacher-table-wrap">
+                        <table class="teacher-table">
+                            <thead><tr><th>Class</th><th>Code</th><th>Session</th><th>Status</th><th></th></tr></thead>
+                            <tbody><% classes.forEach(classItem => { %>
+                                <tr>
+                                    <td><strong><%= classItem.name %><%= classItem.section ? " " + classItem.section : "" %></strong></td>
+                                    <td><%= classItem.code %></td>
+                                    <td><%= classItem.academicSession %></td>
+                                    <td><span class="teacher-status <%= classItem.status %>"><%= classItem.status %></span></td>
+                                    <td><a class="teacher-table-link" href="/admin/classes/<%= classItem._id %>">View class →</a></td>
+                                </tr>
+                            <% }) %></tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </section>
+
+            <section class="teacher-panel">
+                <div class="teacher-panel-heading"><div><h3>Subject teaching</h3><span>Subjects allocated to this teacher by class</span></div></div>
+                <% if (!subjectAssignments.length) { %>
+                    <div class="teacher-inline-empty">No subject teaching allocations yet.</div>
+                <% } else { %>
+                    <div class="teacher-table-wrap">
+                        <table class="teacher-table">
+                            <thead><tr><th>Subject</th><th>Class</th><th>Session</th><th>Status</th></tr></thead>
+                            <tbody><% subjectAssignments.forEach(item => { %>
+                                <tr>
+                                    <td><strong><%= item.subject?.name || "Subject unavailable" %></strong><small><%= item.subject?.code || "" %></small></td>
+                                    <td><%= item.class ? item.class.name + (item.class.section ? " " + item.class.section : "") : "Class unavailable" %></td>
+                                    <td><%= item.academicSession %></td>
+                                    <td><span class="teacher-status <%= item.status %>"><%= item.status %></span></td>
+                                </tr>
+                            <% }) %></tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </section>
+        </section>
+    </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

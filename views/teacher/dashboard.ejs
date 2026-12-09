@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="/css/teacher-portal.css">
+</head>
+<body>
+<div class="dashboard-layout teacher-layout">
+    <aside class="sidebar teacher-sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <a href="/teacher/dashboard" class="brand">
+                <span class="brand-mark">E</span>
+                <span class="brand-text">Eduvera</span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">×</button>
+        </div>
+
+        <div class="school-mini">
+            <div class="school-avatar"><%= school.name.charAt(0).toUpperCase() %></div>
+            <div class="school-mini-info">
+                <strong><%= school.name %></strong>
+                <span>Teacher portal</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-label">MY WORKSPACE</p>
+            <a href="/teacher/dashboard" class="nav-item active"><span class="nav-icon">⌂</span><span>Overview</span></a>
+            <a href="#my-classes" class="nav-item"><span class="nav-icon">▦</span><span>My classes</span></a>
+            <a href="#my-subjects" class="nav-item"><span class="nav-icon">◈</span><span>My subjects</span></a>
+            <p class="nav-label">ACADEMICS</p>
+            <span class="nav-item teacher-nav-disabled"><span class="nav-icon">✓</span><span>Attendance · Coming next</span></span>
+            <span class="nav-item teacher-nav-disabled"><span class="nav-icon">▤</span><span>Results · Coming next</span></span>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <form action="/logout" method="POST">
+                <button type="submit" class="logout-button"><span>↪</span> Sign out</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar teacher-topbar">
+            <div class="topbar-left">
+                <button class="menu-button" id="menuButton" type="button" aria-label="Open navigation">☰</button>
+                <div class="page-heading">
+                    <span>TEACHER WORKSPACE</span>
+                    <h1>Overview</h1>
+                </div>
+            </div>
+            <div class="teacher-topbar-user">
+                <span class="teacher-topbar-avatar"><%= user.firstName.charAt(0).toUpperCase() %></span>
+                <span><strong><%= user.firstName %> <%= user.lastName %></strong><small><%= profile?.designation || "Teacher" %></small></span>
+            </div>
+        </header>
+
+        <section class="dashboard-content teacher-dashboard-content">
+            <div class="teacher-welcome">
+                <div>
+                    <p class="eyebrow">YOUR TEACHING SPACE</p>
+                    <h2>Welcome, <%= user.firstName %>.</h2>
+                    <p>Here is your current teaching overview at <strong><%= school.name %></strong>.</p>
+                </div>
+                <div class="teacher-session-card">
+                    <span>Academic session</span>
+                    <strong><%= school.academicSession?.name || "Not configured" %></strong>
+                </div>
+            </div>
+
+            <div class="teacher-portal-stats">
+                <article><span>Class leadership</span><strong><%= classes.length %></strong><small>Classes where you are class teacher</small></article>
+                <article><span>Subject allocations</span><strong><%= subjectAssignments.length %></strong><small>Subjects assigned to you</small></article>
+                <article><span>Staff ID</span><strong><%= profile?.employeeId || "—" %></strong><small>Your school staff identifier</small></article>
+            </div>
+
+            <section class="teacher-portal-panel" id="my-classes">
+                <div class="teacher-portal-panel-heading">
+                    <div><h3>My classes</h3><p>Classes where you serve as the class teacher.</p></div>
+                </div>
+                <% if (!classes.length) { %>
+                    <div class="teacher-portal-empty"><strong>No class leadership assignments yet</strong><span>Your school administrator can assign you to a class.</span></div>
+                <% } else { %>
+                    <div class="teacher-portal-table-wrap">
+                        <table class="teacher-portal-table">
+                            <thead><tr><th>Class</th><th>Class code</th><th>Academic session</th><th>Status</th></tr></thead>
+                            <tbody><% classes.forEach(classItem => { %>
+                                <tr>
+                                    <td><strong><%= classItem.name %><%= classItem.section ? " " + classItem.section : "" %></strong></td>
+                                    <td><%= classItem.code %></td>
+                                    <td><%= classItem.academicSession %></td>
+                                    <td><span class="teacher-portal-status <%= classItem.status %>"><%= classItem.status %></span></td>
+                                </tr>
+                            <% }) %></tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </section>
+
+            <section class="teacher-portal-panel" id="my-subjects">
+                <div class="teacher-portal-panel-heading">
+                    <div><h3>My subjects</h3><p>Subjects and classes assigned to you for teaching.</p></div>
+                </div>
+                <% if (!subjectAssignments.length) { %>
+                    <div class="teacher-portal-empty"><strong>No subject allocations yet</strong><span>Your school administrator can assign subjects to you.</span></div>
+                <% } else { %>
+                    <div class="teacher-portal-table-wrap">
+                        <table class="teacher-portal-table">
+                            <thead><tr><th>Subject</th><th>Class</th><th>Academic session</th></tr></thead>
+                            <tbody><% subjectAssignments.forEach(item => { %>
+                                <tr>
+                                    <td><strong><%= item.subject?.name || "Subject unavailable" %></strong><small><%= item.subject?.code || "" %></small></td>
+                                    <td><%= item.class ? item.class.name + (item.class.section ? " " + item.class.section : "") : "Class unavailable" %></td>
+                                    <td><%= item.academicSession %></td>
+                                </tr>
+                            <% }) %></tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </section>
+
+            <p class="teacher-portal-note">Attendance, lesson planning, assessments and result entry will be added to this workspace in their respective modules.</p>
+        </section>
+    </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="/css/teachers.css">
+</head>
+<body>
+<div class="dashboard-layout">
+    <%- include("../partials/sidebar", { user, school, activePage: "teachers" }) %>
+    <main class="main-content">
+        <%- include("../partials/topbar", { user, pageTitle: "Edit Teacher" }) %>
+        <section class="dashboard-content">
+            <div class="teacher-page-header compact">
+                <div><a href="/admin/teachers/<%= teacher._id %>" class="teacher-back-link">← Teacher profile</a><h2>Edit teacher</h2><p class="page-description">Update account and staff information.</p></div>
+            </div>
+
+            <% if (typeof error !== "undefined" && error) { %><div class="teacher-alert error"><%= error %></div><% } %>
+
+            <form action="/admin/teachers/<%= teacher._id %>" method="POST" class="teacher-form">
+                <section class="teacher-form-section">
+                    <div class="teacher-form-heading"><span>01</span><div><h3>Account details</h3><p>The teacher signs in using this email address.</p></div></div>
+                    <div class="teacher-form-grid">
+                        <div class="teacher-field"><label for="firstName">First name <b>*</b></label><input id="firstName" name="firstName" required value="<%= teacher.firstName || '' %>"></div>
+                        <div class="teacher-field"><label for="lastName">Last name <b>*</b></label><input id="lastName" name="lastName" required value="<%= teacher.lastName || '' %>"></div>
+                        <div class="teacher-field"><label for="email">Email address <b>*</b></label><input id="email" name="email" type="email" required value="<%= teacher.email || '' %>"></div>
+                        <div class="teacher-field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" value="<%= teacher.phone || '' %>"></div>
+                        <div class="teacher-field full"><label for="password">New password</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password"><small>Leave blank to keep the current password. A new password must be at least 8 characters.</small></div>
+                    </div>
+                </section>
+
+                <section class="teacher-form-section">
+                    <div class="teacher-form-heading"><span>02</span><div><h3>Employment information</h3><p>Internal staff record for this school.</p></div></div>
+                    <div class="teacher-form-grid">
+                        <div class="teacher-field"><label for="employeeId">Staff ID</label><input id="employeeId" name="employeeId" maxlength="30" value="<%= profile.employeeId || '' %>"></div>
+                        <div class="teacher-field"><label for="designation">Designation</label><input id="designation" name="designation" maxlength="80" value="<%= profile.designation || 'Teacher' %>"></div>
+                        <div class="teacher-field"><label for="department">Department</label><input id="department" name="department" maxlength="80" value="<%= profile.department || '' %>"></div>
+                        <div class="teacher-field"><label for="qualification">Highest qualification</label><input id="qualification" name="qualification" maxlength="120" value="<%= profile.qualification || '' %>"></div>
+                        <div class="teacher-field"><label for="specialization">Specialization</label><input id="specialization" name="specialization" maxlength="120" value="<%= profile.specialization || '' %>"></div>
+                        <div class="teacher-field"><label for="employmentType">Employment type</label><select id="employmentType" name="employmentType"><option value="full_time" <%= (profile.employmentType || "full_time") === "full_time" ? "selected" : "" %>>Full-time</option><option value="part_time" <%= profile.employmentType === "part_time" ? "selected" : "" %>>Part-time</option><option value="contract" <%= profile.employmentType === "contract" ? "selected" : "" %>>Contract</option></select></div>
+                        <div class="teacher-field"><label for="hireDate">Date hired</label><input id="hireDate" name="hireDate" type="date" value="<%= profile.hireDate ? new Date(profile.hireDate).toISOString().slice(0, 10) : '' %>"></div>
+                        <div class="teacher-field full"><label for="address">Address</label><input id="address" name="address" maxlength="250" value="<%= profile.address || '' %>"></div>
+                        <div class="teacher-field full"><label for="notes">Internal notes</label><textarea id="notes" name="notes" rows="3" maxlength="1000"><%= profile.notes || '' %></textarea></div>
+                    </div>
+                </section>
+
+                <div class="teacher-form-actions"><a href="/admin/teachers/<%= teacher._id %>" class="teacher-secondary-btn">Cancel</a><button type="submit" class="teacher-primary-btn">Save changes</button></div>
+            </form>
+        </section>
+    </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>
