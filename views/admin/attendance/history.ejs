@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/attendance.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "attendance" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Student Attendance History" }) %>
+    <section class="dashboard-content attendance-content">
+      <a class="attendance-back-link" href="/admin/attendance">← Back to attendance overview</a>
+      <div class="attendance-heading">
+        <div>
+          <p class="eyebrow">STUDENT RECORD</p>
+          <h2><%= [student.firstName, student.middleName, student.lastName].filter(Boolean).join(" ") %></h2>
+          <p>Admission number: <strong><%= student.admissionNumber %></strong></p>
+        </div>
+        <span class="attendance-count"><%= records.length %> records</span>
+      </div>
+
+      <div class="attendance-stat-grid report-stats">
+        <div class="attendance-stat"><span>Attendance rate</span><strong><%= attendanceRate %>%</strong><small>Present and late, excluding excused records</small></div>
+        <div class="attendance-stat"><span>Present</span><strong class="present"><%= studentStats.present %></strong></div>
+        <div class="attendance-stat"><span>Absent</span><strong class="absent"><%= studentStats.absent %></strong></div>
+        <div class="attendance-stat"><span>Late</span><strong class="late"><%= studentStats.late %></strong></div>
+        <div class="attendance-stat"><span>Excused</span><strong class="excused"><%= studentStats.excused %></strong></div>
+      </div>
+
+      <form class="attendance-filter" method="GET" action="/admin/attendance/student/<%= student._id %>">
+        <div><label for="historyFrom">From</label><input type="date" id="historyFrom" name="from" value="<%= fromKey %>"></div>
+        <div><label for="historyTo">To</label><input type="date" id="historyTo" name="to" value="<%= toKey %>"></div>
+        <button class="attendance-button" type="submit">Filter history</button>
+        <a class="attendance-button attendance-button-secondary" href="/admin/attendance/student/<%= student._id %>">Clear</a>
+      </form>
+
+      <section class="attendance-panel">
+        <div class="attendance-panel-heading"><div><h3>Attendance timeline</h3><p>Each row is one saved class-day record. Expand a row to inspect its audit history.</p></div></div>
+        <% if (!records.length) { %>
+          <div class="attendance-empty compact"><h3>No attendance records found</h3><p>This student has no saved attendance in the selected period.</p></div>
+        <% } else { %>
+          <div class="attendance-history-list">
+            <% records.forEach(record => { %>
+              <article class="attendance-history-card">
+                <div class="attendance-history-main">
+                  <div><strong><%= new Date(record.date).toISOString().slice(0,10) %></strong><small><%= record.class ? record.class.name + (record.class.section ? " " + record.class.section : "") : "Class unavailable" %> · <%= record.academicSession %></small></div>
+                  <span class="attendance-status-badge <%= record.status %>"><%= record.status %></span>
+                </div>
+                <div class="attendance-history-meta">
+                  <span>First marked by: <strong><%= record.markedBy ? record.markedBy.firstName + " " + record.markedBy.lastName : "Unknown user" %></strong></span>
+                  <span>Last updated by: <strong><%= record.updatedBy ? record.updatedBy.firstName + " " + record.updatedBy.lastName : "Unknown user" %></strong></span>
+                </div>
+                <details class="attendance-audit-details">
+                  <summary>View audit history (<%= record.history.length %>)</summary>
+                  <ol>
+                    <% record.history.forEach(event => { %>
+                      <li>
+                        <div><strong><%= event.previousStatus ? event.previousStatus + " → " : "Initially recorded as " %><%= event.newStatus %></strong><small><%= event.changedAt ? new Date(event.changedAt).toLocaleString() : "Time unavailable" %> · <%= event.changedBy ? event.changedBy.firstName + " " + event.changedBy.lastName : "Unknown user" %></small></div>
+                        <p><%= event.reason || "No reason supplied" %></p>
+                      </li>
+                    <% }) %>
+                  </ol>
+                </details>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/teacher-portal.css">
+  <link rel="stylesheet" href="/css/attendance.css">
+</head>
+<body>
+<div class="dashboard-layout teacher-layout">
+  <aside class="sidebar teacher-sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="/teacher/dashboard" class="brand"><span class="brand-mark">E</span><span class="brand-text">Eduvera</span></a><button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">×</button></div>
+    <div class="school-mini"><div class="school-avatar"><%= school.name.charAt(0).toUpperCase() %></div><div class="school-mini-info"><strong><%= school.name %></strong><span>Teacher portal</span></div></div>
+    <nav class="sidebar-nav">
+      <p class="nav-label">MY WORKSPACE</p>
+      <a href="/teacher/dashboard" class="nav-item"><span class="nav-icon">⌂</span><span>Overview</span></a>
+      <a href="/teacher/attendance" class="nav-item active"><span class="nav-icon">✓</span><span>Attendance</span></a>
+    </nav>
+    <div class="sidebar-bottom"><form action="/logout" method="POST"><button type="submit" class="logout-button"><span>↪</span> Sign out</button></form></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar teacher-topbar">
+      <div class="topbar-left"><button class="menu-button" id="menuButton" type="button" aria-label="Open navigation">☰</button><div class="page-heading"><span>TEACHER WORKSPACE</span><h1>Class Register</h1></div></div>
+      <div class="teacher-topbar-user"><span class="teacher-topbar-avatar"><%= user.firstName.charAt(0).toUpperCase() %></span><span><strong><%= user.firstName %> <%= user.lastName %></strong><small>Teacher</small></span></div>
+    </header>
+    <section class="dashboard-content teacher-dashboard-content attendance-content">
+      <a class="attendance-back-link" href="/teacher/attendance?date=<%= dateKey %>">← Back to assigned classes</a>
+      <div class="attendance-heading"><div><p class="eyebrow">DAILY CLASS REGISTER</p><h2><%= classDoc.name %><%= classDoc.section ? " " + classDoc.section : "" %></h2><p><%= classDoc.code %> · <%= classDoc.academicSession %> · <%= dateKey %></p></div><span class="attendance-count"><%= students.length %> active students</span></div>
+      <% if (saved) { %><div class="attendance-alert success">Attendance was saved successfully.</div><% } %>
+      <div class="attendance-stat-grid">
+        <div class="attendance-stat"><span>Present</span><strong class="present" data-count="present"><%= statusCounts.present %></strong></div>
+        <div class="attendance-stat"><span>Absent</span><strong class="absent" data-count="absent"><%= statusCounts.absent %></strong></div>
+        <div class="attendance-stat"><span>Late</span><strong class="late" data-count="late"><%= statusCounts.late %></strong></div>
+        <div class="attendance-stat"><span>Excused</span><strong class="excused" data-count="excused"><%= statusCounts.excused %></strong></div>
+        <div class="attendance-stat"><span>Not marked</span><strong data-count="unmarked"><%= statusCounts.unmarked %></strong></div>
+      </div>
+      <div class="attendance-panel">
+        <div class="attendance-panel-heading"><div><h3>Student register</h3><p>Choose one status for every active student. Bulk actions can fill the register for you.</p></div>
+          <form method="GET" action="/teacher/attendance/class/<%= classDoc._id %>" class="attendance-date-form"><label for="registerDate">Date</label><input type="date" id="registerDate" name="date" value="<%= dateKey %>" required><button class="attendance-button attendance-button-secondary" type="submit">Load</button></form>
+        </div>
+        <% if (!students.length) { %>
+          <div class="attendance-empty compact"><h3>No active students in this class</h3><p>Ask your school administrator to assign active students to this class.</p></div>
+        <% } else { %>
+          <div class="attendance-toolbar">
+            <div class="attendance-bulk-actions"><span>Mark everyone:</span><button type="button" class="attendance-chip" data-mark-all="present">Present</button><button type="button" class="attendance-chip" data-mark-all="absent">Absent</button><button type="button" class="attendance-chip" data-mark-all="late">Late</button><button type="button" class="attendance-chip" data-mark-all="excused">Excused</button></div>
+            <input type="search" id="studentSearch" class="attendance-search" placeholder="Search student name or admission number">
+          </div>
+          <form method="POST" action="/teacher/attendance/class/<%= classDoc._id %>" class="attendance-form" data-attendance-form>
+            <input type="hidden" name="date" value="<%= dateKey %>">
+            <div class="attendance-table-wrap"><table class="attendance-table register-table">
+              <thead><tr><th>#</th><th>Student</th><th>Admission number</th><th>Attendance status</th><th>Last saved</th></tr></thead>
+              <tbody>
+                <% students.forEach((student, index) => {
+                  const record = recordMap[student._id.toString()];
+                  const studentName = [student.firstName, student.middleName, student.lastName].filter(Boolean).join(" ");
+                %>
+                  <tr data-student-row data-search="<%= (studentName + ' ' + student.admissionNumber).toLowerCase() %>">
+                    <td><%= index + 1 %></td><td><strong><%= studentName %></strong></td><td><%= student.admissionNumber %></td>
+                    <td><select class="attendance-status-select" name="attendance[<%= student._id %>]" data-status-select data-original-status="<%= record ? record.status : '' %>" required>
+                      <option value="">Choose status</option>
+                      <option value="present" <%= record?.status === "present" ? "selected" : "" %>>Present</option>
+                      <option value="absent" <%= record?.status === "absent" ? "selected" : "" %>>Absent</option>
+                      <option value="late" <%= record?.status === "late" ? "selected" : "" %>>Late</option>
+                      <option value="excused" <%= record?.status === "excused" ? "selected" : "" %>>Excused</option>
+                    </select></td>
+                    <td><%= record ? (record.updatedBy ? record.updatedBy.firstName + " " + record.updatedBy.lastName : "Saved") : "Not saved" %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table></div>
+            <div class="attendance-correction"><label for="correctionReason">Correction reason <span>(required only when changing a saved status)</span></label><textarea id="correctionReason" name="correctionReason" rows="2" maxlength="500" placeholder="Explain why a previously saved status is being changed."></textarea><small>Changes are recorded with the previous status, new status, user, timestamp and reason.</small></div>
+            <div class="attendance-form-footer"><span><%= records.length %> of <%= students.length %> students have saved records.</span><button type="submit" class="attendance-button">Save attendance</button></div>
+          </form>
+        <% } %>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+<script src="/js/attendance.js"></script>
+</body>
+</html>
