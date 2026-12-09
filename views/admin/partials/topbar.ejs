@@ -1,0 +1,61 @@
+<header class="topbar">
+
+    <div class="topbar-left">
+
+        <button class="menu-button" id="menuButton">
+            ☰
+        </button>
+
+        <div class="page-heading">
+
+            <span>
+                Administration
+            </span>
+
+            <h1>
+                Dashboard
+            </h1>
+
+        </div>
+
+    </div>
+
+
+    <div class="topbar-right">
+
+        <button class="icon-button" title="Notifications">
+            ♢
+            <span class="notification-dot"></span>
+        </button>
+
+
+        <div class="topbar-divider"></div>
+
+
+        <div class="admin-profile">
+
+            <div class="admin-avatar">
+                <%= user.firstName.charAt(0).toUpperCase() %>
+            </div>
+
+            <div class="admin-info">
+
+                <strong>
+                    <%= user.firstName %> <%= user.lastName %>
+                </strong>
+
+                <span>
+                    Administrator
+                </span>
+
+            </div>
+
+            <span class="profile-arrow">
+                ▾
+            </span>
+
+        </div>
+
+    </div>
+
+</header>

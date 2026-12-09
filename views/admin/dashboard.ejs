@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        <%= title %>
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="/css/admin.css"
+    >
+
+</head>
+
+
+<body>
+
+<div class="dashboard-layout">
+
+    <%- include("partials/sidebar") %>
+
+
+    <main class="main-content">
+
+        <%- include("partials/topbar") %>
+
+
+        <section class="dashboard-content">
+
+
+            <!-- Welcome -->
+
+            <div class="welcome-section">
+
+                <div>
+
+                    <p class="eyebrow">
+                        SCHOOL ADMINISTRATION
+                    </p>
+
+                    <h2>
+                        Good morning, <%= user.firstName %>.
+                    </h2>
+
+                    <p class="welcome-text">
+                        Here's what's happening across
+                        <strong><%= school.name %></strong>.
+                    </p>
+
+                </div>
+
+
+                <div class="session-card">
+
+                    <span>
+                        Academic Session
+                    </span>
+
+                    <strong>
+                        <%= school.academicSession?.name || "2026/2027" %>
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Stats -->
+
+            <div class="stats-grid">
+
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+
+                        <div class="stat-icon students">
+                            ♙
+                        </div>
+
+                        <span class="stat-label">
+                            STUDENTS
+                        </span>
+
+                    </div>
+
+                    <div class="stat-number">
+                        <%= stats.totalStudents %>
+                    </div>
+
+                    <p>
+                        Registered students
+                    </p>
+
+                </div>
+
+
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+
+                        <div class="stat-icon teachers">
+                            ◉
+                        </div>
+
+                        <span class="stat-label">
+                            TEACHERS
+                        </span>
+
+                    </div>
+
+                    <div class="stat-number">
+                        <%= stats.totalTeachers %>
+                    </div>
+
+                    <p>
+                        Teaching staff
+                    </p>
+
+                </div>
+
+
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+
+                        <div class="stat-icon parents">
+                            ◇
+                        </div>
+
+                        <span class="stat-label">
+                            PARENTS
+                        </span>
+
+                    </div>
+
+                    <div class="stat-number">
+                        <%= stats.totalParents %>
+                    </div>
+
+                    <p>
+                        Parent accounts
+                    </p>
+
+                </div>
+
+
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+
+                        <div class="stat-icon users">
+                            ◎
+                        </div>
+
+                        <span class="stat-label">
+                            ACCOUNTS
+                        </span>
+
+                    </div>
+
+                    <div class="stat-number">
+                        <%= stats.totalUsers %>
+                    </div>
+
+                    <p>
+                        Total school users
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Main grid -->
+
+            <div class="dashboard-grid">
+
+
+                <!-- School overview -->
+
+                <section class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <span class="panel-kicker">
+                                SCHOOL
+                            </span>
+
+                            <h3>
+                                School overview
+                            </h3>
+
+                        </div>
+
+                        <a href="#" class="panel-link">
+                            Manage →
+                        </a>
+
+                    </div>
+
+
+                    <div class="school-overview">
+
+                        <div class="large-school-avatar">
+                            <%= school.name.charAt(0).toUpperCase() %>
+                        </div>
+
+                        <div class="school-overview-info">
+
+                            <h4>
+                                <%= school.name %>
+                            </h4>
+
+                            <p>
+                                <%= school.email %>
+                            </p>
+
+                            <p>
+                                <%= school.phone || "No phone number added" %>
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="school-details">
+
+                        <div>
+
+                            <span>
+                                Location
+                            </span>
+
+                            <strong>
+                                <%= school.state || "Not set" %>,
+                                <%= school.country || "Nigeria" %>
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Status
+                            </span>
+
+                            <strong class="status-active">
+                                <span></span>
+                                <%= school.status %>
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- Quick actions -->
+
+                <section class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <span class="panel-kicker">
+                                ACTIONS
+                            </span>
+
+                            <h3>
+                                Quick actions
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="quick-actions">
+
+                        <a href="#" class="quick-action">
+
+                            <span class="quick-icon">
+                                +
+                            </span>
+
+                            <div>
+                                <strong>
+                                    Add student
+                                </strong>
+
+                                <span>
+                                    Create a student account
+                                </span>
+                            </div>
+
+                        </a>
+
+
+                        <a href="#" class="quick-action">
+
+                            <span class="quick-icon">
+                                +
+                            </span>
+
+                            <div>
+                                <strong>
+                                    Add teacher
+                                </strong>
+
+                                <span>
+                                    Create a teacher account
+                                </span>
+                            </div>
+
+                        </a>
+
+
+                        <a href="#" class="quick-action">
+
+                            <span class="quick-icon">
+                                +
+                            </span>
+
+                            <div>
+                                <strong>
+                                    Create class
+                                </strong>
+
+                                <span>
+                                    Set up a new class
+                                </span>
+                            </div>
+
+                        </a>
+
+
+                        <a href="#" class="quick-action">
+
+                            <span class="quick-icon">
+                                ⚙
+                            </span>
+
+                            <div>
+                                <strong>
+                                    School settings
+                                </strong>
+
+                                <span>
+                                    Configure your school
+                                </span>
+                            </div>
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+
+            <!-- Bottom section -->
+
+            <div class="bottom-grid">
+
+
+                <section class="panel activity-panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <span class="panel-kicker">
+                                ACTIVITY
+                            </span>
+
+                            <h3>
+                                Recent activity
+                            </h3>
+
+                        </div>
+
+                        <span class="coming-soon">
+                            Coming soon
+                        </span>
+
+                    </div>
+
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">
+                            ◌
+                        </div>
+
+                        <h4>
+                            No activity yet
+                        </h4>
+
+                        <p>
+                            School activities will appear here
+                            as your team starts using Eduvera.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+
+                <section class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <span class="panel-kicker">
+                                PLAN
+                            </span>
+
+                            <h3>
+                                Subscription
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="subscription-card">
+
+                        <div>
+
+                            <span>
+                                Current plan
+                            </span>
+
+                            <strong>
+                                <%= school.subscription?.plan || "Starter" %>
+                            </strong>
+
+                        </div>
+
+                        <div class="plan-status">
+                            <span></span>
+                            <%= school.subscription?.status || "Trial" %>
+                        </div>
+
+                    </div>
+
+
+                    <div class="trial-progress">
+
+                        <div class="progress-label">
+
+                            <span>
+                                Trial period
+                            </span>
+
+                            <strong>
+                                14 days
+                            </strong>
+
+                        </div>
+
+                        <div class="progress-track">
+                            <div class="progress-fill"></div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<div class="mobile-overlay" id="mobileOverlay"></div>
+
+
+<script src="/js/admin.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title><%= title %></title>
+
+    <link
+        rel="stylesheet"
+        href="/css/admin.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/css/classes.css"
+    >
+
+</head>
+
+<body>
+
+<div class="admin-shell">
+
+    <%- include("../partials/sidebar", {
+        user,
+        school
+    }) %>
+
+    <main class="admin-main">
+
+        <%- include("../partials/topbar", {
+            user,
+            school
+        }) %>
+
+        <section class="page-content">
+
+            <div class="class-detail-header">
+
+                <div>
+
+                    <a
+                        href="/admin/classes"
+                        class="back-link"
+                    >
+                        ← Classes
+                    </a>
+
+                    <div class="detail-title-row">
+
+                        <div class="class-badge large">
+                            <%= classDoc.name.charAt(0).toUpperCase() %>
+                        </div>
+
+                        <div>
+
+                            <h1>
+                                <%= classDoc.name %>
+
+                                <% if (classDoc.section) { %>
+                                    <span>
+                                        <%= classDoc.section %>
+                                    </span>
+                                <% } %>
+                            </h1>
+
+                            <p>
+                                <%= classDoc.code %>
+                                ·
+                                <%= classDoc.academicSession %>
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="detail-actions">
+
+                    <a
+                        href="/admin/classes/<%= classDoc._id %>/edit"
+                        class="class-edit-btn"
+                    >
+                        Edit Class
+                    </a>
+
+                    <form
+                        action="/admin/classes/<%= classDoc._id %>/delete"
+                        method="POST"
+                        onsubmit="return confirm('Delete this class? The class can only be deleted when it has no students.')"
+                    >
+                        <button
+                            type="submit"
+                            class="class-delete-btn"
+                        >
+                            Delete
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+
+            <% if (updated) { %>
+
+                <div class="class-alert success">
+                    Class updated successfully.
+                </div>
+
+            <% } %>
+
+
+            <div class="class-detail-grid">
+
+
+                <div class="detail-stat-card">
+
+                    <span>
+                        Active Students
+                    </span>
+
+                    <strong>
+                        <%= activeStudentCount %>
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-stat-card">
+
+                    <span>
+                        Capacity
+                    </span>
+
+                    <strong>
+                        <%= classDoc.capacity %>
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-stat-card">
+
+                    <span>
+                        Available
+                    </span>
+
+                    <strong>
+                        <%= Math.max(
+                            classDoc.capacity -
+                            activeStudentCount,
+                            0
+                        ) %>
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-stat-card">
+
+                    <span>
+                        Status
+                    </span>
+
+                    <strong class="status-text">
+                        <%= classDoc.status %>
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="class-information-panel">
+
+                <div class="panel-heading">
+                    Class Information
+                </div>
+
+                <div class="info-grid">
+
+                    <div>
+                        <small>
+                            Class Teacher
+                        </small>
+
+                        <strong>
+                            <%= classDoc.classTeacher
+                                ? `${classDoc.classTeacher.firstName} ${classDoc.classTeacher.lastName}`
+                                : "Not assigned"
+                            %>
+                        </strong>
+                    </div>
+
+
+                    <div>
+                        <small>
+                            Teacher Email
+                        </small>
+
+                        <strong>
+                            <%= classDoc.classTeacher?.email || "—" %>
+                        </strong>
+                    </div>
+
+
+                    <div>
+                        <small>
+                            Academic Session
+                        </small>
+
+                        <strong>
+                            <%= classDoc.academicSession %>
+                        </strong>
+                    </div>
+
+
+                    <div>
+                        <small>
+                            Class Code
+                        </small>
+
+                        <strong>
+                            <%= classDoc.code %>
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="students-panel">
+
+                <div class="students-panel-heading">
+
+                    <div>
+                        <h2>
+                            Students
+                        </h2>
+
+                        <p>
+                            Students currently assigned to this class.
+                        </p>
+                    </div>
+
+                    <a
+                        href="/admin/students/new"
+                        class="class-primary-btn"
+                    >
+                        + Add Student
+                    </a>
+
+                </div>
+
+
+                <% if (!students.length) { %>
+
+                    <div class="empty-class-state compact">
+
+                        <div class="empty-icon">
+                            S
+                        </div>
+
+                        <h2>
+                            No students assigned
+                        </h2>
+
+                        <p>
+                            Add a student and assign this class from the student form.
+                        </p>
+
+                    </div>
+
+                <% } else { %>
+
+                    <div class="student-table-wrap">
+
+                        <table class="class-student-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>
+                                        Student
+                                    </th>
+
+                                    <th>
+                                        Admission No.
+                                    </th>
+
+                                    <th>
+                                        Gender
+                                    </th>
+
+                                    <th>
+                                        Status
+                                    </th>
+
+                                    <th>
+                                        Action
+                                    </th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <% students.forEach(student => { %>
+
+                                    <tr>
+
+                                        <td>
+
+                                            <div class="class-student-name">
+
+                                                <div class="mini-avatar">
+                                                    <%= student.firstName
+                                                        .charAt(0)
+                                                        .toUpperCase()
+                                                    %>
+                                                </div>
+
+                                                <div>
+
+                                                    <strong>
+                                                        <%= [
+                                                            student.firstName,
+                                                            student.middleName,
+                                                            student.lastName
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(" ")
+                                                        %>
+                                                    </strong>
+
+                                                </div>
+
+                                            </div>
+
+                                        </td>
+
+                                        <td>
+                                            <%= student.admissionNumber %>
+                                        </td>
+
+                                        <td>
+                                            <%= student.gender || "—" %>
+                                        </td>
+
+                                        <td>
+                                            <span class="status-pill <%= student.status %>">
+                                                <%= student.status %>
+                                            </span>
+                                        </td>
+
+                                        <td>
+
+                                            <a
+                                                href="/admin/students/<%= student._id %>"
+                                                class="table-link"
+                                            >
+                                                View
+                                            </a>
+
+                                        </td>
+
+                                    </tr>
+
+                                <% }) %>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                <% } %>
+
+            </div>
+
+
+            <div class="legacy-panel">
+
+                <div>
+                    <strong>
+                        Existing students
+                    </strong>
+
+                    <p>
+                        Students created before Class Management may still use the old
+                        <code>className</code> field.
+                    </p>
+                </div>
+
+                <form
+                    action="/admin/classes/<%= classDoc._id %>/attach-legacy"
+                    method="POST"
+                    onsubmit="return confirm('Attach matching old students to this class?')"
+                >
+
+                    <button
+                        type="submit"
+                        class="class-secondary-btn"
+                    >
+                        Attach legacy students
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title><%= title %></title>
+
+    <link
+        rel="stylesheet"
+        href="/css/auth.css"
+    >
+
+</head>
+
+<body>
+
+    <main class="auth-page">
+
+        <section class="auth-card">
+
+            <a href="/" class="auth-logo">
+                <span>E</span>
+                Eduvera
+            </a>
+
+            <div class="auth-heading">
+
+                <p class="eyebrow">
+                    WELCOME BACK
+                </p>
+
+                <h1>
+                    Sign in to Eduvera.
+                </h1>
+
+                <p>
+                    Access your school's digital workspace.
+                </p>
+
+            </div>
+
+
+            <% if (error) { %>
+
+                <div class="error-message">
+                    <%= error %>
+                </div>
+
+            <% } %>
+
+
+            <form
+                action="/login"
+                method="POST"
+                class="auth-form"
+            >
+
+                <label>
+                    Email
+
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="you@school.com"
+                        required
+                    >
+
+                </label>
+
+
+                <label>
+                    Password
+
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+
+                </label>
+
+
+                <button type="submit">
+                    Sign in
+                </button>
+
+            </form>
+
+
+            <p class="auth-footer">
+
+                Don't have a school account?
+
+                <a href="/register-school">
+                    Register your school
+                </a>
+
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

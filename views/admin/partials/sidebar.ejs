@@ -1,0 +1,105 @@
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <a href="/admin/dashboard" class="brand">
+      <span class="brand-mark">E</span>
+
+      <span class="brand-text"> Eduvera </span>
+    </a>
+
+    <button class="sidebar-close" id="sidebarClose">×</button>
+  </div>
+
+  <div class="school-mini">
+    <div class="school-avatar"><%= school.name.charAt(0).toUpperCase() %></div>
+
+    <div class="school-mini-info">
+      <strong> <%= school.name %> </strong>
+
+      <span> School Admin </span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <p class="nav-label">OVERVIEW</p>
+
+    <a href="/admin/dashboard" class="nav-item active">
+      <span class="nav-icon">⌂</span>
+      <span>Dashboard</span>
+    </a>
+
+    <p class="nav-label">SCHOOL MANAGEMENT</p>
+
+    <a href="/admin/students" class="nav-item">
+      <span class="nav-icon">♙</span>
+      <span>Students</span>
+    </a>
+
+    <a href="#" class="nav-item">
+      <span class="nav-icon">◉</span>
+      <span>Teachers</span>
+    </a>
+
+    <a
+      href="/admin/classes"
+      class="nav-item"
+    >
+      <span class="nav-icon">▦</span>
+      <span>Classes</span>
+    </a>
+
+    <a href="#" class="nav-item">
+      <span class="nav-icon">◈</span>
+      <span>Subjects</span>
+    </a>
+
+    <p class="nav-label">ACADEMICS</p>
+
+    <a href="#" class="nav-item">
+      <span class="nav-icon">✓</span>
+      <span>Attendance</span>
+    </a>
+
+    <a href="#" class="nav-item">
+      <span class="nav-icon">▤</span>
+      <span>Results</span>
+    </a>
+
+    <a href="#" class="nav-item">
+      <span class="nav-icon">◫</span>
+      <span>Resources</span>
+    </a>
+
+    <p class="nav-label">FINANCE</p>
+
+    <a href="#" class="nav-item">
+      <span class="nav-icon">₦</span>
+      <span>School Fees</span>
+    </a>
+
+    <p class="nav-label">SYSTEM</p>
+
+    <a href="#" class="nav-item">
+      <span class="nav-icon">⚙</span>
+      <span>Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="trial-card">
+      <div class="trial-icon">✦</div>
+
+      <div>
+        <strong> Free trial </strong>
+
+        <span> Explore Eduvera </span>
+      </div>
+    </div>
+
+    <form action="/logout" method="POST">
+      <button type="submit" class="logout-button">
+        <span>↪</span>
+        Logout
+      </button>
+    </form>
+  </div>
+</aside>

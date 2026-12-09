@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title><%= title %></title>
+
+    <link
+        rel="stylesheet"
+        href="/css/admin.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/css/students.css"
+    >
+
+</head>
+
+
+<body>
+
+<div class="dashboard-layout">
+
+    <%- include("../partials/sidebar") %>
+
+
+    <main class="main-content">
+
+        <%- include("../partials/topbar") %>
+
+
+        <section class="dashboard-content">
+
+
+            <div class="page-top">
+
+                <div>
+
+                    <a
+                        href="/admin/students/<%= student._id %>"
+                        class="back-link"
+                    >
+                        ← Student profile
+                    </a>
+
+                    <p class="eyebrow">
+                        STUDENT MANAGEMENT
+                    </p>
+
+                    <h2>
+                        Edit student
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <% if (error) { %>
+
+                <div class="error-message">
+                    <%= error %>
+                </div>
+
+            <% } %>
+
+
+            <form
+                action="/admin/students/<%= student._id %>"
+                method="POST"
+                class="student-form"
+            >
+
+
+                <section class="form-section">
+
+                    <div class="form-section-heading">
+
+                        <span>
+                            01
+                        </span>
+
+                        <div>
+
+                            <h3>
+                                Basic information
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+                        <div class="form-field">
+
+                            <label>
+                                Admission number *
+                            </label>
+
+                            <input
+                                type="text"
+                                name="admissionNumber"
+                                value="<%= student.admissionNumber || '' %>"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label>
+                                First name *
+                            </label>
+
+                            <input
+                                type="text"
+                                name="firstName"
+                                value="<%= student.firstName || '' %>"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label>
+                                Middle name
+                            </label>
+
+                            <input
+                                type="text"
+                                name="middleName"
+                                value="<%= student.middleName || '' %>"
+                            >
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label>
+                                Last name *
+                            </label>
+
+                            <input
+                                type="text"
+                                name="lastName"
+                                value="<%= student.lastName || '' %>"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label>
+                                Date of birth
+                            </label>
+
+                            <input
+                                type="date"
+                                name="dateOfBirth"
+                                value="<%= student.dateOfBirth ? new Date(student.dateOfBirth).toISOString().split('T')[0] : '' %>"
+                            >
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label>
+                                Gender
+                            </label>
+
+                            <select name="gender">
+
+                                <option value="">
+                                    Select gender
+                                </option>
+
+                                <option
+                                    value="male"
+                                    <%= student.gender === "male" ? "selected" : "" %>
+                                >
+                                    Male
+                                </option>
+
+                                <option
+                                    value="female"
+                                    <%= student.gender === "female" ? "selected" : "" %>
+                                >
+                                    Female
+                                </option>
+
+                                <option
+                                    value="other"
+                                    <%= student.gender === "other" ? "selected" : "" %>
+                                >
+                                    Other
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+
+                <section class="form-section">
+
+                    <div class="form-section-heading">
+
+                        <span>
+                            02
+                        </span>
+
+                        <div>
+
+                            <h3>
+                                Academic information
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+                        <div class="form-field">
+
+                            <label>
+                                Class
+                            </label>
+
+                            <div class="field">
+
+    <label for="classId">
+        Class
+    </label>
+
+    <select
+        id="classId"
+        name="classId"
+    >
+
+        <option value="">
+            No class
+        </option>
+
+        <% classes.forEach(classItem => { %>
+
+            <option
+                value="<%= classItem._id %>"
+                <%= student.class &&
+                    student.class.toString() === classItem._id.toString()
+                    ? "selected"
+                    : ""
+                %>
+            >
+
+                <%= classItem.name %>
+
+                <% if (classItem.section) { %>
+                    <%= classItem.section %>
+                <% } %>
+
+                —
+                <%= classItem.academicSession %>
+
+            </option>
+
+        <% }) %>
+
+    </select>
+
+</div>
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label>
+                                Section
+                            </label>
+
+                            <input
+                                type="text"
+                                name="section"
+                                value="<%= student.section || '' %>"
+                            >
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label>
+                                Academic session
+                            </label>
+
+                            <input
+                                type="text"
+                                name="academicSession"
+                                value="<%= student.academicSession || '' %>"
+                            >
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label>
+                                Status
+                            </label>
+
+                            <select name="status">
+
+                                <% [
+                                    "active",
+                                    "inactive",
+                                    "graduated",
+                                    "transferred",
+                                    "withdrawn"
+                                ].forEach(status => { %>
+
+                                    <option
+                                        value="<%= status %>"
+                                        <%= student.status === status ? "selected" : "" %>
+                                    >
+                                        <%= status.charAt(0).toUpperCase() + status.slice(1) %>
+                                    </option>
+
+                                <% }) %>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+
+                <section class="form-section">
+
+                    <div class="form-section-heading">
+
+                        <span>
+                            03
+                        </span>
+
+                        <div>
+
+                            <h3>
+                                Contact information
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+                        <div class="form-field">
+
+                            <label>
+                                Phone
+                            </label>
+
+                            <input
+                                type="tel"
+                                name="phone"
+                                value="<%= student.phone || '' %>"
+                            >
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label>
+                                Email
+                            </label>
+
+                            <input
+                                type="email"
+                                name="email"
+                                value="<%= student.email || '' %>"
+                            >
+
+                        </div>
+
+
+                        <div class="form-field full">
+
+                            <label>
+                                Address
+                            </label>
+
+                            <textarea
+                                name="address"
+                                rows="3"
+                            ><%= student.address || '' %></textarea>
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label>
+                                Parent / guardian name
+                            </label>
+
+                            <input
+                                type="text"
+                                name="parentName"
+                                value="<%= student.parentName || '' %>"
+                            >
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label>
+                                Parent / guardian phone
+                            </label>
+
+                            <input
+                                type="tel"
+                                name="parentPhone"
+                                value="<%= student.parentPhone || '' %>"
+                            >
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label>
+                                Parent / guardian email
+                            </label>
+
+                            <input
+                                type="email"
+                                name="parentEmail"
+                                value="<%= student.parentEmail || '' %>"
+                            >
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+
+                <div class="form-actions">
+
+                    <a
+                        href="/admin/students/<%= student._id %>"
+                        class="cancel-button"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="primary-action"
+                    >
+                        Save changes
+                    </button>
+
+                </div>
+
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<div
+    class="mobile-overlay"
+    id="mobileOverlay"
+></div>
+
+
+<script src="/js/admin.js"></script>
+
+</body>
+
+</html>

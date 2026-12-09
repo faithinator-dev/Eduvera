@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title><%= title %></title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <a href="/" class="logo">
+            <span class="logo-mark">E</span>
+            <span>Eduvera</span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#schools">For Schools</a>
+            <a href="#about">About</a>
+        </nav>
+
+        <div class="nav-actions">
+    <a href="/login" class="login-link">Sign in</a>
+    <a href="/register-school" class="nav-button">Get started</a>
+</div>
+
+    </header>
+
+
+    <main>
+
+        <!-- HERO -->
+
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <div class="eyebrow">
+                    THE MODERN SCHOOL PLATFORM
+                </div>
+
+                <h1>
+                    Everything your school
+                    needs to <span>move forward.</span>
+                </h1>
+
+                <p>
+                    Eduvera brings school administration,
+                    teaching, student progress, communication
+                    and everyday school operations into one
+                    connected platform.
+                </p>
+
+                <div class="hero-actions">
+    <a href="/register-school" class="primary-button">
+        Get started
+    </a>
+
+    <a href="#features" class="secondary-button">
+        See how it works →
+    </a>
+</div>
+
+            </div>
+
+
+            <div class="hero-visual">
+
+                <div class="dashboard-card">
+
+                    <div class="dashboard-top">
+                        <span>Eduvera</span>
+
+                        <span class="status">
+                            ● Live
+                        </span>
+                    </div>
+
+                    <div class="dashboard-heading">
+                        <small>School overview</small>
+
+                        <h2>Good morning, Admin.</h2>
+                    </div>
+
+                    <div class="stats">
+
+                        <div class="stat">
+                            <span>Students</span>
+                            <strong>1,248</strong>
+                        </div>
+
+                        <div class="stat">
+                            <span>Teachers</span>
+                            <strong>84</strong>
+                        </div>
+
+                        <div class="stat">
+                            <span>Attendance</span>
+                            <strong>94.8%</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="chart">
+
+                        <div class="chart-label">
+                            <span>Student attendance</span>
+                            <span>This week</span>
+                        </div>
+
+                        <div class="bars">
+                            <i style="height:45%"></i>
+                            <i style="height:65%"></i>
+                            <i style="height:55%"></i>
+                            <i style="height:80%"></i>
+                            <i style="height:70%"></i>
+                            <i style="height:92%"></i>
+                            <i style="height:84%"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- TRUST -->
+
+        <section class="trust">
+
+            <p>
+                BUILT FOR THE PEOPLE WHO MAKE SCHOOLS WORK
+            </p>
+
+            <div class="trust-items">
+                <span>ADMINISTRATORS</span>
+                <span>TEACHERS</span>
+                <span>STUDENTS</span>
+                <span>PARENTS</span>
+            </div>
+
+        </section>
+
+
+        <!-- FEATURES -->
+
+        <section class="features" id="features">
+
+            <div class="section-heading">
+
+                <span>ONE CONNECTED PLATFORM</span>
+
+                <h2>
+                    Less administration.
+                    <br>
+                    More education.
+                </h2>
+
+                <p>
+                    Eduvera connects the everyday systems
+                    schools depend on, giving everyone the
+                    information they need when they need it.
+                </p>
+
+            </div>
+
+
+            <div class="feature-grid">
+
+                <article class="feature-card">
+
+                    <div class="feature-number">01</div>
+
+                    <h3>School Management</h3>
+
+                    <p>
+                        Manage students, teachers, classes,
+                        subjects and school operations from
+                        one central system.
+                    </p>
+
+                </article>
+
+
+                <article class="feature-card">
+
+                    <div class="feature-number">02</div>
+
+                    <h3>Student Progress</h3>
+
+                    <p>
+                        Keep attendance, results, academic
+                        progress and student records connected.
+                    </p>
+
+                </article>
+
+
+                <article class="feature-card">
+
+                    <div class="feature-number">03</div>
+
+                    <h3>Connected Communication</h3>
+
+                    <p>
+                        Give administrators, teachers,
+                        students and parents a better way
+                        to stay connected.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- FINAL CTA -->
+
+        <section class="cta" id="schools">
+
+            <div>
+
+                <span>THE FUTURE OF SCHOOL MANAGEMENT</span>
+
+                <h2>
+                    Your school.
+                    One connected system.
+                </h2>
+
+                <p>
+                    Eduvera is being built for modern schools
+                    that want technology to work for people,
+                    not the other way around.
+                </p>
+
+                <a href="/register-school" class="primary-button">
+                    Discover Eduvera
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer id="about">
+
+        <div class="footer-logo">
+            <span class="logo-mark">E</span>
+            Eduvera
+        </div>
+
+        <p>
+            Modern infrastructure for modern education.
+        </p>
+
+        <span>
+            © <%= new Date().getFullYear() %> Eduvera
+        </span>
+
+    </footer>
+
+
+    <script src="/js/app.js"></script>
+
+</body>
+</html>

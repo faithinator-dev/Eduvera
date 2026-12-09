@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title><%= title %></title>
+
+    <link
+        rel="stylesheet"
+        href="/css/admin.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/css/classes.css"
+    >
+
+</head>
+
+<body>
+
+<div class="admin-shell">
+
+    <%- include("../partials/sidebar", {
+        user,
+        school
+    }) %>
+
+    <main class="admin-main">
+
+        <%- include("../partials/topbar", {
+            user,
+            school
+        }) %>
+
+        <section class="page-content">
+
+            <div class="form-header">
+
+                <div>
+
+                    <a
+                        href="/admin/classes"
+                        class="back-link"
+                    >
+                        ← Classes
+                    </a>
+
+                    <h1>
+                        Add New Class
+                    </h1>
+
+                    <p>
+                        Create an academic class for your school.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <% if (typeof error !== "undefined" && error) { %>
+
+                <div class="class-alert error">
+                    <%= error %>
+                </div>
+
+            <% } %>
+
+
+            <form
+                action="/admin/classes"
+                method="POST"
+                class="class-form"
+            >
+
+                <div class="form-section">
+
+                    <div class="form-section-title">
+                        Class information
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="field">
+
+                            <label>
+                                Class Name
+                            </label>
+
+                            <input
+                                type="text"
+                                name="name"
+                                required
+                                placeholder="JSS 1"
+                                value="<%= formData.name || '' %>"
+                            >
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label>
+                                Class Code
+                            </label>
+
+                            <input
+                                type="text"
+                                name="code"
+                                required
+                                placeholder="JSS1"
+                                value="<%= formData.code || '' %>"
+                            >
+
+                            <small>
+                                Example: JSS1A, SS2B
+                            </small>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label>
+                                Section
+                            </label>
+
+                            <input
+                                type="text"
+                                name="section"
+                                placeholder="A"
+                                value="<%= formData.section || '' %>"
+                            >
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label>
+                                Academic Session
+                            </label>
+
+                            <input
+                                type="text"
+                                name="academicSession"
+                                required
+                                placeholder="2026/2027"
+                                value="<%= formData.academicSession || '' %>"
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-section">
+
+                    <div class="form-section-title">
+                        Class setup
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="field">
+
+                            <label>
+                                Class Teacher
+                            </label>
+
+                            <select
+                                name="classTeacher"
+                            >
+
+                                <option value="">
+                                    No class teacher
+                                </option>
+
+                                <% teachers.forEach(teacher => { %>
+
+                                    <option
+                                        value="<%= teacher._id %>"
+                                        <%= formData.classTeacher == teacher._id ? "selected" : "" %>
+                                    >
+                                        <%= teacher.firstName %>
+                                        <%= teacher.lastName %>
+                                    </option>
+
+                                <% }) %>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label>
+                                Student Capacity
+                            </label>
+
+                            <input
+                                type="number"
+                                name="capacity"
+                                min="1"
+                                required
+                                value="<%= formData.capacity || 40 %>"
+                            >
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label>
+                                Status
+                            </label>
+
+                            <select
+                                name="status"
+                            >
+
+                                <option
+                                    value="active"
+                                    <%= (formData.status || "active") === "active" ? "selected" : "" %>
+                                >
+                                    Active
+                                </option>
+
+                                <option
+                                    value="inactive"
+                                    <%= formData.status === "inactive" ? "selected" : "" %>
+                                >
+                                    Inactive
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <a
+                        href="/admin/classes"
+                        class="class-cancel-btn"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="class-primary-btn"
+                    >
+                        Create Class
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title><%= title %></title>
+
+    <link
+        rel="stylesheet"
+        href="/css/auth.css"
+    >
+
+</head>
+
+<body>
+
+    <main class="auth-page">
+
+        <section class="auth-card wide">
+
+            <a href="/" class="auth-logo">
+                <span>E</span>
+                Eduvera
+            </a>
+
+
+            <div class="auth-heading">
+
+                <p class="eyebrow">
+                    GET STARTED
+                </p>
+
+                <h1>
+                    Bring your school
+                    into Eduvera.
+                </h1>
+
+                <p>
+                    Create your school workspace and
+                    start building your digital campus.
+                </p>
+
+            </div>
+
+
+            <% if (error) { %>
+
+                <div class="error-message">
+                    <%= error %>
+                </div>
+
+            <% } %>
+
+
+            <form
+                action="/register-school"
+                method="POST"
+                class="auth-form"
+            >
+
+                <label>
+                    School name
+
+                    <input
+                        type="text"
+                        name="schoolName"
+                        placeholder="Example International School"
+                        required
+                    >
+
+                </label>
+
+
+                <label>
+                    School email
+
+                    <input
+                        type="email"
+                        name="schoolEmail"
+                        placeholder="admin@school.com"
+                        required
+                    >
+
+                </label>
+
+
+                <div class="form-grid">
+
+                    <label>
+                        First name
+
+                        <input
+                            type="text"
+                            name="firstName"
+                            placeholder="John"
+                            required
+                        >
+
+                    </label>
+
+
+                    <label>
+                        Last name
+
+                        <input
+                            type="text"
+                            name="lastName"
+                            placeholder="Doe"
+                            required
+                        >
+
+                    </label>
+
+                </div>
+
+
+                <label>
+                    Administrator email
+
+                    <input
+                        type="email"
+                        name="adminEmail"
+                        placeholder="principal@school.com"
+                        required
+                    >
+
+                </label>
+
+
+                <label>
+                    Password
+
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Minimum 8 characters"
+                        minlength="8"
+                        required
+                    >
+
+                </label>
+
+
+                <button type="submit">
+                    Create school
+                </button>
+
+            </form>
+
+
+            <p class="auth-footer">
+
+                Already have an account?
+
+                <a href="/login">
+                    Sign in
+                </a>
+
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title><%= title %></title>
+
+    <link
+        rel="stylesheet"
+        href="/css/admin.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/css/classes.css"
+    >
+</head>
+
+<body>
+
+<div class="admin-shell">
+
+    <%- include("../partials/sidebar", {
+        user,
+        school
+    }) %>
+
+    <main class="admin-main">
+
+        <%- include("../partials/topbar", {
+            user,
+            school
+        }) %>
+
+        <section class="page-content">
+
+            <div class="classes-header">
+
+                <div>
+                    <span class="eyebrow">
+                        ACADEMICS
+                    </span>
+
+                    <h1>
+                        Classes
+                    </h1>
+
+                    <p>
+                        Organise students, teachers and academic groups.
+                    </p>
+                </div>
+
+                <a
+                    href="/admin/classes/new"
+                    class="class-primary-btn"
+                >
+                    + Add Class
+                </a>
+
+            </div>
+
+
+            <% if (created) { %>
+                <div class="class-alert success">
+                    Class created successfully.
+                </div>
+            <% } %>
+
+            <% if (updated) { %>
+                <div class="class-alert success">
+                    Class updated successfully.
+                </div>
+            <% } %>
+
+            <% if (deleted) { %>
+                <div class="class-alert success">
+                    Class deleted successfully.
+                </div>
+            <% } %>
+
+
+            <div class="class-toolbar">
+
+                <div class="class-search">
+                    <span>⌕</span>
+
+                    <input
+                        type="text"
+                        id="classSearch"
+                        placeholder="Search classes..."
+                    >
+                </div>
+
+            </div>
+
+
+            <% if (!classes.length) { %>
+
+                <div class="empty-class-state">
+
+                    <div class="empty-icon">
+                        C
+                    </div>
+
+                    <h2>
+                        No classes yet
+                    </h2>
+
+                    <p>
+                        Create your first class to start organising students.
+                    </p>
+
+                    <a
+                        href="/admin/classes/new"
+                        class="class-primary-btn"
+                    >
+                        Create first class
+                    </a>
+
+                </div>
+
+            <% } else { %>
+
+                <div
+                    class="classes-grid"
+                    id="classesGrid"
+                >
+
+                    <% classes.forEach(item => { %>
+
+                        <article
+                            class="class-card"
+                            data-search="
+                                <%= [
+                                    item.name,
+                                    item.code,
+                                    item.section,
+                                    item.academicSession,
+                                    item.classTeacher
+                                        ? `${item.classTeacher.firstName} ${item.classTeacher.lastName}`
+                                        : ''
+                                ].join(' ').toLowerCase() %>
+                            "
+                        >
+
+                            <div class="class-card-top">
+
+                                <div class="class-badge">
+                                    <%= item.name.charAt(0).toUpperCase() %>
+                                </div>
+
+                                <span class="status-pill <%= item.status %>">
+                                    <%= item.status %>
+                                </span>
+
+                            </div>
+
+
+                            <div class="class-card-title">
+
+                                <h2>
+                                    <%= item.name %>
+                                    <% if (item.section) { %>
+                                        <span>
+                                            <%= item.section %>
+                                        </span>
+                                    <% } %>
+                                </h2>
+
+                                <div class="class-code">
+                                    <%= item.code %>
+                                </div>
+
+                            </div>
+
+
+                            <div class="class-meta">
+
+                                <div>
+                                    <span>
+                                        Students
+                                    </span>
+
+                                    <strong>
+                                        <%= item.studentCount %>
+                                        / <%= item.capacity %>
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>
+                                        Session
+                                    </span>
+
+                                    <strong>
+                                        <%= item.academicSession %>
+                                    </strong>
+                                </div>
+
+                            </div>
+
+
+                            <div class="class-teacher">
+
+                                <div class="teacher-avatar">
+                                    <%= item.classTeacher
+                                        ? item.classTeacher.firstName
+                                            .charAt(0)
+                                            .toUpperCase()
+                                        : "—"
+                                    %>
+                                </div>
+
+                                <div>
+                                    <small>
+                                        Class Teacher
+                                    </small>
+
+                                    <strong>
+                                        <%= item.classTeacher
+                                            ? `${item.classTeacher.firstName} ${item.classTeacher.lastName}`
+                                            : "Not assigned"
+                                        %>
+                                    </strong>
+                                </div>
+
+                            </div>
+
+
+                            <div class="class-card-actions">
+
+                                <a
+                                    href="/admin/classes/<%= item._id %>"
+                                    class="class-view-btn"
+                                >
+                                    View class
+                                </a>
+
+                                <a
+                                    href="/admin/classes/<%= item._id %>/edit"
+                                    class="class-edit-btn"
+                                >
+                                    Edit
+                                </a>
+
+                            </div>
+
+                        </article>
+
+                    <% }) %>
+
+                </div>
+
+                <div
+                    class="empty-class-state hidden"
+                    id="noSearchResults"
+                >
+                    <div class="empty-icon">
+                        ?
+                    </div>
+
+                    <h2>
+                        No matching classes
+                    </h2>
+
+                    <p>
+                        Try another search term.
+                    </p>
+                </div>
+
+            <% } %>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="/js/classes.js"></script>
+
+</body>
+</html>

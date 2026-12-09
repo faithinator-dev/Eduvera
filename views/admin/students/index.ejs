@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title><%= title %></title>
+
+    <link
+        rel="stylesheet"
+        href="/css/admin.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/css/students.css"
+    >
+
+</head>
+
+
+<body>
+
+<div class="dashboard-layout">
+
+    <%- include("../partials/sidebar") %>
+
+
+    <main class="main-content">
+
+        <%- include("../partials/topbar") %>
+
+
+        <section class="dashboard-content">
+
+
+            <div class="page-top">
+
+                <div>
+
+                    <p class="eyebrow">
+                        SCHOOL MANAGEMENT
+                    </p>
+
+                    <h2>
+                        Students
+                    </h2>
+
+                    <p class="page-description">
+                        Manage students enrolled in your school.
+                    </p>
+
+                </div>
+
+
+                <a
+                    href="/admin/students/new"
+                    class="primary-action"
+                >
+                    + Add student
+                </a>
+
+            </div>
+
+
+            <% if (typeof created !== "undefined" && created) { %>
+
+                <div class="success-message">
+                    Student created successfully.
+                </div>
+
+            <% } %>
+
+
+            <% if (typeof deleted !== "undefined" && deleted) { %>
+
+                <div class="success-message">
+                    Student removed successfully.
+                </div>
+
+            <% } %>
+
+
+            <section class="student-panel">
+
+                <div class="student-toolbar">
+
+                    <div>
+
+                        <strong>
+                            All students
+                        </strong>
+
+                        <span>
+                            <%= students.length %> registered
+                        </span>
+
+                    </div>
+
+
+                    <div class="student-search">
+
+                        <input
+                            type="search"
+                            id="studentSearch"
+                            placeholder="Search students..."
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <% if (students.length === 0) { %>
+
+                    <div class="student-empty">
+
+                        <div class="empty-student-icon">
+                            ♙
+                        </div>
+
+                        <h3>
+                            No students yet
+                        </h3>
+
+                        <p>
+                            Start by adding your first student.
+                        </p>
+
+                        <a
+                            href="/admin/students/new"
+                            class="primary-action"
+                        >
+                            Add first student
+                        </a>
+
+                    </div>
+
+                <% } else { %>
+
+
+                    <div class="table-wrapper">
+
+                        <table
+                            class="student-table"
+                            id="studentTable"
+                        >
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>
+                                        Student
+                                    </th>
+
+                                    <th>
+                                        Admission No.
+                                    </th>
+
+                                    <th>
+                                        Class
+                                    </th>
+
+                                    <th>
+                                        Gender
+                                    </th>
+
+                                    <th>
+                                        Status
+                                    </th>
+
+                                    <th>
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                            <% students.forEach(student => { %>
+
+                                <tr>
+
+                                    <td>
+
+                                        <a
+                                            href="/admin/students/<%= student._id %>"
+                                            class="student-name"
+                                        >
+
+                                            <div class="student-table-avatar">
+                                                <%= student.firstName.charAt(0).toUpperCase() %>
+                                            </div>
+
+                                            <div>
+
+                                                <strong>
+                                                    <%= student.firstName %>
+                                                    <%= student.lastName %>
+                                                </strong>
+
+                                                <span>
+                                                    <%= student.email || "No email" %>
+                                                </span>
+
+                                            </div>
+
+                                        </a>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <span class="admission-number">
+                                            <%= student.admissionNumber %>
+                                        </span>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <%= student.class
+    ? `${student.class.name}${student.class.section ? ` ${student.class.section}` : ""}`
+    : (student.className || "—")
+%>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <%= student.gender
+                                            ? student.gender.charAt(0).toUpperCase() + student.gender.slice(1)
+                                            : "—"
+                                        %>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <span class="status-badge <%= student.status %>">
+
+                                            <span></span>
+
+                                            <%= student.status %>
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <a href="/admin/students/<%= student._id %>">
+    View
+</a>
+
+                                    </td>
+
+                                </tr>
+
+                            <% }) %>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                <% } %>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<div
+    class="mobile-overlay"
+    id="mobileOverlay"
+></div>
+
+
+<script src="/js/admin.js"></script>
+
+<script src="/js/students.js"></script>
+
+</body>
+
+</html>
