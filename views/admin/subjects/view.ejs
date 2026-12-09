@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="/css/subjects.css">
+</head>
+<body>
+<div class="dashboard-layout">
+    <%- include("../partials/sidebar", { user, school, activePage: "subjects" }) %>
+    <main class="main-content">
+        <%- include("../partials/topbar", { user, pageTitle: "Subject Details" }) %>
+        <section class="dashboard-content">
+            <div class="subject-detail-header">
+                <div>
+                    <a href="/admin/subjects" class="subject-back-link">← Subjects</a>
+                    <div class="subject-detail-title">
+                        <span class="subject-mark large"><%= subject.name.charAt(0).toUpperCase() %></span>
+                        <div>
+                            <p class="eyebrow"><%= subject.category.toUpperCase() %> SUBJECT</p>
+                            <h2><%= subject.name %></h2>
+                            <p><span class="subject-code"><%= subject.code %></span><% if (subject.shortName) { %> · <%= subject.shortName %><% } %></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="subject-detail-actions">
+                    <a href="/admin/subjects/<%= subject._id %>/edit" class="subject-secondary-btn">Edit subject</a>
+                    <form action="/admin/subjects/<%= subject._id %>/delete" method="POST" onsubmit="return confirm('Delete this subject? This is only possible when it has no class allocations.')"><button type="submit" class="subject-danger-btn">Delete</button></form>
+                </div>
+            </div>
+
+            <% if (updated) { %><div class="subject-alert success">Subject details updated.</div><% } %>
+            <% if (assigned) { %><div class="subject-alert success">Subject assigned to the class.</div><% } %>
+            <% if (assignmentUpdated) { %><div class="subject-alert success">Teacher allocation updated.</div><% } %>
+            <% if (assignmentDeleted) { %><div class="subject-alert success">Subject removed from the class.</div><% } %>
+            <% if (assignmentError === "in_use") { %><div class="subject-alert error">This subject still has class allocations. Remove those allocations before deleting the subject.</div>
+            <% } else if (assignmentError === "duplicate") { %><div class="subject-alert error">This subject is already assigned to that class for its academic session.</div>
+            <% } else if (assignmentError === "invalid_class") { %><div class="subject-alert error">Select an active class belonging to your school.</div>
+            <% } else if (assignmentError === "invalid_teacher") { %><div class="subject-alert error">Select an active teacher belonging to your school.</div><% } %>
+
+            <% if (subject.description) { %><div class="subject-description-panel"><p><%= subject.description %></p></div><% } %>
+
+            <div class="subject-summary-grid detail">
+                <article class="subject-summary-card"><span>Class allocations</span><strong><%= assignments.length %></strong><small>Across all academic sessions</small></article>
+                <article class="subject-summary-card"><span>Teachers assigned</span><strong><%= assignments.filter(item => item.teacher).length %></strong><small>Class-specific teacher allocations</small></article>
+                <article class="subject-summary-card"><span>Subject status</span><strong class="summary-status"><%= subject.status %></strong><small>Catalogue availability</small></article>
+            </div>
+
+            <section class="subject-panel subject-allocation-panel">
+                <div class="subject-panel-toolbar"><div><h3>Offer this subject to a class</h3><span>Choose a class and optionally allocate its teacher.</span></div></div>
+                <% if (!classes.length) { %>
+                    <div class="subject-inline-empty"><strong>No active classes available</strong><p>Create or activate a class before assigning this subject.</p><a href="/admin/classes" class="subject-table-link">Open Class Management →</a></div>
+                <% } else if (subject.status !== "active") { %>
+                    <div class="subject-inline-empty"><strong>This subject is inactive</strong><p>Activate it before assigning it to a class.</p></div>
+                <% } else { %>
+                    <form action="/admin/subjects/<%= subject._id %>/assignments" method="POST" class="subject-assignment-form">
+                        <div class="subject-field"><label for="classId">Class</label><select name="classId" id="classId" required><option value="">Select a class</option><% classes.forEach(classItem => { %><option value="<%= classItem._id %>"><%= classItem.name %><%= classItem.section ? " " + classItem.section : "" %> · <%= classItem.academicSession %></option><% }) %></select></div>
+                        <div class="subject-field"><label for="teacherId">Subject teacher</label><select name="teacherId" id="teacherId"><option value="">Unassigned</option><% teachers.forEach(teacher => { %><option value="<%= teacher._id %>"><%= teacher.firstName %> <%= teacher.lastName %></option><% }) %></select></div>
+                        <button type="submit" class="subject-primary-btn">Assign to class</button>
+                    </form>
+                <% } %>
+            </section>
+
+            <section class="subject-panel">
+                <div class="subject-panel-toolbar"><div><h3>Class allocations</h3><span>Each class can have its own subject teacher.</span></div></div>
+                <% if (!assignments.length) { %>
+                    <div class="subject-empty compact"><div class="subject-empty-icon">▦</div><h3>No class allocations yet</h3><p>Assign this subject to a class to make it part of that class's curriculum.</p></div>
+                <% } else { %>
+                    <div class="subject-table-wrap">
+                        <table class="subject-table allocation-table">
+                            <thead><tr><th>Class</th><th>Academic session</th><th>Subject teacher</th><th>Update teacher</th><th></th></tr></thead>
+                            <tbody>
+                                <% assignments.forEach(assignment => { %>
+                                    <tr>
+                                        <td><strong><%= assignment.class ? assignment.class.name + (assignment.class.section ? " " + assignment.class.section : "") : "Class unavailable" %></strong><small class="table-subtext"><%= assignment.class?.code || "—" %></small></td>
+                                        <td><%= assignment.academicSession %></td>
+                                        <td><%= assignment.teacher ? assignment.teacher.firstName + " " + assignment.teacher.lastName : "Not assigned" %></td>
+                                        <td>
+                                            <form action="/admin/subjects/<%= subject._id %>/assignments/<%= assignment._id %>" method="POST" class="teacher-update-form">
+                                                <select name="teacherId" aria-label="Subject teacher"><option value="">Unassigned</option><% teachers.forEach(teacher => { %><option value="<%= teacher._id %>" <%= assignment.teacher && assignment.teacher._id.toString() === teacher._id.toString() ? "selected" : "" %>><%= teacher.firstName %> <%= teacher.lastName %></option><% }) %></select>
+                                                <button type="submit" class="subject-small-btn">Save</button>
+                                            </form>
+                                        </td>
+                                        <td><form action="/admin/subjects/<%= subject._id %>/assignments/<%= assignment._id %>/delete" method="POST" onsubmit="return confirm('Remove this subject from the class?')"><button type="submit" class="subject-remove-link">Remove</button></form></td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </section>
+        </section>
+    </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>
