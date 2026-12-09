@@ -15,7 +15,8 @@ eduvera/
 │   ├── Student.js
 │   ├── Class.js
 │   ├── Subject.js
-│   └── ClassSubject.js
+│   ├── ClassSubject.js
+│   └── TeacherProfile.js
 ├── routes/
 │   ├── auth.js
 │   ├── admin.js
@@ -31,7 +32,9 @@ eduvera/
 │   │   ├── admin.css
 │   │   ├── students.css
 │   │   ├── classes.css
-│   │   └── subjects.css
+│   │   ├── subjects.css
+│   │   ├── teachers.css
+│   │   └── teacher-portal.css
 │   └── js/
 │       ├── app.js
 │       ├── admin.js
@@ -43,26 +46,33 @@ eduvera/
     ├── auth/
     │   ├── login.ejs
     │   └── register-school.ejs
-    └── admin/
-        ├── dashboard.ejs
-        ├── partials/
-        │   ├── sidebar.ejs
-        │   └── topbar.ejs
-        ├── students/
-        │   ├── index.ejs
-        │   ├── new.ejs
-        │   ├── view.ejs
-        │   └── edit.ejs
-        ├── classes/
-        │   ├── index.ejs
-        │   ├── new.ejs
-        │   ├── view.ejs
-        │   └── edit.ejs
-        └── subjects/
-            ├── index.ejs
-            ├── new.ejs
-            ├── view.ejs
-            └── edit.ejs
+    ├── admin/
+    │   ├── dashboard.ejs
+    │   ├── partials/
+    │   │   ├── sidebar.ejs
+    │   │   └── topbar.ejs
+    │   ├── students/
+    │   │   ├── index.ejs
+    │   │   ├── new.ejs
+    │   │   ├── view.ejs
+    │   │   └── edit.ejs
+    │   ├── classes/
+    │   │   ├── index.ejs
+    │   │   ├── new.ejs
+    │   │   ├── view.ejs
+    │   │   └── edit.ejs
+    │   ├── subjects/
+    │   │   ├── index.ejs
+    │   │   ├── new.ejs
+    │   │   ├── view.ejs
+    │   │   └── edit.ejs
+    │   └── teachers/
+    │       ├── index.ejs
+    │       ├── new.ejs
+    │       ├── view.ejs
+    │       └── edit.ejs
+    └── teacher/
+        └── dashboard.ejs
 ```
 
 ## Subject relationships
@@ -73,7 +83,6 @@ eduvera/
 - Subject, class, teacher, and student operations are scoped to the authenticated school.
 - A subject cannot be deleted while class allocations exist.
 - A class cannot be deleted while students or subject allocations exist.
-
 
 ## Teacher relationships
 
