@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/timetable.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "timetable" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Timetable" }) %>
+    <section class="dashboard-content timetable-content">
+      <div class="timetable-heading">
+        <div><p class="eyebrow">ACADEMIC PLANNING</p><h2>Timetable management</h2><p>Build weekly class schedules using assigned subjects, teachers and school periods.</p></div>
+        <div class="timetable-heading-actions">
+          <a class="timetable-button secondary" href="/admin/timetable/settings">School days & periods</a>
+          <% if (selectedClass && periods.some(period => !period.isBreak)) { %>
+            <a class="timetable-button" href="/admin/timetable/entries/new?classId=<%= selectedClass._id %>">+ Add lesson</a>
+          <% } %>
+        </div>
+      </div>
+
+      <% if (saved) { %><div class="timetable-alert">Timetable changes saved successfully.</div><% } %>
+
+      <form method="GET" action="/admin/timetable" class="timetable-filter">
+        <div>
+          <label for="classId">Choose class</label>
+          <select id="classId" name="classId" required>
+            <option value="">Select a class to view its weekly timetable</option>
+            <% classes.forEach(item => { %>
+              <option value="<%= item._id %>" <%= selectedClass && selectedClass._id.toString() === item._id.toString() ? "selected" : "" %>><%= item.name %><%= item.section ? " " + item.section : "" %> · <%= item.academicSession %></option>
+            <% }) %>
+          </select>
+        </div>
+        <button type="submit" class="timetable-button secondary">Load timetable</button>
+      </form>
+
+      <% if (!classes.length) { %>
+        <div class="timetable-empty"><span>▦</span><h3>No active classes available</h3><p>Create an active class and assign its subjects and teachers before building a timetable.</p><a href="/admin/classes/new" class="timetable-button">Create a class</a></div>
+      <% } else if (!selectedClass) { %>
+        <div class="timetable-empty"><span>▦</span><h3>Select a class to begin</h3><p>Choose a class above to view its weekly schedule. You can configure school days and periods from the settings page.</p></div>
+        <section class="timetable-class-list">
+          <div class="timetable-section-heading"><div><h3>Available classes</h3><p>Choose a class to plan its week.</p></div><span><%= classes.length %> active</span></div>
+          <div class="timetable-class-grid">
+            <% classes.forEach(item => { %>
+              <a class="timetable-class-card" href="/admin/timetable?classId=<%= item._id %>">
+                <span class="timetable-class-icon">▦</span>
+                <strong><%= item.name %><%= item.section ? " " + item.section : "" %></strong>
+                <small><%= item.code %> · <%= item.academicSession %></small>
+                <span class="timetable-card-link">View weekly timetable →</span>
+              </a>
+            <% }) %>
+          </div>
+        </section>
+      <% } else { %>
+        <div class="timetable-class-summary">
+          <div><span>SELECTED CLASS</span><strong><%= selectedClass.name %><%= selectedClass.section ? " " + selectedClass.section : "" %></strong><small><%= selectedClass.code %> · Academic session <%= selectedClass.academicSession %></small></div>
+          <span class="timetable-period-count"><%= periods.filter(period => !period.isBreak).length %> lesson periods configured</span>
+        </div>
+
+        <% if (!periods.length) { %>
+          <div class="timetable-warning"><strong>No periods configured yet.</strong> Add lesson periods and break times in <a href="/admin/timetable/settings">Timetable Settings</a> before creating lessons.</div>
+        <% } else { %>
+          <section class="timetable-grid-panel">
+            <div class="timetable-grid-heading"><div><h3>Weekly schedule</h3><p>Each cell shows the subject, assigned teacher and room for that period.</p></div><span><%= entries.length %> scheduled lessons</span></div>
+            <div class="timetable-grid-wrap">
+              <table class="timetable-grid">
+                <thead><tr><th class="period-column">Period</th><% days.forEach(day => { %><th><%= day.label %></th><% }) %></tr></thead>
+                <tbody>
+                  <% periods.forEach(period => { %>
+                    <tr class="<%= period.isBreak ? 'break-row' : '' %>">
+                      <th class="period-cell">
+                        <strong><%= period.name %></strong>
+                        <small><%= period.startTime %> – <%= period.endTime %></small>
+                        <% if (period.isBreak) { %><span class="break-tag">BREAK</span><% } %>
+                      </th>
+                      <% days.forEach(day => {
+                        const lesson = entries.find(item => item.period && item.period._id.toString() === period._id.toString() && item.dayOfWeek === day.key);
+                      %>
+                        <td>
+                          <% if (period.isBreak) { %>
+                            <div class="timetable-break-cell">Break</div>
+                          <% } else if (lesson) { %>
+                            <div class="timetable-lesson">
+                              <strong><%= lesson.subject?.name || "Subject unavailable" %></strong>
+                              <span><%= lesson.teacher ? lesson.teacher.firstName + " " + lesson.teacher.lastName : "Teacher unavailable" %></span>
+                              <small><%= lesson.room || "Room not set" %></small>
+                              <div class="timetable-lesson-actions">
+                                <a href="/admin/timetable/entries/<%= lesson._id %>/edit?classId=<%= selectedClass._id %>">Edit</a>
+                                <form method="POST" action="/admin/timetable/entries/<%= lesson._id %>/delete" onsubmit="return confirm('Remove this lesson from the timetable?')"><button type="submit">Remove</button></form>
+                              </div>
+                            </div>
+                          <% } else { %>
+                            <a class="timetable-empty-cell" href="/admin/timetable/entries/new?classId=<%= selectedClass._id %>&dayOfWeek=<%= day.key %>&periodId=<%= period._id %>">+ Add lesson</a>
+                          <% } %>
+                        </td>
+                      <% }) %>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        <% } %>
+        <% if (!entries.length) { %><div class="timetable-footnote">No lessons have been scheduled for this class yet. Start by adding a lesson to an available period.</div><% } %>
+      <% } %>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

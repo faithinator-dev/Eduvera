@@ -82,6 +82,13 @@ const schoolSchema = new mongoose.Schema(
       startDate: Date,
       endDate: Date,
     },
+
+    timetableSettings: {
+      schoolDays: {
+        type: [String],
+        default: () => ["monday", "tuesday", "wednesday", "thursday", "friday"],
+      },
+    },
   },
   {
     timestamps: true,

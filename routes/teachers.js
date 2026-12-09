@@ -5,6 +5,7 @@ const School = require("../models/School");
 const ClassModel = require("../models/Class");
 const ClassSubject = require("../models/ClassSubject");
 const TeacherProfile = require("../models/TeacherProfile");
+const TimetableEntry = require("../models/TimetableEntry");
 
 const { protect, requireRole } = require("../middleware/auth");
 
@@ -618,6 +619,20 @@ router.post(
 
       if (!["activate", "deactivate"].includes(action)) {
         return res.status(400).send("Invalid teacher status action.");
+      }
+
+      if (action === "deactivate") {
+        const currentSession = req.school.academicSession?.name || "2026/2027";
+        const scheduled = await TimetableEntry.exists({
+          school: req.user.school,
+          teacher: teacher._id,
+          academicSession: currentSession,
+        });
+        if (scheduled) {
+          return res.status(409).send(
+            "This teacher has timetable lessons in the current academic session. Remove or reassign those lessons before deactivating the account.",
+          );
+        }
       }
 
       teacher.isActive = action === "activate";

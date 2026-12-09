@@ -1,0 +1,104 @@
+.timetable-content{max-width:1500px}
+.timetable-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:23px}
+.timetable-heading h2{margin:4px 0 7px;color:#101828;font-size:27px;letter-spacing:-.8px}
+.timetable-heading p:not(.eyebrow){color:#667085;font-size:12px;line-height:1.6}
+.timetable-heading-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.timetable-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 15px;border:1px solid #101828;border-radius:9px;background:#101828;color:#fff;font-size:11px;font-weight:700;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
+.timetable-button:hover{background:#344054;border-color:#344054}
+.timetable-button.secondary{background:#fff;border-color:#d0d5dd;color:#344054}
+.timetable-button.secondary:hover{background:#f9fafb;border-color:#98a2b3}
+.timetable-button:disabled{opacity:.45;cursor:not-allowed}
+.timetable-back-link{display:inline-block;margin-bottom:16px;color:#475467;font-size:11px;text-decoration:none}
+.timetable-back-link:hover{color:#175cd3;text-decoration:underline}
+.timetable-alert,.timetable-error,.timetable-warning{margin-bottom:16px;padding:12px 14px;border:1px solid #abefc6;border-radius:9px;background:#ecfdf3;color:#067647;font-size:11px;line-height:1.6}
+.timetable-error{border-color:#fecdca;background:#fef3f2;color:#b42318}
+.timetable-warning{border-color:#fedf89;background:#fffaeb;color:#93370d}
+.timetable-warning a{color:#175cd3;font-weight:700}
+.timetable-filter,.timetable-class-picker{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:23px;padding:15px;border:1px solid #eaecf0;border-radius:12px;background:#fff}
+.timetable-filter>div,.timetable-class-picker{min-width:240px}
+.timetable-filter label,.timetable-class-picker label,.timetable-field label{display:block;margin-bottom:6px;color:#475467;font-size:10px;font-weight:750}
+.timetable-filter select,.timetable-class-picker select,.timetable-field input,.timetable-field select,.timetable-field textarea{width:100%;min-width:0;height:40px;padding:0 11px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;color:#101828;font:inherit;font-size:11px;outline:none}
+.timetable-field textarea{height:auto;min-height:88px;padding:10px 11px;resize:vertical}
+.timetable-filter select:focus,.timetable-class-picker select:focus,.timetable-field input:focus,.timetable-field select:focus,.timetable-field textarea:focus{border-color:#84caff;box-shadow:0 0 0 3px #eff8ff}
+.timetable-empty{display:flex;min-height:210px;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:28px 20px;border:1px dashed #d0d5dd;border-radius:13px;background:#fff;text-align:center}
+.timetable-empty>span{display:grid;width:43px;height:43px;place-items:center;border-radius:12px;background:#f2f4f7;color:#475467;font-size:20px}
+.timetable-empty h3{color:#101828;font-size:14px}
+.timetable-empty p{max-width:370px;color:#667085;font-size:10px;line-height:1.6}
+.timetable-class-list{margin-top:23px}
+.timetable-section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.timetable-section-heading h3,.timetable-grid-heading h3,.timetable-panel-heading h3{margin:0 0 5px;color:#101828;font-size:14px}
+.timetable-section-heading p,.timetable-grid-heading p,.timetable-panel-heading p{color:#667085;font-size:10px;line-height:1.5}
+.timetable-section-heading>span,.timetable-grid-heading>span,.timetable-panel-heading>span{color:#667085;font-size:9px;font-weight:700}
+.timetable-class-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.timetable-class-card{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:7px;padding:16px;border:1px solid #eaecf0;border-radius:12px;background:#fff;text-decoration:none;transition:border-color .2s,transform .2s}
+.timetable-class-card:hover{border-color:#84caff;transform:translateY(-2px)}
+.timetable-class-icon{display:grid;width:33px;height:33px;place-items:center;margin-bottom:5px;border-radius:9px;background:#f2f4f7;color:#344054}
+.timetable-class-card strong{color:#101828;font-size:12px}
+.timetable-class-card small{color:#98a2b3;font-size:9px}
+.timetable-card-link{margin-top:7px;color:#175cd3;font-size:10px;font-weight:700}
+.timetable-class-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:15px;padding:15px 17px;border:1px solid #eaecf0;border-radius:12px;background:#fff}
+.timetable-class-summary>div{display:flex;flex-direction:column;gap:4px}
+.timetable-class-summary>div>span{color:#98a2b3;font-size:8px;font-weight:800;letter-spacing:.08em}
+.timetable-class-summary strong{color:#101828;font-size:15px}
+.timetable-class-summary small{color:#667085;font-size:9px}
+.timetable-period-count{padding:7px 10px;border:1px solid #eaecf0;border-radius:99px;color:#475467;font-size:9px;font-weight:700;white-space:nowrap}
+.timetable-grid-panel,.timetable-settings-panel{margin-bottom:17px;overflow:hidden;border:1px solid #eaecf0;border-radius:13px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.timetable-grid-heading,.timetable-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 19px;border-bottom:1px solid #eaecf0}
+.timetable-grid-wrap{width:100%;overflow-x:auto}
+.timetable-grid{width:100%;min-width:780px;border-collapse:separate;border-spacing:0;text-align:left}
+.timetable-grid thead th{position:sticky;top:0;padding:12px 10px;border-bottom:1px solid #eaecf0;background:#fcfcfd;color:#475467;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.timetable-grid th.period-column{width:135px;min-width:135px}
+.timetable-grid tbody th,.timetable-grid tbody td{padding:8px;border-bottom:1px solid #f2f4f7;border-right:1px solid #f2f4f7;vertical-align:top}
+.timetable-grid tbody tr:last-child th,.timetable-grid tbody tr:last-child td{border-bottom:0}
+.timetable-grid tbody td:last-child{border-right:0}
+.timetable-grid .period-cell{position:relative;min-width:135px;background:#fcfcfd}
+.period-cell strong,.period-cell small{display:block}
+.period-cell strong{margin-bottom:4px;color:#344054;font-size:10px}
+.period-cell small{color:#98a2b3;font-size:9px;font-weight:500}
+.break-tag{display:inline-block;margin-top:7px;padding:3px 5px;border-radius:4px;background:#f2f4f7;color:#667085;font-size:7px;font-weight:800;letter-spacing:.08em}
+.timetable-lesson{display:flex;min-height:82px;flex-direction:column;gap:5px;padding:10px;border:1px solid #d1e9ff;border-left:3px solid #2e90fa;border-radius:8px;background:#eff8ff}
+.timetable-lesson strong{color:#1849a9;font-size:10px;line-height:1.35}
+.timetable-lesson span{color:#344054;font-size:9px;line-height:1.4}
+.timetable-lesson small{color:#667085;font-size:8px}
+.timetable-lesson-actions{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:5px}
+.timetable-lesson-actions a,.timetable-lesson-actions button{padding:0;border:0;background:transparent;color:#175cd3;font:inherit;font-size:8px;font-weight:750;text-decoration:none;cursor:pointer}
+.timetable-lesson-actions form{margin:0}
+.timetable-lesson-actions button{color:#b42318}
+.timetable-empty-cell{display:flex;min-height:82px;align-items:center;justify-content:center;border:1px dashed #e4e7ec;border-radius:8px;color:#98a2b3;font-size:9px;text-decoration:none}
+.timetable-empty-cell:hover{border-color:#84caff;background:#f5faff;color:#175cd3}
+.timetable-break-cell{display:flex;min-height:82px;align-items:center;justify-content:center;border:1px dashed #eaecf0;border-radius:8px;background:repeating-linear-gradient(135deg,#fcfcfd,#fcfcfd 7px,#f9fafb 7px,#f9fafb 14px);color:#98a2b3;font-size:9px;font-weight:700}
+.timetable-grid .break-row .period-cell{background:#f9fafb}
+.timetable-no-lesson{display:grid;min-height:82px;place-items:center;color:#d0d5dd;font-size:12px}
+.timetable-footnote{margin-top:13px;color:#98a2b3;font-size:9px;line-height:1.6}
+.timetable-form{overflow:hidden;border:1px solid #eaecf0;border-radius:13px;background:#fff}
+.timetable-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;padding:20px}
+.timetable-field{min-width:0}
+.timetable-field.full{grid-column:1/-1}
+.timetable-field-help{display:block;margin-top:6px;color:#b54708;font-size:9px;line-height:1.5}
+.timetable-conflict-note{margin:0 20px 18px;padding:13px 14px;border:1px solid #d1e9ff;border-radius:9px;background:#eff8ff}
+.timetable-conflict-note strong{display:block;margin-bottom:4px;color:#1849a9;font-size:10px}
+.timetable-conflict-note p{color:#475467;font-size:9px;line-height:1.6}
+.timetable-form-footer{display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:14px 20px;border-top:1px solid #eaecf0;background:#fcfcfd}
+.timetable-settings-panel{padding-bottom:0}
+.timetable-panel-heading{padding:17px 19px}
+.timetable-days-form{padding:17px 19px}
+.timetable-day-options{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+.timetable-day-option{display:flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid #eaecf0;border-radius:8px;background:#fff;color:#344054;font-size:10px;cursor:pointer}
+.timetable-day-option input,.timetable-break-toggle input{accent-color:#175cd3}
+.timetable-period-list{padding:3px 17px 15px}
+.timetable-period-row{display:grid;grid-template-columns:32px minmax(135px,1.4fr) minmax(105px,.8fr) minmax(105px,.8fr) 85px 75px 65px;align-items:end;gap:9px;padding:13px 0 8px;border-bottom:1px solid #f2f4f7}
+.period-order{display:grid;width:28px;height:28px;place-items:center;margin-bottom:6px;border-radius:7px;background:#f2f4f7;color:#475467;font-size:10px;font-weight:800}
+.timetable-period-row .timetable-field input{height:36px}
+.timetable-break-toggle{display:flex;align-items:center;gap:6px;margin-bottom:10px;color:#475467;font-size:9px;white-space:nowrap}
+.timetable-mini-button{height:35px;padding:0 10px;border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:#344054;font-size:9px;font-weight:750;cursor:pointer}
+.timetable-mini-button:hover{border-color:#84caff;background:#eff8ff}
+.timetable-delete-period{display:flex;justify-content:flex-end;padding:6px 0 9px;border-bottom:1px solid #eaecf0}
+.timetable-delete-period button{padding:0;border:0;background:transparent;color:#b42318;font-size:8px;font-weight:700;cursor:pointer}
+.timetable-settings-empty{padding:20px;color:#98a2b3;font-size:10px}
+.timetable-period-create{display:grid;grid-template-columns:1.4fr 1fr 1fr .8fr auto auto;align-items:end;gap:12px;padding:17px 19px}
+.timetable-period-create .timetable-field input{height:38px}
+.timetable-period-create .timetable-break-toggle{margin-bottom:12px}
+.timetable-period-create .timetable-button{margin-bottom:0}
+.timetable-settings-note{margin-top:13px;color:#98a2b3;font-size:9px;line-height:1.6}
+@media(max-width:1100px){.timetable-class-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.timetable-period-create{grid-template-columns:repeat(2,minmax(0,1fr))}.timetable-period-row{grid-template-columns:32px repeat(2,minmax(100px,1fr));align-items:end}}
+@media(max-width:700px){.timetable-heading{align-items:flex-start;flex-direction:column}.timetable-heading-actions{width:100%}.timetable-heading-actions .timetable-button{flex:1}.timetable-filter,.timetable-class-picker{align-items:stretch;flex-direction:column}.timetable-filter>div,.timetable-class-picker{min-width:0;width:100%}.timetable-filter .timetable-button{width:100%}.timetable-class-grid{grid-template-columns:1fr}.timetable-class-summary{align-items:flex-start;flex-direction:column}.timetable-form-grid{grid-template-columns:1fr;padding:16px}.timetable-field.full{grid-column:auto}.timetable-conflict-note{margin:0 16px 16px}.timetable-form-footer{align-items:stretch;flex-direction:column;padding:14px 16px}.timetable-form-footer .timetable-button{width:100%}.timetable-period-create{grid-template-columns:1fr 1fr;padding:15px}.timetable-period-create .timetable-button{grid-column:1/-1;width:100%}.timetable-period-row{grid-template-columns:30px 1fr 1fr;gap:8px}.timetable-period-row .timetable-field:nth-of-type(1){grid-column:span 2}.timetable-period-row .timetable-break-toggle{margin:0 0 8px}.timetable-period-actions{margin-bottom:8px}.timetable-mini-button{width:100%}.timetable-panel-heading,.timetable-grid-heading{align-items:flex-start;flex-direction:column}}
