@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="/css/subjects.css">
+</head>
+<body>
+<div class="dashboard-layout">
+    <%- include("../partials/sidebar", { user, school, activePage: "subjects" }) %>
+    <main class="main-content">
+        <%- include("../partials/topbar", { user, pageTitle: "Add Subject" }) %>
+        <section class="dashboard-content">
+            <div class="subject-page-header compact">
+                <div><a href="/admin/subjects" class="subject-back-link">← Subjects</a><h2>Add a subject</h2><p class="page-description">Add a subject to your school's central catalogue.</p></div>
+            </div>
+            <% if (typeof error !== "undefined" && error) { %><div class="subject-alert error"><%= error %></div><% } %>
+            <form action="/admin/subjects" method="POST" class="subject-form">
+                <div class="subject-form-section">
+                    <div class="subject-form-section-heading"><span>01</span><div><h3>Subject information</h3><p>Names and identifiers used across the school.</p></div></div>
+                    <div class="subject-form-grid">
+                        <div class="subject-field"><label for="name">Subject name <b>*</b></label><input id="name" name="name" required maxlength="100" placeholder="Mathematics" value="<%= formData.name || '' %>"></div>
+                        <div class="subject-field"><label for="code">Subject code <b>*</b></label><input id="code" name="code" required maxlength="20" placeholder="MTH" value="<%= formData.code || '' %>"><small>Must be unique within your school.</small></div>
+                        <div class="subject-field"><label for="shortName">Abbreviation</label><input id="shortName" name="shortName" maxlength="20" placeholder="Maths" value="<%= formData.shortName || '' %>"></div>
+                        <div class="subject-field"><label for="category">Category</label><select id="category" name="category"><% ["core", "elective", "vocational", "other"].forEach(category => { %><option value="<%= category %>" <%= (formData.category || "core") === category ? "selected" : "" %>><%= category.charAt(0).toUpperCase() + category.slice(1) %></option><% }) %></select></div>
+                        <div class="subject-field full"><label for="description">Description</label><textarea id="description" name="description" rows="4" maxlength="1000" placeholder="A short description of this subject..."><%= formData.description || '' %></textarea></div>
+                        <div class="subject-field"><label for="status">Status</label><select id="status" name="status"><option value="active" <%= (formData.status || "active") === "active" ? "selected" : "" %>>Active</option><option value="inactive" <%= formData.status === "inactive" ? "selected" : "" %>>Inactive</option></select></div>
+                    </div>
+                </div>
+                <div class="subject-form-actions"><a href="/admin/subjects" class="subject-secondary-btn">Cancel</a><button type="submit" class="subject-primary-btn">Create subject</button></div>
+            </form>
+        </section>
+    </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>
