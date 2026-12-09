@@ -1,6 +1,7 @@
 const express = require("express");
 
 const ClassModel = require("../models/Class");
+const ClassSubject = require("../models/ClassSubject");
 const Student = require("../models/Student");
 const User = require("../models/User");
 const School = require("../models/School");
@@ -330,16 +331,26 @@ router.get(
         return res.status(404).send("Class not found.");
       }
 
-      const students = await Student.find({
-        school: req.user.school,
-
-        class: classDoc._id,
-      })
-        .sort({
-          firstName: 1,
-          lastName: 1,
+      const [students, classSubjects] = await Promise.all([
+        Student.find({
+          school: req.user.school,
+          class: classDoc._id,
         })
-        .lean();
+          .sort({
+            firstName: 1,
+            lastName: 1,
+          })
+          .lean(),
+
+        ClassSubject.find({
+          school: req.user.school,
+          class: classDoc._id,
+        })
+          .populate("subject", "name code category status")
+          .populate("teacher", "firstName lastName email")
+          .sort({ academicSession: -1, createdAt: -1 })
+          .lean(),
+      ]);
 
       const activeStudentCount = students.filter(
         (student) => student.status === "active",
@@ -355,6 +366,8 @@ router.get(
         classDoc,
 
         students,
+
+        classSubjects,
 
         activeStudentCount,
 
@@ -558,6 +571,17 @@ router.post(
           .send(
             `This class cannot be deleted because it has ${studentCount} student${studentCount === 1 ? "" : "s"}. Reassign the students first.`,
           );
+      }
+
+      const subjectAssignmentCount = await ClassSubject.countDocuments({
+        school: req.user.school,
+        class: req.params.id,
+      });
+
+      if (subjectAssignmentCount > 0) {
+        return res.status(400).send(
+          `This class cannot be deleted because it has ${subjectAssignmentCount} subject allocation(s). Remove its subject allocations first.`,
+        );
       }
 
       const deletedClass = await ClassModel.findOneAndDelete({
