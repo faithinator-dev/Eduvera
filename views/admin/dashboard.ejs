@@ -26,12 +26,12 @@
 
 <div class="dashboard-layout">
 
-    <%- include("partials/sidebar") %>
+    <%- include("partials/sidebar", { activePage: "dashboard" }) %>
 
 
     <main class="main-content">
 
-        <%- include("partials/topbar") %>
+        <%- include("partials/topbar", { pageTitle: "Dashboard" }) %>
 
 
         <section class="dashboard-content">
