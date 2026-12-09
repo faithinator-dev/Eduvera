@@ -77,7 +77,14 @@
                             <tbody>
                                 <% assignments.forEach(assignment => { %>
                                     <tr>
-                                        <td><strong><%= assignment.class ? assignment.class.name + (assignment.class.section ? " " + assignment.class.section : "") : "Class unavailable" %></strong><small class="table-subtext"><%= assignment.class?.code || "—" %></small></td>
+                                        <td>
+                                            <% if (assignment.class) { %>
+                                                <a class="subject-table-link" href="/admin/classes/<%= assignment.class._id %>"><%= assignment.class.name %><%= assignment.class.section ? " " + assignment.class.section : "" %></a>
+                                            <% } else { %>
+                                                <strong>Class unavailable</strong>
+                                            <% } %>
+                                            <small class="table-subtext"><%= assignment.class?.code || "—" %></small>
+                                        </td>
                                         <td><%= assignment.academicSession %></td>
                                         <td><%= assignment.teacher ? assignment.teacher.firstName + " " + assignment.teacher.lastName : "Not assigned" %></td>
                                         <td>
