@@ -21,7 +21,9 @@ eduvera/
 │   ├── admin.js
 │   ├── students.js
 │   ├── classes.js
-│   └── subjects.js
+│   ├── subjects.js
+│   ├── teachers.js
+│   └── teacher.js
 ├── public/
 │   ├── css/
 │   │   ├── style.css
@@ -34,7 +36,8 @@ eduvera/
 │       ├── app.js
 │       ├── admin.js
 │       ├── students.js
-│       └── subjects.js
+│       ├── subjects.js
+│       └── teachers.js
 └── views/
     ├── index.ejs
     ├── auth/
@@ -70,3 +73,13 @@ eduvera/
 - Subject, class, teacher, and student operations are scoped to the authenticated school.
 - A subject cannot be deleted while class allocations exist.
 - A class cannot be deleted while students or subject allocations exist.
+
+
+## Teacher relationships
+
+- A teacher signs in through the existing `User` model with role `teacher`.
+- A `TeacherProfile` stores school employment information and belongs to one teacher account.
+- Class leadership assignments use `Class.classTeacher`.
+- Subject teaching assignments use `ClassSubject.teacher`.
+- Deactivating a teacher disables sign-in without deleting their staff profile or assignment history.
+- Teacher account, profile, class and subject queries are scoped to the authenticated school.
