@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/portal.css"><link rel="stylesheet" href="/css/digital-library.css">
+</head>
+<body class="portal-page">
+<div class="portal-layout">
+  <aside class="portal-sidebar">
+    <a href="<%= isParent ? '/parent/dashboard' : '/student/dashboard' %>" class="portal-brand"><span>E</span> Eduvera</a>
+    <div class="portal-user-card"><span class="portal-avatar"><%= (user.firstName.charAt(0) + user.lastName.charAt(0)).toUpperCase() %></span><div><strong><%= user.firstName %> <%= user.lastName %></strong><small><%= isParent ? "Parent / guardian" : "Student account" %></small></div></div>
+    <nav class="portal-nav"><span class="portal-nav-label">MY PORTAL</span><a href="<%= isParent ? '/parent/dashboard' : '/student/dashboard' %>">Overview</a><a class="active" href="<%= isParent ? '/parent/library' : '/student/library' %>">Digital library</a><a href="<%= isParent ? '/parent/communications' : '/student/communications' %>">Communications</a></nav>
+    <div class="portal-sidebar-bottom"><a href="/account/password">Change password</a><form action="/logout" method="POST"><button type="submit">Sign out ↗</button></form></div>
+  </aside>
+  <main class="portal-main">
+    <header class="portal-topbar"><div><span><%= school.name %></span><h1>Digital library</h1></div><span class="portal-topbar-user"><%= user.firstName %> <%= user.lastName %></span></header>
+    <section class="portal-content digital-library-page">
+      <header class="digital-library-hero"><span class="library-eyebrow">READ · LEARN · EXPLORE</span><h2>Find your next book.</h2><p>Read books uploaded by your school or discover public-domain classics from Project Gutenberg.</p></header>
+      <section class="digital-library-section">
+        <div class="digital-section-heading"><div><span class="library-eyebrow">YOUR SCHOOL</span><h2>School digital collection</h2><p>PDFs selected and uploaded by your school.</p></div><span class="digital-count"><%= schoolBooks.length %> books</span></div>
+        <div class="digital-book-grid">
+          <% if (!schoolBooks.length) { %><div class="digital-empty">Your school has not uploaded any digital books yet.</div><% } %>
+          <% schoolBooks.forEach(book => { %>
+            <article class="digital-book-card">
+              <% if (book.coverFileId) { %><img class="digital-book-cover" src="/<%= isParent ? 'parent' : 'student' %>/library/covers/<%= book._id %>?<%= isParent ? 'studentId=' + encodeURIComponent(studentId) : '' %>" alt="Cover for <%= book.title %>"><% } else { %><div class="digital-book-cover digital-cover-placeholder">PDF</div><% } %>
+              <div class="digital-book-copy"><span class="library-category"><%= book.category %></span><h3><%= book.title %></h3><p>by <%= book.author %></p><% if (book.description) { %><small><%= book.description %></small><% } %><a class="digital-read-link" href="/<%= isParent ? 'parent' : 'student' %>/library/files/<%= book._id %>?<%= isParent ? 'studentId=' + encodeURIComponent(studentId) : '' %>" target="_blank" rel="noopener">Read PDF ↗</a></div>
+            </article>
+          <% }) %>
+        </div>
+      </section>
+      <section class="digital-library-section">
+        <div class="digital-section-heading"><div><span class="library-eyebrow">FREE PUBLIC-DOMAIN BOOKS</span><h2>Project Gutenberg collection</h2><p>Search English-language titles marked public domain in the United States. Copyright status can differ in other countries; Eduvera links to the provider and does not rehost these files.</p></div><span class="digital-count"><%= Number(publicBooks.count).toLocaleString("en-NG") %> results</span></div>
+        <form class="digital-search" method="GET" action="<%= isParent ? '/parent/library' : '/student/library' %>">
+          <% if (isParent) { %><input type="hidden" name="studentId" value="<%= studentId %>"><% } %>
+          <input type="search" name="q" maxlength="80" value="<%= query %>" placeholder="Search by book title or author">
+          <button type="submit">Search books</button>
+        </form>
+        <% if (apiError) { %><div class="digital-api-error"><%= apiError %></div><% } %>
+        <div class="digital-public-grid">
+          <% if (!publicBooks.books.length) { %><div class="digital-empty">No books found for this search. Try another title or author.</div><% } %>
+          <% publicBooks.books.forEach(book => { %>
+            <article class="digital-public-card">
+              <% if (book.cover) { %><img src="<%= book.cover %>" alt="Cover for <%= book.title %>" loading="lazy"><% } else { %><div class="digital-cover-placeholder">BOOK</div><% } %>
+              <div class="digital-public-copy"><h3><%= book.title %></h3><p><%= book.authors.join(", ") || "Author not listed" %></p><small><%= book.subjects.join(" · ") %></small><div class="digital-public-actions"><a href="<%= book.readUrl %>" target="_blank" rel="noopener noreferrer">Read online ↗</a><% if (book.epubUrl) { %><a href="<%= book.epubUrl %>" target="_blank" rel="noopener noreferrer">EPUB ↗</a><% } else if (book.textUrl) { %><a href="<%= book.textUrl %>" target="_blank" rel="noopener noreferrer">Text ↗</a><% } %></div></div>
+            </article>
+          <% }) %>
+        </div>
+        <div class="digital-pagination">
+          <% if (publicBooks.previousPage) { %><a href="?page=<%= publicBooks.previousPage %>&q=<%= encodeURIComponent(query) %><%= isParent ? '&studentId=' + encodeURIComponent(studentId) : '' %>">← Previous</a><% } %>
+          <span>Page <%= page %></span>
+          <% if (publicBooks.nextPage) { %><a href="?page=<%= publicBooks.nextPage %>&q=<%= encodeURIComponent(query) %><%= isParent ? '&studentId=' + encodeURIComponent(studentId) : '' %>">Next →</a><% } %>
+        </div>
+        <p class="digital-attribution">Book catalogue and reading links provided by <a href="https://www.gutenberg.org/" target="_blank" rel="noopener noreferrer">Project Gutenberg</a> through the <a href="https://gutendex.com/" target="_blank" rel="noopener noreferrer">Gutendex API</a>. Please check the copyright rules that apply in your country before reproducing or redistributing a work.</p>
+      </section>
+
+      <section class="digital-library-section">
+        <div class="digital-section-heading"><div><span class="library-eyebrow">BOOK DISCOVERY</span><h2>More titles from Open Library</h2><p>Explore a wider catalogue of books. Reading or borrowing availability is controlled by Open Library and may vary by title.</p></div><span class="digital-count"><%= openLibraryBooks.length %> titles</span></div>
+        <% if (openLibraryError) { %><div class="digital-api-error"><%= openLibraryError %></div><% } %>
+        <div class="digital-public-grid">
+          <% if (!openLibraryBooks.length && !openLibraryError) { %><div class="digital-empty">No catalogue titles were returned. Try searching for a book or author above.</div><% } %>
+          <% openLibraryBooks.forEach(book => { %>
+            <article class="digital-public-card">
+              <% if (book.cover) { %><img src="<%= book.cover %>" alt="Cover for <%= book.title %>" loading="lazy"><% } else { %><div class="digital-cover-placeholder">BOOK</div><% } %>
+              <div class="digital-public-copy"><h3><%= book.title %></h3><p><%= book.authors.join(", ") || "Author not listed" %></p><small><%= book.year ? "First published " + book.year + " · " : "" %><%= book.access === "public" ? "Public ebook listed" : book.access === "borrowable" ? "Borrowing may be available" : "Catalogue record" %></small><div class="digital-public-actions"><a href="<%= book.url %>" target="_blank" rel="noopener noreferrer"><%= book.access === "public" ? "Open book ↗" : book.access === "borrowable" ? "View borrowing ↗" : "View details ↗" %></a></div></div>
+            </article>
+          <% }) %>
+        </div>
+        <p class="digital-attribution">Book metadata and catalogue links provided by <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer">Open Library</a>. Open Library may offer reading or borrowing for selected titles; availability and account requirements are set by the provider.</p>
+      </section>
+    </section>
+  </main>
+</div>
+</body>
+</html>
