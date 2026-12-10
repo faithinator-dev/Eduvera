@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/examinations.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "examinations" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Examinations & Results" }) %>
+    <section class="dashboard-content exam-content">
+      <div class="exam-heading">
+        <div><p class="eyebrow">ACADEMIC PERFORMANCE</p><h2>Examinations & results</h2><p>Create assessments, enter marks, review student performance and publish report cards.</p></div>
+        <div class="exam-heading-actions">
+          <a class="exam-button secondary" href="/admin/grading-scale">Grading scale</a>
+          <a class="exam-button" href="/admin/examinations/new">+ Create examination</a>
+        </div>
+      </div>
+      <% if (created) { %><div class="exam-alert success">Examination created. Add the class subjects and teachers to begin.</div><% } %>
+      <% if (updated) { %><div class="exam-alert success">Examination updated successfully.</div><% } %>
+      <form method="GET" action="/admin/examinations" class="exam-filter">
+        <div><label for="termFilter">Term</label><select name="term" id="termFilter"><option value="">All terms</option><% terms.forEach(term => { %><option value="<%= term %>" <%= selectedTerm === term ? "selected" : "" %>><%= term %></option><% }) %></select></div>
+        <div><label for="statusFilter">Status</label><select name="status" id="statusFilter"><option value="">All statuses</option><% ["draft","open","closed","published"].forEach(status => { %><option value="<%= status %>" <%= selectedStatus === status ? "selected" : "" %>><%= status %></option><% }) %></select></div>
+        <button class="exam-button secondary" type="submit">Apply filters</button>
+      </form>
+
+      <% if (!exams.length) { %>
+        <div class="exam-empty"><span>▤</span><h3>No examinations yet</h3><p>Create an examination for a class and term. You can then add the allocated subjects and open mark entry for teachers.</p><a class="exam-button" href="/admin/examinations/new">Create first examination</a></div>
+      <% } else { %>
+        <div class="exam-table-wrap">
+          <table class="exam-table">
+            <thead><tr><th>Examination</th><th>Class</th><th>Term / Session</th><th>Subjects</th><th>Results entered</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <% exams.forEach(exam => { %>
+                <tr>
+                  <td><strong><%= exam.name %></strong><small><%= ({continuous_assessment:"Continuous Assessment",midterm:"Midterm",terminal:"Terminal Examination",mock:"Mock Examination",other:"Other"})[exam.assessmentType] || exam.assessmentType %></small></td>
+                  <td><%= exam.class ? exam.class.name + (exam.class.section ? " " + exam.class.section : "") : "Class unavailable" %></td>
+                  <td><strong><%= exam.term %></strong><small><%= exam.academicSession %></small></td>
+                  <td><%= exam.subjectCount %></td>
+                  <td><%= exam.resultCount %> / <%= exam.subjectCount * exam.studentCount %></td>
+                  <td><span class="exam-status <%= exam.status %>"><%= exam.status %></span></td>
+                  <td><a class="exam-link" href="/admin/examinations/<%= exam._id %>">Manage →</a></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+      <p class="exam-footnote">Official report cards are available only after all active students have complete marks for every subject and the examination is published.</p>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

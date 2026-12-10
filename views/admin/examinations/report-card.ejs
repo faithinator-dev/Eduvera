@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/examinations.css">
+</head>
+<body class="report-card-body">
+<div class="report-actions"><a class="exam-button secondary" href="/admin/examinations/<%= exam._id %>/report-cards">← All report cards</a><button class="exam-button" type="button" onclick="window.print()">Print report card</button></div>
+<main class="report-card">
+  <header class="report-school-header">
+    <div class="report-school-mark"><%= school.name.charAt(0).toUpperCase() %></div>
+    <div><h1><%= school.name %></h1><p><%= school.address || "" %><%= school.state ? " · " + school.state : "" %><%= school.country ? " · " + school.country : "" %></p><strong>STUDENT ACADEMIC REPORT</strong></div>
+  </header>
+  <div class="report-exam-title"><h2><%= exam.name %></h2><p><%= exam.term %> · <%= exam.academicSession %></p></div>
+  <section class="report-student-details">
+    <div><span>Student name</span><strong><%= [report.student.firstName,report.student.middleName,report.student.lastName].filter(Boolean).join(" ") %></strong></div>
+    <div><span>Admission number</span><strong><%= report.student.admissionNumber %></strong></div>
+    <div><span>Class</span><strong><%= exam.class.name %><%= exam.class.section ? " " + exam.class.section : "" %></strong></div>
+    <div><span>Position</span><strong><%= report.position %> of <%= totalStudents %></strong></div>
+  </section>
+  <table class="report-results-table">
+    <thead><tr><th>Subject</th><th>CA</th><th>Exam</th><th>Total</th><th>Max</th><th>%</th><th>Grade</th><th>Remark</th></tr></thead>
+    <tbody><% report.subjects.forEach(item => { const result=item.result; %><tr><td><strong><%= item.examSubject.subject?.name || "Subject" %></strong></td><td><%= result ? result.caScore : "—" %></td><td><%= result ? result.examScore : "—" %></td><td><%= result ? result.totalScore : "—" %></td><td><%= item.examSubject.caMax + item.examSubject.examMax %></td><td><%= result ? result.percentage + "%" : "—" %></td><td><strong><%= result ? result.grade : "—" %></strong></td><td><%= result ? result.remark : "—" %></td></tr><% }) %></tbody>
+    <tfoot><tr><th colspan="3">Overall performance</th><th><%= report.totalScore %></th><th><%= report.maxScore %></th><th><%= report.percentage %>%</th><th><%= report.grade %></th><th><%= report.remark %></th></tr></tfoot>
+  </table>
+  <section class="report-summary">
+    <div><span>Overall grade</span><strong><%= report.grade %></strong></div>
+    <div><span>Overall remark</span><strong><%= report.remark %></strong></div>
+    <div><span>Class position</span><strong><%= report.position %> / <%= totalStudents %></strong></div>
+  </section>
+  <div class="report-signatures"><div><span>Class teacher</span><i></i></div><div><span>School administrator</span><i></i></div><div><span>Parent / guardian</span><i></i></div></div>
+  <footer class="report-footer">This report reflects results published by <%= school.name %>. Contact the school administration if you have a query about these results.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/examinations.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "examinations" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Published Report Cards" }) %>
+    <section class="dashboard-content exam-content">
+      <a class="exam-back-link" href="/admin/examinations/<%= exam._id %>">← Back to examination</a>
+      <div class="exam-heading"><div><p class="eyebrow">OFFICIAL RESULTS · <%= exam.term %></p><h2>Report cards</h2><p><%= exam.name %> · <%= exam.class.name %><%= exam.class.section ? " " + exam.class.section : "" %> · <%= exam.academicSession %></p></div><span class="exam-status published">published</span></div>
+      <div class="exam-table-wrap"><table class="exam-table"><thead><tr><th>Position</th><th>Student</th><th>Admission number</th><th>Total score</th><th>Percentage</th><th>Grade</th><th>Remark</th><th></th></tr></thead><tbody>
+        <% rows.forEach(row => { %><tr><td><strong><%= row.position %></strong></td><td><strong><%= [row.student.firstName,row.student.middleName,row.student.lastName].filter(Boolean).join(" ") %></strong></td><td><%= row.student.admissionNumber %></td><td><%= row.totalScore %> / <%= row.maxScore %></td><td><strong><%= row.percentage %>%</strong></td><td><span class="exam-grade-pill"><%= row.grade %></span></td><td><%= row.remark %></td><td><a class="exam-link" href="/admin/examinations/<%= exam._id %>/report-cards/<%= row.student._id %>">Open report →</a></td></tr><% }) %>
+        <% if (!rows.length) { %><tr><td colspan="8" class="exam-no-data">No active students in this class.</td></tr><% } %>
+      </tbody></table></div>
+      <p class="exam-footnote">Report positions are calculated from the weighted overall percentage across all subjects included in this examination. Equal percentages share the same position.</p>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

@@ -5,6 +5,7 @@ const School = require("../models/School");
 const ClassModel = require("../models/Class");
 const ClassSubject = require("../models/ClassSubject");
 const TeacherProfile = require("../models/TeacherProfile");
+const ExaminationSubject = require("../models/ExaminationSubject");
 const TimetableEntry = require("../models/TimetableEntry");
 
 const { protect, requireRole } = require("../middleware/auth");
@@ -631,6 +632,21 @@ router.post(
         if (scheduled) {
           return res.status(409).send(
             "This teacher has timetable lessons in the current academic session. Remove or reassign those lessons before deactivating the account.",
+          );
+        }
+
+        const examAllocations = await ExaminationSubject.find({
+          school: req.user.school,
+          teacher: teacher._id,
+        }).populate("examination", "status");
+
+        const hasUnpublishedAssessment = examAllocations.some(
+          (item) => item.examination && item.examination.status !== "published",
+        );
+
+        if (hasUnpublishedAssessment) {
+          return res.status(409).send(
+            "This teacher is assigned to an examination that has not been published yet. Publish or reassign those assessments before deactivating the account.",
           );
         }
       }

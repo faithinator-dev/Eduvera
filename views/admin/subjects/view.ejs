@@ -40,7 +40,8 @@
             <% } else if (assignmentError === "invalid_class") { %><div class="subject-alert error">Select an active class belonging to your school.</div>
             <% } else if (assignmentError === "invalid_teacher") { %><div class="subject-alert error">Select an active teacher belonging to your school.</div>
             <% } else if (assignmentError === "inactive_subject") { %><div class="subject-alert error">Activate this subject before assigning it to a class.</div>
-            <% } else if (assignmentError === "timetable_in_use") { %><div class="subject-alert error">This allocation is used by timetable lessons. Remove or reschedule those lessons before changing its teacher or removing the allocation.</div><% } %>
+            <% } else if (assignmentError === "timetable_in_use") { %><div class="subject-alert error">This allocation is used by timetable lessons. Remove or reschedule those lessons before changing its teacher or removing the allocation.</div>
+            <% } else if (assignmentError === "assessment_in_use") { %><div class="subject-alert error">This allocation belongs to an examination that is not yet published. Close and publish the examination before changing its teacher or removing the allocation.</div><% } %>
 
             <% if (subject.description) { %><div class="subject-description-panel"><p><%= subject.description %></p></div><% } %>
 

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/teacher-portal.css">
+  <link rel="stylesheet" href="/css/examinations.css">
+</head>
+<body>
+<div class="dashboard-layout teacher-layout">
+  <aside class="sidebar teacher-sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="/teacher/dashboard" class="brand"><span class="brand-mark">E</span><span class="brand-text">Eduvera</span></a><button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">×</button></div>
+    <div class="school-mini"><div class="school-avatar"><%= school.name.charAt(0).toUpperCase() %></div><div class="school-mini-info"><strong><%= school.name %></strong><span>Teacher portal</span></div></div>
+    <nav class="sidebar-nav"><p class="nav-label">MY WORKSPACE</p><a href="/teacher/dashboard" class="nav-item"><span class="nav-icon">⌂</span><span>Overview</span></a><p class="nav-label">ACADEMICS</p><a href="/teacher/timetable" class="nav-item"><span class="nav-icon">▦</span><span>My timetable</span></a><a href="/teacher/attendance" class="nav-item"><span class="nav-icon">✓</span><span>Attendance</span></a><a href="/teacher/examinations" class="nav-item active"><span class="nav-icon">▤</span><span>Assessments</span></a></nav>
+    <div class="sidebar-bottom"><form action="/logout" method="POST"><button type="submit" class="logout-button"><span>↪</span> Sign out</button></form></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar teacher-topbar"><div class="topbar-left"><button class="menu-button" id="menuButton" type="button" aria-label="Open navigation">☰</button><div class="page-heading"><span>TEACHER WORKSPACE</span><h1>Assessments</h1></div></div><div class="teacher-topbar-user"><span class="teacher-topbar-avatar"><%= user.firstName.charAt(0).toUpperCase() %></span><span><strong><%= user.firstName %> <%= user.lastName %></strong><small>Teacher</small></span></div></header>
+    <section class="dashboard-content teacher-dashboard-content exam-content">
+      <div class="exam-heading"><div><p class="eyebrow">YOUR SUBJECT ALLOCATIONS</p><h2>Assessments & marks</h2><p>Enter marks only for subjects assigned to you. Closed and published assessments remain available for review.</p></div><span class="exam-count"><%= allocations.length %> assigned assessments</span></div>
+      <% if (!allocations.length) { %><div class="exam-empty"><span>▤</span><h3>No assessments assigned</h3><p>Your school administrator will add your allocated subjects to an examination when it is ready.</p></div><% } else { %>
+        <div class="exam-card-grid">
+          <% allocations.forEach(item => { const exam=item.examination; %>
+            <article class="exam-assignment-card">
+              <div class="exam-assignment-top"><span class="exam-status <%= exam.status %>"><%= exam.status %></span><small><%= exam.term %> · <%= exam.academicSession %></small></div>
+              <h3><%= exam.name %></h3>
+              <p><%= exam.class ? exam.class.name + (exam.class.section ? " " + exam.class.section : "") : "Class unavailable" %></p>
+              <div class="exam-assignment-subject"><strong><%= item.subject?.name || "Subject unavailable" %></strong><small>CA <%= item.caMax %> + Exam <%= item.examMax %> · Pass <%= item.passMark %>%</small></div>
+              <a class="exam-button <%= exam.status === 'open' ? '' : 'secondary' %>" href="/teacher/examinations/<%= exam._id %>/subjects/<%= item._id %>/marks"><%= exam.status === "open" ? "Enter marks →" : "Review marks →" %></a>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>
