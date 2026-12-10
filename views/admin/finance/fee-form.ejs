@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/finance.css"></head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "finance" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Create Fee Structure" }) %>
+    <section class="dashboard-content finance-content">
+      <div class="finance-heading"><div><p class="eyebrow">BILLING SETUP</p><h2>Create a fee structure</h2><p>Set the charges for one class, academic session and term.</p></div><a class="finance-button secondary" href="/admin/finance/fees">← Fee structures</a></div>
+      <% if (error) { %><div class="finance-alert error"><%= error %></div><% } %>
+      <form method="POST" action="/admin/finance/fees" class="finance-form" id="feeStructureForm">
+        <section class="finance-panel">
+          <div class="finance-panel-heading"><div><span class="finance-kicker">01 / BILLING DETAILS</span><h3>Who is this fee for?</h3></div></div>
+          <div class="finance-form-grid">
+            <div class="finance-field full"><label for="feeName">Fee structure name</label><input id="feeName" name="name" required maxlength="100" placeholder="e.g. First Term School Fees" value="<%= formData.name || '' %>"></div>
+            <div class="finance-field"><label for="classId">Class</label><select id="classId" name="classId" required><option value="">Select class</option><% classes.forEach(item => { %><option value="<%= item._id %>" data-session="<%= item.academicSession %>" <%= String(formData.classId || '') === String(item._id) ? 'selected' : '' %>><%= item.name %><%= item.section ? ' ' + item.section : '' %> · <%= item.academicSession %></option><% }) %></select></div>
+            <div class="finance-field"><label for="sessionDisplay">Academic session</label><input id="sessionDisplay" type="text" readonly placeholder="Choose a class to fill this in"><small>The session is taken from the selected class.</small></div>
+            <div class="finance-field"><label for="term">Term</label><select id="term" name="term" required><% ['First Term','Second Term','Third Term'].forEach(term => { %><option value="<%= term %>" <%= (formData.term || 'First Term') === term ? 'selected' : '' %>><%= term %></option><% }) %></select></div>
+            <div class="finance-field"><label for="dueDate">Payment due date</label><input id="dueDate" name="dueDate" type="date" required value="<%= formData.dueDate || '' %>"></div>
+            <div class="finance-field full"><label for="description">Description <span>(optional)</span></label><textarea id="description" name="description" rows="3" maxlength="500" placeholder="Optional note for administrators"><%= formData.description || '' %></textarea></div>
+          </div>
+        </section>
+
+        <section class="finance-panel">
+          <div class="finance-panel-heading"><div><span class="finance-kicker">02 / CHARGE BREAKDOWN</span><h3>Fee items</h3><p>Add the individual charges that make up the invoice.</p></div><button type="button" class="finance-button secondary small" id="addFeeItem">+ Add item</button></div>
+          <div class="finance-fee-items" id="feeItems">
+            <% const initialItems = Array.isArray(formData.items) ? formData.items : (formData.items && typeof formData.items === 'object' ? Object.values(formData.items) : []); const displayItems = initialItems.length ? initialItems : [{ name: 'Tuition', amount: '' }]; %>
+            <% displayItems.forEach((item, index) => { %>
+              <div class="finance-fee-item" data-fee-row>
+                <div class="finance-field"><label>Charge name</label><input name="items[<%= index %>][name]" required maxlength="100" placeholder="e.g. Tuition" value="<%= item.name || '' %>"></div>
+                <div class="finance-field"><label>Amount (₦)</label><input name="items[<%= index %>][amount]" type="number" step="0.01" min="0.01" required placeholder="0.00" value="<%= item.amount || '' %>" data-fee-amount></div>
+                <div class="finance-field"><label>Description</label><input name="items[<%= index %>][description]" maxlength="250" placeholder="Optional" value="<%= item.description || '' %>"></div>
+                <button type="button" class="finance-remove-item" data-remove-fee aria-label="Remove fee item">×</button>
+              </div>
+            <% }) %>
+          </div>
+          <div class="finance-total-line"><span>Total per student</span><strong>₦<span id="feeTotal">0.00</span></strong></div>
+        </section>
+        <div class="finance-form-actions"><a class="finance-button secondary" href="/admin/finance/fees">Cancel</a><button class="finance-button" type="submit">Save fee structure</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div><script src="/js/admin.js"></script><script src="/js/finance.js"></script>
+</body></html>

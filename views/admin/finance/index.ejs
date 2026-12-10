@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/finance.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "finance" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Fees & Finance" }) %>
+    <section class="dashboard-content finance-content">
+      <div class="finance-heading">
+        <div><p class="eyebrow">SCHOOL FINANCIAL MANAGEMENT</p><h2>Fees & finance</h2><p>Manage fee structures, issue invoices, record payments and monitor outstanding balances.</p></div>
+        <div class="finance-actions">
+          <a class="finance-button secondary" href="/admin/finance/reports">Financial reports</a>
+          <a class="finance-button" href="/admin/finance/fees/new">+ Create fee structure</a>
+        </div>
+      </div>
+
+      <div class="finance-stats">
+        <article><span>Total billed</span><strong>₦<%= formatMoney(summary.billed) %></strong><small><%= invoiceCount %> invoices issued</small></article>
+        <article><span>Payments received</span><strong>₦<%= formatMoney(summary.collected) %></strong><small>Recorded school collections</small></article>
+        <article><span>Outstanding balance</span><strong>₦<%= formatMoney(summary.outstanding) %></strong><small>Across unpaid invoices</small></article>
+        <article><span>Overdue balance</span><strong>₦<%= formatMoney(summary.overdue) %></strong><small><%= feeCount %> active or draft fee structures</small></article>
+      </div>
+
+      <div class="finance-shortcuts">
+        <a href="/admin/finance/fees"><span class="finance-shortcut-icon">▤</span><span><strong>Fee structures</strong><small>Create and manage termly charges</small></span><b>→</b></a>
+        <a href="/admin/finance/invoices"><span class="finance-shortcut-icon">▧</span><span><strong>Invoice register</strong><small>Search bills and student balances</small></span><b>→</b></a>
+        <a href="/admin/finance/reports"><span class="finance-shortcut-icon">▥</span><span><strong>Reports</strong><small>Review collections and arrears</small></span><b>→</b></a>
+      </div>
+
+      <div class="finance-columns">
+        <section class="finance-panel">
+          <div class="finance-panel-heading"><div><span class="finance-kicker">LATEST BILLING</span><h3>Recent invoices</h3></div><a href="/admin/finance/invoices">View all →</a></div>
+          <% if (!recentInvoices.length) { %>
+            <div class="finance-empty"><strong>No invoices issued yet</strong><p>Create a fee structure, activate it and generate invoices for the class.</p><a href="/admin/finance/fees/new" class="finance-text-link">Create fee structure →</a></div>
+          <% } else { %>
+            <div class="finance-table-wrap"><table class="finance-table">
+              <thead><tr><th>Student / invoice</th><th>Due</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody><% recentInvoices.forEach(invoice => { %>
+                <tr>
+                  <td><a href="/admin/finance/invoices/<%= invoice._id %>"><strong><%= invoice.studentName || (invoice.student ? [invoice.student.firstName, invoice.student.lastName].filter(Boolean).join(" ") : "Student unavailable") %></strong></a><small><%= invoice.invoiceNumber %></small></td>
+                  <td><%= new Date(invoice.dueDate).toLocaleDateString("en-NG") %></td>
+                  <td><strong>₦<%= formatMoney(invoice.netAmount) %></strong><small>₦<%= formatMoney(invoice.balance) %> due</small></td>
+                  <td><span class="finance-status <%= invoice.displayStatus %>"><%= invoice.displayStatus.replace("_", " ") %></span></td>
+                </tr>
+              <% }) %></tbody>
+            </table></div>
+          <% } %>
+        </section>
+
+        <section class="finance-panel">
+          <div class="finance-panel-heading"><div><span class="finance-kicker">LATEST COLLECTIONS</span><h3>Recent payments</h3></div><a href="/admin/finance/reports">Reports →</a></div>
+          <% if (!recentPayments.length) { %>
+            <div class="finance-empty"><strong>No payments recorded</strong><p>Payments recorded against invoices will appear here.</p></div>
+          <% } else { %>
+            <div class="finance-payment-list">
+              <% recentPayments.forEach(payment => { %>
+                <a href="/admin/finance/receipts/<%= payment._id %>" class="finance-payment-row">
+                  <span class="finance-payment-mark">₦</span>
+                  <span class="finance-payment-info"><strong><%= payment.student ? [payment.student.firstName, payment.student.lastName].filter(Boolean).join(" ") : "Student unavailable" %></strong><small><%= payment.paymentNumber %> · <%= payment.method.replace("_", " ") %></small></span>
+                  <span class="finance-payment-amount"><strong>₦<%= formatMoney(payment.amount) %></strong><small><%= new Date(payment.paymentDate).toLocaleDateString("en-NG") %></small></span>
+                </a>
+              <% }) %>
+            </div>
+          <% } %>
+        </section>
+      </div>
+      <p class="finance-footnote">All amounts are recorded in Nigerian naira (NGN). Payment entries are retained as a financial record; correct an invoice with a documented concession rather than deleting a payment.</p>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

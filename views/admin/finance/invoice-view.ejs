@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/finance.css"></head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "finance" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Invoice Details" }) %>
+    <section class="dashboard-content finance-content">
+      <div class="finance-heading"><div><p class="eyebrow">STUDENT INVOICE</p><h2><%= invoice.invoiceNumber %></h2><p><%= invoice.studentName %> · <%= invoice.admissionNumber %> · <%= invoice.className %></p></div><div class="finance-actions"><a class="finance-button secondary" href="/admin/finance/invoices">← Invoice register</a><span class="finance-status large <%= displayStatus %>"><%= displayStatus.replace("_", " ") %></span></div></div>
+      <% if (created) { %><div class="finance-alert success">Payment recorded successfully. Use the payment history below to print the receipt.</div><% } %>
+      <% if (adjusted) { %><div class="finance-alert success">Invoice concession updated and added to the adjustment history.</div><% } %>
+      <div class="finance-invoice-top">
+        <section class="finance-panel">
+          <div class="finance-panel-heading"><div><span class="finance-kicker">BILL TO</span><h3><%= invoice.studentName %></h3></div></div>
+          <div class="finance-detail-meta">
+            <div><span>Admission number</span><strong><%= invoice.admissionNumber %></strong></div>
+            <div><span>Class</span><strong><%= invoice.className %></strong></div>
+            <div><span>Academic session</span><strong><%= invoice.academicSession %></strong></div>
+            <div><span>Term</span><strong><%= invoice.term %></strong></div>
+            <div><span>Invoice date</span><strong><%= new Date(invoice.issuedAt).toLocaleDateString("en-NG") %></strong></div>
+            <div><span>Due date</span><strong><%= new Date(invoice.dueDate).toLocaleDateString("en-NG") %></strong></div>
+          </div>
+        </section>
+        <section class="finance-panel finance-balance-card">
+          <span>Outstanding balance</span>
+          <strong>₦<%= formatMoney(invoice.balance) %></strong>
+          <div><span>Invoice total</span><b>₦<%= formatMoney(invoice.netAmount) %></b></div>
+          <div><span>Payments received</span><b>₦<%= formatMoney(invoice.amountPaid) %></b></div>
+          <div><span>Due date</span><b><%= new Date(invoice.dueDate).toLocaleDateString("en-NG") %></b></div>
+        </section>
+      </div>
+
+      <div class="finance-columns">
+        <section class="finance-panel">
+          <div class="finance-panel-heading"><div><span class="finance-kicker">INVOICE BREAKDOWN</span><h3><%= invoice.feeName %></h3></div></div>
+          <div class="finance-table-wrap"><table class="finance-table">
+            <thead><tr><th>Charge</th><th>Description</th><th>Amount</th></tr></thead>
+            <tbody><% invoice.items.forEach(item => { %><tr><td><strong><%= item.name %></strong></td><td><%= item.description || "—" %></td><td>₦<%= formatMoney(item.amount) %></td></tr><% }) %></tbody>
+            <tfoot>
+              <tr><th colspan="2">Subtotal</th><th>₦<%= formatMoney(invoice.grossAmount) %></th></tr>
+              <tr><th colspan="2">Discount / scholarship</th><th>− ₦<%= formatMoney(invoice.discountAmount) %></th></tr>
+              <tr><th colspan="2">Net total</th><th>₦<%= formatMoney(invoice.netAmount) %></th></tr>
+              <tr><th colspan="2">Paid</th><th>₦<%= formatMoney(invoice.amountPaid) %></th></tr>
+              <tr><th colspan="2">Balance due</th><th>₦<%= formatMoney(invoice.balance) %></th></tr>
+            </tfoot>
+          </table></div>
+          <% if (invoice.discountReason) { %><p class="finance-description"><strong>Concession reason:</strong> <%= invoice.discountReason %></p><% } %>
+        </section>
+
+        <section class="finance-panel">
+          <div class="finance-panel-heading"><div><span class="finance-kicker">RECORD A COLLECTION</span><h3>Add payment</h3></div></div>
+          <% if (displayStatus === "cancelled") { %><p class="finance-copy">This invoice has been cancelled. No further payment can be recorded.</p>
+          <% } else if (invoice.balance <= 0) { %><div class="finance-note"><strong>Invoice fully paid</strong><span>The outstanding balance is zero. No further payment is due.</span></div>
+          <% } else { %>
+            <form method="POST" action="/admin/finance/invoices/<%= invoice._id %>/payments" class="finance-form compact-form">
+              <div class="finance-field"><label for="paymentAmount">Amount received (₦)</label><input id="paymentAmount" name="amount" type="number" min="0.01" max="<%= invoice.balance %>" step="0.01" required placeholder="0.00"><small>Maximum amount remaining: ₦<%= formatMoney(invoice.balance) %></small></div>
+              <div class="finance-form-grid">
+                <div class="finance-field"><label for="paymentMethod">Payment method</label><select id="paymentMethod" name="method" required><option value="">Select method</option><option value="cash">Cash</option><option value="bank_transfer">Bank transfer</option><option value="pos">POS</option><option value="cheque">Cheque</option><option value="other">Other</option></select></div>
+                <div class="finance-field"><label for="paymentDate">Payment date</label><input id="paymentDate" name="paymentDate" type="date" required value="<%= todayDate %>" max="<%= todayDate %>"></div>
+                <div class="finance-field full"><label for="transactionReference">Transaction reference <span>(optional)</span></label><input id="transactionReference" name="transactionReference" maxlength="120" placeholder="Bank transfer reference or POS slip"></div>
+                <div class="finance-field full"><label for="paymentNote">Note <span>(optional)</span></label><textarea id="paymentNote" name="note" rows="2" maxlength="500" placeholder="Additional payment details"></textarea></div>
+              </div>
+              <button class="finance-button" type="submit">Save payment and issue receipt</button>
+            </form>
+          <% } %>
+          <div class="finance-divider"></div>
+          <div class="finance-panel-heading"><div><span class="finance-kicker">DISCOUNTS AND SCHOLARSHIPS</span><h3>Adjust concession</h3></div></div>
+          <% if (displayStatus === "cancelled") { %><p class="finance-copy">Cancelled invoices cannot be adjusted.</p><% } else { %>
+            <form method="POST" action="/admin/finance/invoices/<%= invoice._id %>/adjustment" class="finance-form compact-form">
+              <div class="finance-field"><label for="discountAmount">Total discount / scholarship (₦)</label><input id="discountAmount" name="discountAmount" type="number" min="0" max="<%= invoice.grossAmount %>" step="0.01" value="<%= invoice.discountAmount %>" required></div>
+              <div class="finance-field"><label for="discountReason">Reason / award description</label><textarea id="discountReason" name="reason" rows="2" maxlength="500" required placeholder="e.g. Merit scholarship, sibling discount, approved fee waiver"></textarea></div>
+              <small>Discounts cannot reduce the revised invoice below payments already received. Every change is recorded.</small>
+              <button class="finance-button secondary" type="submit">Save concession</button>
+            </form>
+          <% } %>
+          <% if (invoice.status !== "cancelled" && invoice.amountPaid === 0) { %>
+            <div class="finance-divider"></div>
+            <form method="POST" action="/admin/finance/invoices/<%= invoice._id %>/cancel" class="finance-form compact-form" data-confirm="Cancel this unpaid invoice? The invoice will remain in the records.">
+              <div class="finance-field"><label for="cancelReason">Cancellation reason</label><input id="cancelReason" name="reason" maxlength="500" required placeholder="Explain why this invoice is being cancelled"></div>
+              <button class="finance-danger-button" type="submit">Cancel unpaid invoice</button>
+            </form>
+          <% } %>
+        </section>
+      </div>
+
+      <section class="finance-panel">
+        <div class="finance-panel-heading"><div><span class="finance-kicker">PAYMENT RECORD</span><h3>Payment history</h3></div><span class="finance-count"><%= payments.length %> payment(s)</span></div>
+        <% if (!payments.length) { %><div class="finance-empty"><strong>No payment history</strong><p>When a payment is recorded against this invoice, it will appear here with its receipt number.</p></div><% } else { %>
+          <div class="finance-table-wrap"><table class="finance-table">
+            <thead><tr><th>Receipt</th><th>Date</th><th>Method</th><th>Reference</th><th>Received by</th><th>Amount</th><th></th></tr></thead>
+            <tbody><% payments.forEach(payment => { %><tr><td><strong><%= payment.paymentNumber %></strong></td><td><%= new Date(payment.paymentDate).toLocaleDateString("en-NG") %></td><td><%= payment.method.replace("_", " ") %></td><td><%= payment.transactionReference || "—" %></td><td><%= payment.receivedBy ? payment.receivedBy.firstName + " " + payment.receivedBy.lastName : "School admin" %></td><td><strong>₦<%= formatMoney(payment.amount) %></strong></td><td><a class="finance-text-link" href="/admin/finance/receipts/<%= payment._id %>" target="_blank" rel="noopener">Print receipt →</a></td></tr><% }) %></tbody>
+          </table></div>
+        <% } %>
+      </section>
+
+      <% if (invoice.adjustmentHistory.length) { %>
+        <section class="finance-panel">
+          <div class="finance-panel-heading"><div><span class="finance-kicker">AUDIT TRAIL</span><h3>Concession adjustments</h3></div></div>
+          <div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Date</th><th>Previous</th><th>New</th><th>Reason</th><th>Changed by</th></tr></thead><tbody>
+            <% invoice.adjustmentHistory.slice().reverse().forEach(change => { %><tr><td><%= new Date(change.changedAt).toLocaleString("en-NG") %></td><td>₦<%= formatMoney(change.previousDiscount) %></td><td>₦<%= formatMoney(change.newDiscount) %></td><td><%= change.reason %></td><td><%= change.changedBy ? change.changedBy.firstName + " " + change.changedBy.lastName : "Admin" %></td></tr><% }) %>
+          </tbody></table></div>
+        </section>
+      <% } %>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div><script src="/js/admin.js"></script><script src="/js/finance.js"></script>
+</body></html>

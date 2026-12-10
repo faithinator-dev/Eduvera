@@ -15,6 +15,7 @@ const teacherPortalRoutes = require("./routes/teacher");
 const attendanceRoutes = require("./routes/attendance");
 const timetableRoutes = require("./routes/timetable");
 const examinationRoutes = require("./routes/examinations");
+const financeRoutes = require("./routes/finance");
 
 const app = express();
 
@@ -63,6 +64,8 @@ app.use("/", attendanceRoutes);
 app.use("/", timetableRoutes);
 
 app.use("/", examinationRoutes);
+
+app.use("/", financeRoutes);
 
 app.use((req, res) => {
   res.status(404).send("Page not found");

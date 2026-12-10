@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/finance.css"></head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "finance" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Fee Structures" }) %>
+    <section class="dashboard-content finance-content">
+      <div class="finance-heading"><div><p class="eyebrow">BILLING SETUP</p><h2>Fee structures</h2><p>Define the charges for a class, session and term before issuing student invoices.</p></div><div class="finance-actions"><a class="finance-button secondary" href="/admin/finance">Finance overview</a><a class="finance-button" href="/admin/finance/fees/new">+ New fee structure</a></div></div>
+      <% if (!structures.length) { %>
+        <div class="finance-empty large"><span>▤</span><h3>No fee structures yet</h3><p>Create a fee schedule by class and term. You can review it before activating invoice generation.</p><a class="finance-button" href="/admin/finance/fees/new">Create first fee structure</a></div>
+      <% } else { %>
+        <div class="finance-panel">
+          <div class="finance-panel-heading"><div><span class="finance-kicker">SCHOOL BILLING</span><h3>All fee schedules</h3></div><span class="finance-count"><%= structures.length %> structure(s)</span></div>
+          <div class="finance-table-wrap"><table class="finance-table">
+            <thead><tr><th>Fee structure</th><th>Class</th><th>Session / term</th><th>Total fee</th><th>Invoices</th><th>Status</th><th></th></tr></thead>
+            <tbody><% structures.forEach(item => { %>
+              <tr>
+                <td><a href="/admin/finance/fees/<%= item._id %>"><strong><%= item.name %></strong></a><small><%= item.items.length %> fee item(s)</small></td>
+                <td><%= item.class ? item.class.name + (item.class.section ? " " + item.class.section : "") : item.className %></td>
+                <td><strong><%= item.term %></strong><small><%= item.academicSession %></small></td>
+                <td><strong>₦<%= formatMoney(item.totalAmount) %></strong></td>
+                <td><%= item.invoiceCount %></td>
+                <td><span class="finance-status <%= item.status %>"><%= item.status %></span></td>
+                <td><a class="finance-text-link" href="/admin/finance/fees/<%= item._id %>">Manage →</a></td>
+              </tr>
+            <% }) %></tbody>
+          </table></div>
+        </div>
+      <% } %>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div><script src="/js/admin.js"></script>
+</body></html>

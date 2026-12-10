@@ -4,6 +4,8 @@ const ClassModel = require("../models/Class");
 const ClassSubject = require("../models/ClassSubject");
 const Student = require("../models/Student");
 const Examination = require("../models/Examination");
+const FeeStructure = require("../models/FeeStructure");
+const FeeInvoice = require("../models/FeeInvoice");
 const User = require("../models/User");
 const School = require("../models/School");
 const TimetableEntry = require("../models/TimetableEntry");
@@ -620,6 +622,23 @@ router.post(
         return res.status(400).send(
           "This class has " + examinationCount +
           " examination record(s). Keep the class for academic history instead of deleting it.",
+        );
+      }
+
+      const feeStructureCount = await FeeStructure.countDocuments({
+        school: req.user.school,
+        class: req.params.id,
+      });
+      const feeInvoiceCount = await FeeInvoice.countDocuments({
+        school: req.user.school,
+        class: req.params.id,
+      });
+
+      if (feeStructureCount > 0 || feeInvoiceCount > 0) {
+        return res.status(409).send(
+          "This class has financial records (" + feeStructureCount +
+          " fee structure(s), " + feeInvoiceCount +
+          " invoice(s)). Keep the class for billing history instead of deleting it.",
         );
       }
 
