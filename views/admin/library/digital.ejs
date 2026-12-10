@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/library.css"><link rel="stylesheet" href="/css/digital-library.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "library" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Digital Library" }) %>
+    <section class="dashboard-content library-page">
+      <header class="library-hero">
+        <div><span class="library-eyebrow">DIGITAL COLLECTION</span><h1>Digital library</h1><p>Upload school-owned or properly licensed PDF books for students and linked parents to read online.</p></div>
+        <div class="library-hero-count"><strong><%= books.length %></strong><span>Digital books</span></div>
+      </header>
+      <div class="digital-admin-nav"><a href="/admin/library">← Physical library</a><a href="/admin/library/digital">Digital library</a></div>
+      <% if (notice) { %><div class="library-notice"><%= notice %></div><% } %>
+      <section class="library-section">
+        <div class="library-heading"><div><span class="library-eyebrow">UPLOAD CONTENT</span><h2>Add a digital book</h2><p>PDF only. Files are stored in MongoDB GridFS and served only to authenticated users in this school.</p></div></div>
+        <form class="library-form digital-upload-form" method="POST" action="/admin/library/digital" enctype="multipart/form-data">
+          <label>Book title<input name="title" required maxlength="180" placeholder="Introduction to Biology"></label>
+          <label>Author<input name="author" required maxlength="120" placeholder="Author name"></label>
+          <label>Category<input name="category" maxlength="80" placeholder="Science, Literature, Mathematics"></label>
+          <label>Cover image <small>Optional · JPG, PNG or WebP · max 3 MB</small><input type="file" name="coverImage" accept="image/jpeg,image/png,image/webp"></label>
+          <label class="digital-wide">PDF book <small>Required · max 20 MB · only upload books the school has permission to distribute</small><input type="file" name="bookFile" accept="application/pdf,.pdf" required></label>
+          <label class="digital-wide">Description<textarea name="description" rows="3" maxlength="1200" placeholder="A short description for readers"></textarea></label>
+          <div class="digital-wide"><button type="submit">Upload digital book</button></div>
+        </form>
+      </section>
+      <section class="library-section">
+        <div class="library-heading"><div><span class="library-eyebrow">SCHOOL COLLECTION</span><h2>Uploaded books</h2><p>These books appear in the student and parent digital library.</p></div></div>
+        <div class="digital-admin-list">
+          <% if (!books.length) { %><div class="library-empty">No digital books uploaded yet.</div><% } %>
+          <% books.forEach(book => { %>
+            <article class="digital-admin-book">
+              <% if (book.coverFileId) { %><img src="/student/library/covers/<%= book._id %>" alt="Cover for <%= book.title %>"><% } else { %><div class="digital-cover-placeholder">PDF</div><% } %>
+              <div class="digital-admin-book-info"><span class="library-category"><%= book.category %></span><h3><%= book.title %></h3><p><%= book.author %></p><small><%= (book.fileSize / 1024 / 1024).toFixed(2) %> MB · Uploaded <%= new Date(book.createdAt).toLocaleDateString("en-NG") %></small></div>
+              <div class="digital-admin-actions"><a href="/student/library/files/<%= book._id %>" target="_blank" rel="noopener">Preview PDF</a><form method="POST" action="/admin/library/digital/<%= book._id %>/delete" onsubmit="return confirm('Permanently delete this digital book?')"><button class="library-danger" type="submit">Delete</button></form></div>
+            </article>
+          <% }) %>
+        </div>
+      </section>
+    </section>
+  </main>
+</div>
+</body>
+</html>
