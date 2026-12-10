@@ -139,11 +139,13 @@ router.post("/operations/promotions", protect, requireRole("school_admin"), load
   try {
     const { studentId, classId, fromSession, toSession, note } = req.body;
     if (!validId(studentId) || !validId(classId) || !clean(fromSession) || !clean(toSession) || fromSession === toSession) return fail(res, "Choose a student, destination class and two different sessions.");
-    const [student, targetClass] = await Promise.all([
+    const [student, targetClass, targetSession] = await Promise.all([
       Student.findOne({ _id: studentId, school: req.user.school, status: "active" }),
-      ClassModel.findOne({ _id: classId, school: req.user.school, status: "active" })
+      ClassModel.findOne({ _id: classId, school: req.user.school, status: "active" }),
+      AcademicSession.findOne({ school: req.user.school, name: toSession })
     ]);
     if (!student || !targetClass) return fail(res, "Student or destination class was not found in this school.", 404);
+    if (!targetSession || !["planned", "active"].includes(targetSession.status)) return fail(res, "Create the destination academic session before promoting students.");
     if (targetClass.academicSession !== toSession) return fail(res, "The destination class must belong to the selected new session.");
     const oldClass = student.class ? await ClassModel.findOne({ _id: student.class, school: req.user.school }) : null;
     const actualFromSession = student.academicSession || oldClass?.academicSession || "";
@@ -197,6 +199,8 @@ router.post("/operations/hostels/allocate", protect, requireRole("school_admin")
       validId(roomId) ? HostelRoom.findOne({ _id: roomId, school: req.user.school, status: "active" }) : null
     ]);
     if (!student || !hostel || !room || room.hostel.toString() !== hostel._id.toString() || !clean(bedNumber) || !clean(academicSession)) return fail(res, "Select a valid student, hostel, room, bed and academic session.");
+    const allocationSession = await AcademicSession.findOne({ school: req.user.school, name: clean(academicSession) });
+    if (!allocationSession && req.school.academicSession?.name !== clean(academicSession)) return fail(res, "Choose an academic session configured for this school.");
     if (hostel.gender !== "mixed" && student.gender !== hostel.gender) return fail(res, "This hostel is not configured for the student's gender.");
     if (await HostelAllocation.exists({ school: req.user.school, student: student._id, status: "active" })) return fail(res, "This student already has an active hostel allocation.");
     const occupied = await HostelAllocation.countDocuments({ school: req.user.school, room: room._id, status: "active" });
