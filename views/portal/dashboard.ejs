@@ -62,6 +62,16 @@
           </section>
         <% } %>
 
+        <% if (data.transportAllocation) { %>
+          <section class="portal-panel portal-hostel-card">
+            <div class="portal-panel-heading"><div><span class="portal-eyebrow">SCHOOL TRANSPORT</span><h3>Bus allocation</h3></div><span class="portal-count">Active</span></div>
+            <div class="portal-invoice-row"><span><strong><%= data.transportAllocation.route?.name || "Assigned route" %></strong><small><%= data.transportAllocation.bus?.name || "School bus" %> · <%= data.transportAllocation.bus?.registrationNumber || "" %></small></span><span><strong><%= data.transportAllocation.pickupStop %></strong><small>Pickup stop</small></span></div>
+            <div class="portal-invoice-row"><span><strong><%= data.transportAllocation.dropoffStop %></strong><small>Drop-off stop</small></span><span><strong><%= data.transportAllocation.route?.academicSession || data.transportAllocation.academicSession %></strong><small>Academic session</small></span></div>
+            <% if (data.transportAllocation.bus?.driverName) { %><p class="portal-hostel-warden">Driver: <%= data.transportAllocation.bus.driverName %><%= data.transportAllocation.bus.driverPhone ? " · " + data.transportAllocation.bus.driverPhone : "" %></p><% } %>
+            <% if (data.transportAllocation.route?.stops?.length) { %><ol class="portal-transport-stops"><% data.transportAllocation.route.stops.forEach(stop => { %><li><%= stop.name %> <small><%= stop.pickupTime || "—" %></small></li><% }) %></ol><% } %>
+          </section>
+        <% } %>
+
         <div class="portal-stats">
           <article><span>Attendance rate</span><strong><%= data.attendanceSummary.rate %>%</strong><small><%= data.attendanceSummary.total %> attendance record(s)</small></article>
           <article><span>Published assessments</span><strong><%= data.resultGroups.length %></strong><small>Available results</small></article>
