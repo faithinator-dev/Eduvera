@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= title %></title><link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/transport.css">
+</head>
+<body>
+<div class="dashboard-layout">
+<%- include("../partials/sidebar", { user, school, activePage: "transport" }) %>
+<main class="main-content">
+<%- include("../partials/topbar", { user, pageTitle: "Transport Management" }) %>
+<section class="dashboard-content transport-page">
+<header class="transport-hero"><div><span class="transport-eyebrow">SCHOOL OPERATIONS</span><h1>Transport management</h1><p>Register buses, organise routes and stops, and allocate seats to students.</p></div><div class="transport-kpi"><strong><%= allocations.length %></strong><span>Active student allocations</span></div></header>
+<% if (notice) { %><div class="transport-notice"><%= notice %></div><% } %>
+<div class="transport-summary">
+<article><span>Registered buses</span><strong><%= buses.length %></strong></article>
+<article><span>Active routes</span><strong><%= routes.filter(r => r.status === "active").length %></strong></article>
+<article><span>Allocated seats</span><strong><%= allocations.length %></strong></article>
+</div>
+<section class="transport-section">
+<div class="transport-heading"><div><span class="transport-eyebrow">FLEET</span><h2>Register a school bus</h2><p>Record the vehicle, capacity and assigned driver.</p></div></div>
+<form class="transport-form transport-grid" method="POST" action="/admin/transport/buses">
+<label>Bus name / number<input name="name" required placeholder="School Bus 01"></label>
+<label>Registration number<input name="registrationNumber" required placeholder="ABC-123XY"></label>
+<label>Seat capacity<input name="capacity" type="number" min="1" max="100" required></label>
+<label>Driver name<input name="driverName" placeholder="Driver full name"></label>
+<label>Driver phone<input name="driverPhone" placeholder="Phone number"></label>
+<label>Bus attendant<input name="attendantName" placeholder="Optional"></label>
+<label class="transport-wide">Notes<textarea name="notes" rows="2"></textarea></label>
+<div class="transport-wide"><button type="submit">Register bus</button></div>
+</form>
+<div class="transport-bus-grid">
+<% buses.forEach(bus => { %><article class="transport-bus-card"><div><span class="transport-status <%= bus.status %>"><%= bus.status %></span><h3><%= bus.name %></h3><p><%= bus.registrationNumber %> · <%= bus.capacity %> seats</p></div><div class="transport-driver"><strong><%= bus.driverName || "Driver not assigned" %></strong><small><%= bus.driverPhone || "No driver phone" %></small></div></article><% }) %>
+<% if (!buses.length) { %><p class="transport-empty">No buses registered yet.</p><% } %>
+</div>
+</section>
+<section class="transport-section">
+<div class="transport-heading"><div><span class="transport-eyebrow">ROUTE PLANNING</span><h2>Create a transport route</h2><p>Each active bus can operate one active route. Add one stop per line using: Stop name | pickup time | drop-off time.</p></div></div>
+<form class="transport-form transport-grid" method="POST" action="/admin/transport/routes">
+<label>Route name<input name="name" required placeholder="North Gate Route"></label>
+<label>Route code<input name="code" required placeholder="NORTH-01"></label>
+<label>Bus<select name="busId" required><option value="">Choose active bus</option><% buses.filter(b => b.status === "active").forEach(bus => { %><option value="<%= bus._id %>"><%= bus.name %> · <%= bus.registrationNumber %> · <%= bus.capacity %> seats</option><% }) %></select></label>
+<label>Academic session<select name="academicSession" required><option value="">Choose session</option><% sessions.forEach(session => { %><option value="<%= session.name %>" <%= session.name === currentSession ? "selected" : "" %>><%= session.name %></option><% }) %></select></label>
+<label>Service direction<select name="direction" required><option value="two_way">Morning & afternoon</option><option value="morning_only">Morning only</option><option value="afternoon_only">Afternoon only</option></select></label>
+<label>Transport fee per session (₦)<input name="feePerSession" type="number" min="0" step="0.01" value="0"></label>
+<label class="transport-wide">Stops<textarea name="stops" rows="5" required placeholder="Oke-Ogun Junction | 06:40 | 15:20&#10;General Hospital | 06:55 | 15:05&#10;School Gate | 07:15 | 14:45"></textarea><small>List stops in travel order. Pickup/drop-off times are optional.</small></label>
+<div class="transport-wide"><button type="submit" <%= !buses.some(b => b.status === "active") || !sessions.length ? "disabled" : "" %>>Create route</button></div>
+</form>
+<div class="transport-route-grid">
+<% routes.forEach(route => { const used = occupancy[String(route._id)] || 0; %><article class="transport-route-card"><div class="transport-route-top"><div><span class="transport-status <%= route.status %>"><%= route.status %></span><h3><%= route.name %></h3><p><%= route.code %> · <%= route.academicSession %></p></div><strong><%= used %>/<%= route.bus?.capacity || 0 %> seats</strong></div><p class="transport-bus-line"><%= route.bus?.name || "Bus" %> · <%= route.bus?.registrationNumber || "" %></p><ol><% route.stops.forEach(stop => { %><li><span><%= stop.name %></span><small><%= stop.pickupTime || "—" %> / <%= stop.dropoffTime || "—" %></small></li><% }) %></ol><footer><span>₦<%= Number(route.feePerSession || 0).toLocaleString("en-NG") %> / session</span><span><%= route.direction.replaceAll("_"," ") %></span></footer></article><% }) %>
+<% if (!routes.length) { %><p class="transport-empty">No routes created yet.</p><% } %>
+</div>
+</section>
+<section class="transport-section">
+<div class="transport-heading"><div><span class="transport-eyebrow">STUDENT ALLOCATION</span><h2>Allocate a bus seat</h2><p>A student may have only one active transport allocation. Seats are limited by the selected bus capacity.</p></div></div>
+<form class="transport-form transport-grid" method="POST" action="/admin/transport/allocations">
+<label>Student<select name="studentId" required><option value="">Choose student</option><% students.forEach(student => { %><option value="<%= student._id %>"><%= student.admissionNumber %> — <%= student.firstName %> <%= student.lastName %></option><% }) %></select></label>
+<label>Route<select name="routeId" required><option value="">Choose active route</option><% routes.filter(r => r.status === "active").forEach(route => { %><option value="<%= route._id %>"><%= route.name %> · <%= route.academicSession %></option><% }) %></select></label>
+<label>Academic session<input name="academicSession" required value="<%= currentSession %>" placeholder="2026/2027"></label>
+<label>Pickup stop<input name="pickupStop" required placeholder="Exact route stop name"></label>
+<label>Drop-off stop<input name="dropoffStop" required placeholder="Exact route stop name"></label>
+<label class="transport-wide">Notes<textarea name="notes" rows="2"></textarea></label>
+<div class="transport-wide"><button type="submit" <%= !students.length || !routes.some(r => r.status === "active") ? "disabled" : "" %>>Allocate transport</button></div>
+</form>
+<div class="transport-table-wrap"><table><thead><tr><th>Student</th><th>Route / bus</th><th>Pickup</th><th>Drop-off</th><th>Session</th><th>Action</th></tr></thead><tbody>
+<% if (!allocations.length) { %><tr><td colspan="6">No active transport allocations.</td></tr><% } %>
+<% allocations.forEach(item => { %><tr><td><strong><%= item.student?.firstName || "" %> <%= item.student?.lastName || "" %></strong><small><%= item.student?.admissionNumber || "" %></small></td><td><%= item.route?.name || "Route" %><small><%= item.bus?.name || "" %> · <%= item.bus?.registrationNumber || "" %></small></td><td><%= item.pickupStop %></td><td><%= item.dropoffStop %></td><td><%= item.academicSession %></td><td><form method="POST" action="/admin/transport/allocations/<%= item._id %>/cancel"><button class="transport-cancel" type="submit">Release seat</button></form></td></tr><% }) %>
+</tbody></table></div>
+</section>
+</section>
+</main>
+</div>
+</body>
+</html>
