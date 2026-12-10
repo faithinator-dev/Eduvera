@@ -294,13 +294,12 @@ router.post("/transport/routes", protect, requireRole("school_admin"), loadSchoo
 
 router.post("/transport/allocations", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
   try {
-    const { studentId, routeId, pickupStop, dropoffStop, academicSession, notes } = req.body;
+    const { studentId, routeId, pickupStop, dropoffStop, notes } = req.body;
     const [student, route] = await Promise.all([
       validId(studentId) ? Student.findOne({ _id: studentId, school: req.user.school, status: "active" }) : null,
       validId(routeId) ? TransportRoute.findOne({ _id: routeId, school: req.user.school, status: "active" }).populate("bus") : null
     ]);
     if (!student || !route || !route.bus || route.bus.status !== "active") return fail(res, "Choose an active student and route with an active bus.");
-    if (route.academicSession !== clean(academicSession)) return fail(res, "The allocation session must match the route's academic session.");
     const stopNames = route.stops.map(stop => stop.name);
     if (!stopNames.includes(clean(pickupStop)) || !stopNames.includes(clean(dropoffStop))) return fail(res, "Pickup and drop-off must be valid stops on the selected route.");
     if (stopNames.indexOf(clean(pickupStop)) > stopNames.indexOf(clean(dropoffStop))) return fail(res, "The drop-off stop must be at or after the pickup stop.");
