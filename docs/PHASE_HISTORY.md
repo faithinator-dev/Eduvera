@@ -76,3 +76,16 @@ The earlier codebase placed school settings, academic administration and hostel 
 **Admin area:** `/admin/library`
 
 **Implementation boundaries:** no payment gateway, no automatic finance integration, no student self-checkout and no physical book deletion. Library history is retained.
+
+
+### Phase 16 — Digital Library & Free Book Discovery
+
+- School administrators can upload PDF books (up to 20 MB) with optional JPG, PNG or WebP cover images (up to 3 MB).
+- PDF and cover files are stored in MongoDB GridFS, not a public static folder. Uploads validate MIME type, file signature, file size and required metadata.
+- Digital titles are school-scoped and can be previewed or deleted only by an administrator of that school. Student and parent access is read-only and requires the authenticated portal role plus a valid active student profile or active parent–student link.
+- Students and linked parents can read school-uploaded PDFs in the browser. Digital books remain separate from physical inventory, borrowing limits and fines.
+- Gutendex integration provides search and pagination for English-language Project Gutenberg books marked public domain in the United States. Eduvera links to provider-hosted HTML, EPUB or plain-text versions and does not copy those files into school storage.
+- Open Library integration adds catalogue discovery with 15-minute in-process response caching. Open Library records may link to reading or borrowing where the provider offers it; a catalogue listing alone does not guarantee full-text access.
+- Copyright status may differ by country. Schools must verify local rights before uploading or redistributing material.
+- Admin area: /admin/library/digital
+- Student/parent area: /student/library and /parent/library
