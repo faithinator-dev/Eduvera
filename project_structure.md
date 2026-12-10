@@ -235,18 +235,24 @@ eduvera/
 - The first release provides in-app announcements, inbox notifications and private messages. It does not send email, SMS or push notifications.
 
 
-## Academic sessions, school settings and hostel management (Phase 12)
+## School settings and academic administration (Phase 12)
 
 - AcademicSession belongs to one school and has a unique session name, start/end dates and planned/active/completed lifecycle. Session date ranges cannot overlap within a school. Activating a planned session completes the previous active session and updates the legacy School.academicSession fields used by existing modules; it does not bulk-edit classes, attendance, examinations, results, invoices or payments.
 - AcademicTerm belongs to one AcademicSession and has a unique First/Second/Third Term identity within that session. Term dates must fit inside the parent session and cannot overlap. Only a term in the active session can be activated; at most one term is active in a session.
 - StudentPromotion is an append-only, school-scoped progression record containing the student, source/destination classes, source/destination sessions, previous status, administrator and timestamp. A promotion is permitted only to a class belonging to the destination session and below its configured capacity. Its unique index prevents the same student being promoted twice for the same session transition. The Student current class/session is updated; historic attendance, published results and fee invoices remain untouched.
 - School settings include school contact/branding fields and configurable school days. The finance module remains denominated in NGN; no unsupported currency conversion is implied.
+- Administrators manage school profile, academic sessions, terms and student promotions through the school administration area. These settings are separate from boarding-house operations.
+- All settings and academic-administration routes require the school_admin role and scope lookups/writes to the authenticated user's school.
+
+
+## Hostel management (Phase 13)
+
 - Hostel stores school boarding houses and their gender accommodation policy. HostelRoom belongs to one school and hostel and has a configured bed capacity. HostelAllocation records the student, hostel, room, bed, session, check-in and checkout history. A student may have only one active allocation, active bed identifiers are unique per room, room capacity is checked, and hostel gender policy is enforced. Checkout retains the allocation record and releases the bed.
-- Administrators manage sessions, terms, promotions, hostels, rooms and allocations from /admin/operations. Student and parent dashboards display the active boarding assignment when one exists. Hostel data is read-only in student/parent portals.
-- All new routes require the school_admin role and scope lookups/writes to the authenticated user's school.
+- School administrators manage hostels, rooms and allocations as a dedicated boarding-management function. Student and parent dashboards display the active boarding assignment when one exists. Hostel data is read-only in student/parent portals.
+- Hostel routes require the school_admin role and scope lookups/writes to the authenticated user's school.
 
 
-## School transport management (Phase 13)
+## School transport management (Phase 14)
 
 - TransportBus belongs to one school and stores vehicle identity, registration number, seat capacity, driver and attendant details, status and notes. Registration numbers are unique within a school.
 - TransportRoute belongs to one school and one bus. It stores a route code, academic session, service direction, session fee and ordered pickup/drop-off stops with optional times. A bus can be assigned to only one active route at a time; route codes are unique within a school.
