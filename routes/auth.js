@@ -409,9 +409,18 @@ router.post("/login", async (req, res) => {
      * so explicitly select it.
      */
 
-    const user = await User.findOne({
-      email,
-    }).select("+password");
+    const matchingUsers = await User.find({ email })
+      .limit(2)
+      .select("+password");
+
+    if (matchingUsers.length > 1) {
+      return res.status(409).render("auth/login", {
+        title: "Sign In — Eduvera",
+        error: "This email is linked to more than one school account. Contact your school administrator to use a unique sign-in email.",
+      });
+    }
+
+    const user = matchingUsers[0];
 
     if (!user) {
       console.log("LOGIN USER NOT FOUND:", email);

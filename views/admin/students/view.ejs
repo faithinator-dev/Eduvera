@@ -306,39 +306,102 @@
                     <div class="detail-grid">
 
                         <div>
-                            <span>
-                                Name
-                            </span>
-
-                            <strong>
-                                <%= student.parentName || "Not provided" %>
-                            </strong>
+                            <span>Name</span>
+                            <strong><%= student.parentName || "Not provided" %></strong>
                         </div>
 
-
                         <div>
-                            <span>
-                                Phone
-                            </span>
-
-                            <strong>
-                                <%= student.parentPhone || "Not provided" %>
-                            </strong>
+                            <span>Phone</span>
+                            <strong><%= student.parentPhone || "Not provided" %></strong>
                         </div>
 
-
                         <div>
-                            <span>
-                                Email
-                            </span>
-
-                            <strong>
-                                <%= student.parentEmail || "Not provided" %>
-                            </strong>
+                            <span>Email</span>
+                            <strong><%= student.parentEmail || "Not provided" %></strong>
                         </div>
 
                     </div>
 
+                </section>
+
+                <section class="profile-card portal-access-card">
+                    <div class="profile-card-header">
+                        <h3>Student & parent portal access</h3>
+                        <p>Provision accounts for this student and approved parent or guardian contacts.</p>
+                    </div>
+
+                    <% if (portalNotice) { %>
+                        <div class="portal-admin-alert">Portal access updated successfully.</div>
+                    <% } %>
+
+                    <div class="portal-admin-account">
+                        <div>
+                            <strong>Student portal</strong>
+                            <% if (student.portalUser) { %>
+                                <span><%= student.portalUser.email %></span>
+                                <small><%= student.portalUser.isActive ? (student.portalUser.mustChangePassword ? "Active · password change required" : "Active") : "Deactivated" %></small>
+                            <% } else { %>
+                                <span>No student login has been created.</span>
+                            <% } %>
+                        </div>
+                        <% if (student.portalUser) { %>
+                            <form method="POST" action="/admin/students/<%= student._id %>/portal-access/student/status">
+                                <input type="hidden" name="action" value="<%= student.portalUser.isActive ? 'deactivate' : 'activate' %>">
+                                <button type="submit" class="portal-admin-small-button"><%= student.portalUser.isActive ? "Deactivate" : "Reactivate" %> account</button>
+                            </form>
+                        <% } %>
+                    </div>
+
+                    <% if (!student.portalUser) { %>
+                        <form method="POST" action="/admin/students/<%= student._id %>/portal-access" class="portal-admin-form">
+                            <input type="hidden" name="type" value="student">
+                            <div class="portal-admin-form-heading"><strong>Create student login</strong><small>Use the student's own email address.</small></div>
+                            <label>Student email<input type="email" name="email" value="<%= student.email || '' %>" required></label>
+                            <div class="portal-admin-form-grid">
+                                <label>Initial password<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+                                <label>Confirm password<input type="password" name="confirmPassword" minlength="8" required autocomplete="new-password"></label>
+                            </div>
+                            <button type="submit" class="primary-action">Create student portal account</button>
+                        </form>
+                    <% } %>
+
+                    <div class="portal-admin-divider"></div>
+                    <div class="portal-admin-form-heading"><strong>Linked parent / guardian accounts</strong><small>One parent account can be linked to multiple students.</small></div>
+                    <% if (!parentLinks.length) { %>
+                        <p class="portal-admin-muted">No parent or guardian has portal access to this student yet.</p>
+                    <% } else { %>
+                        <div class="portal-admin-parent-list">
+                            <% parentLinks.forEach(link => { %>
+                                <div class="portal-admin-account">
+                                    <div>
+                                        <strong><%= link.parent ? link.parent.firstName + " " + link.parent.lastName : "Parent account" %></strong>
+                                        <span><%= link.parent ? link.parent.email : "Account unavailable" %></span>
+                                        <small><%= link.relationship %> · <%= link.status %><%= link.parent && !link.parent.isActive ? " · account deactivated" : "" %></small>
+                                    </div>
+                                    <% if (link.status === "active") { %>
+                                        <form method="POST" action="/admin/students/<%= student._id %>/portal-access/parents/<%= link._id %>/revoke" data-confirm="Remove this parent's access to this student?">
+                                            <button type="submit" class="portal-admin-small-button danger">Revoke link</button>
+                                        </form>
+                                    <% } %>
+                                </div>
+                            <% }) %>
+                        </div>
+                    <% } %>
+
+                    <form method="POST" action="/admin/students/<%= student._id %>/portal-access" class="portal-admin-form">
+                        <input type="hidden" name="type" value="parent">
+                        <div class="portal-admin-form-heading"><strong>Link a parent / guardian</strong><small>Reuse an existing parent account by entering the same email. A password is only required for a new parent account.</small></div>
+                        <div class="portal-admin-form-grid">
+                            <label>Parent / guardian email<input type="email" name="email" value="<%= student.parentEmail || '' %>" required></label>
+                            <label>Relationship<input type="text" name="relationship" value="Parent / guardian" maxlength="60"></label>
+                            <label>Account first name<input type="text" name="accountFirstName" value="<%= (student.parentName || '').split(' ')[0] || '' %>" maxlength="60"></label>
+                            <label>Account last name<input type="text" name="accountLastName" value="<%= (student.parentName || '').split(' ').slice(1).join(' ') %>" maxlength="60"></label>
+                            <label>Initial password <span>(new accounts only)</span><input type="password" name="password" minlength="8" autocomplete="new-password"></label>
+                            <label>Confirm password <span>(new accounts only)</span><input type="password" name="confirmPassword" minlength="8" autocomplete="new-password"></label>
+                        </div>
+                        <button type="submit" class="primary-action">Create or link parent account</button>
+                    </form>
+                    <p class="portal-admin-note">Share initial credentials privately. New student and parent accounts must change their password before viewing school information.</p>
                 </section>
 
 

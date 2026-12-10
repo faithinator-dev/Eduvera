@@ -57,6 +57,11 @@ const userSchema = new mongoose.Schema(
       default: true,
     },
 
+    mustChangePassword: {
+      type: Boolean,
+      default: false,
+    },
+
     lastLogin: {
       type: Date,
     },

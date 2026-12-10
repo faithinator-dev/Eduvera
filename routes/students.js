@@ -3,6 +3,8 @@ const express = require("express");
 const Student = require("../models/Student");
 const AssessmentResult = require("../models/AssessmentResult");
 const FeeInvoice = require("../models/FeeInvoice");
+const User = require("../models/User");
+const ParentStudent = require("../models/ParentStudent");
 const School = require("../models/School");
 const ClassModel = require("../models/Class");
 
@@ -306,6 +308,9 @@ router.get(
       }).populate(
         "class",
         "name section code academicSession classTeacher capacity",
+      ).populate(
+        "portalUser",
+        "firstName lastName email isActive mustChangePassword",
       );
 
       if (!student) {
@@ -316,6 +321,14 @@ router.get(
         virtuals: true,
       });
 
+      const parentLinks = await ParentStudent.find({
+        school: req.user.school,
+        student: student._id,
+      })
+        .populate("parent", "firstName lastName email isActive mustChangePassword")
+        .sort({ createdAt: 1 })
+        .lean();
+
       res.render("admin/students/view", {
         title: `${studentData.fullName} — Eduvera`,
 
@@ -324,6 +337,10 @@ router.get(
         school: req.school,
 
         student: studentData,
+
+        parentLinks,
+
+        portalNotice: ["student", "parent"].includes(req.query.portal),
       });
     } catch (error) {
       console.error("VIEW STUDENT ERROR:", error);
@@ -510,11 +527,224 @@ router.post(
         return res.status(404).send("Student not found.");
       }
 
+      if (student.portalUser && student.status !== "active") {
+        await User.updateOne(
+          { _id: student.portalUser, school: req.user.school, role: "student" },
+          { $set: { isActive: false } },
+        );
+      }
+
       res.redirect(`/admin/students/${student._id}`);
     } catch (error) {
       console.error("UPDATE STUDENT ERROR:", error);
 
       res.status(500).send(`Unable to update student: ${error.message}`);
+    }
+  },
+);
+
+/* =========================================================
+   STUDENT AND PARENT PORTAL ACCESS
+========================================================= */
+
+router.post(
+  "/students/:id/portal-access",
+  protect,
+  requireRole("school_admin"),
+  loadSchool,
+  async (req, res) => {
+    try {
+      const student = await Student.findOne({
+        _id: req.params.id,
+        school: req.user.school,
+      });
+
+      if (!student) return res.status(404).send("Student not found.");
+      if (student.status !== "active") {
+        return res.status(409).send("Portal access can only be provisioned for an active student.");
+      }
+
+      const type = clean(req.body.type);
+      const email = clean(req.body.email).toLowerCase();
+      const password = String(req.body.password || "");
+      const confirmPassword = String(req.body.confirmPassword || "");
+
+      if (!["student", "parent"].includes(type) || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).send("Choose a portal type and enter a valid email address.");
+      }
+
+      if (type === "student") {
+        if (student.portalUser) {
+          return res.status(409).send("This student already has a portal account. Use the account controls on this page.");
+        }
+        if (!student.email || student.email.toLowerCase() !== email) {
+          student.email = email;
+        }
+      }
+
+      const existingUser = await User.findOne({ email }).select("+password");
+
+      if (existingUser && (
+        existingUser.school.toString() !== req.user.school.toString() ||
+        existingUser.role !== type
+      )) {
+        return res.status(409).send(
+          "This email is already associated with another Eduvera account. Use a different email address or ask the account owner to contact the school.",
+        );
+      }
+
+      let portalUser = existingUser;
+
+      if (!portalUser) {
+        if (password.length < 8 || password !== confirmPassword) {
+          return res.status(400).send(
+            "For a new portal account, enter an initial password of at least 8 characters and confirm it.",
+          );
+        }
+
+        const parentNameParts = clean(student.parentName).split(/\s+/).filter(Boolean);
+        const accountFirstName = type === "student"
+          ? student.firstName
+          : clean(req.body.accountFirstName) || parentNameParts[0] || "Parent";
+        const accountLastName = type === "student"
+          ? student.lastName
+          : clean(req.body.accountLastName) || parentNameParts.slice(1).join(" ") || "Guardian";
+
+        portalUser = await User.create({
+          school: req.user.school,
+          firstName: accountFirstName,
+          lastName: accountLastName,
+          email,
+          password,
+          role: type,
+          phone: type === "student" ? student.phone : student.parentPhone,
+          isActive: true,
+          mustChangePassword: true,
+        });
+      } else if (!portalUser.isActive) {
+        return res.status(409).send("This portal account is currently deactivated. Reactivate it from the account controls before linking it.");
+      }
+
+      if (type === "student") {
+        const alreadyLinked = await Student.findOne({
+          school: req.user.school,
+          portalUser: portalUser._id,
+          _id: { $ne: student._id },
+        }).select("_id admissionNumber").lean();
+
+        if (alreadyLinked) {
+          return res.status(409).send("This student login is already linked to another student record.");
+        }
+
+        student.portalUser = portalUser._id;
+        student.email = email;
+        await student.save();
+
+        return res.redirect("/admin/students/" + student._id + "?portal=student");
+      }
+
+      const relationship = clean(req.body.relationship).slice(0, 60) || "Parent / guardian";
+      let link = await ParentStudent.findOne({
+        school: req.user.school,
+        parent: portalUser._id,
+        student: student._id,
+      });
+
+      if (link && link.status === "active") {
+        return res.status(409).send("This parent account is already linked to this student.");
+      }
+
+      if (link) {
+        link.status = "active";
+        link.relationship = relationship;
+        link.grantedBy = req.user._id;
+        link.revokedBy = null;
+        link.revokedAt = null;
+        await link.save();
+      } else {
+        await ParentStudent.create({
+          school: req.user.school,
+          parent: portalUser._id,
+          student: student._id,
+          relationship,
+          status: "active",
+          grantedBy: req.user._id,
+        });
+      }
+
+      return res.redirect("/admin/students/" + student._id + "?portal=parent");
+    } catch (error) {
+      console.error("PROVISION PORTAL ACCESS ERROR:", error);
+      if (error.code === 11000) {
+        return res.status(409).send("This portal account link already exists.");
+      }
+      return res.status(500).send("Unable to create portal access.");
+    }
+  },
+);
+
+router.post(
+  "/students/:id/portal-access/student/status",
+  protect,
+  requireRole("school_admin"),
+  loadSchool,
+  async (req, res) => {
+    try {
+      const student = await Student.findOne({
+        _id: req.params.id,
+        school: req.user.school,
+      });
+      if (!student) return res.status(404).send("Student not found.");
+      if (!student.portalUser) return res.status(404).send("Student portal account not found.");
+
+      const action = clean(req.body.action);
+      const isActive = action === "activate" ? true : action === "deactivate" ? false : null;
+      if (isActive === null) return res.status(400).send("Choose a valid account action.");
+      if (isActive && student.status !== "active") {
+        return res.status(409).send("Reactivate the student record before enabling portal access.");
+      }
+
+      await User.updateOne(
+        { _id: student.portalUser, school: req.user.school, role: "student" },
+        { $set: { isActive } },
+      );
+      return res.redirect("/admin/students/" + student._id + "?portal=student");
+    } catch (error) {
+      console.error("STUDENT PORTAL STATUS ERROR:", error);
+      return res.status(500).send("Unable to update student portal access.");
+    }
+  },
+);
+
+router.post(
+  "/students/:id/portal-access/parents/:linkId/revoke",
+  protect,
+  requireRole("school_admin"),
+  loadSchool,
+  async (req, res) => {
+    try {
+      const student = await Student.findOne({
+        _id: req.params.id,
+        school: req.user.school,
+      });
+      if (!student) return res.status(404).send("Student not found.");
+
+      const link = await ParentStudent.findOne({
+        _id: req.params.linkId,
+        school: req.user.school,
+        student: student._id,
+      });
+      if (!link) return res.status(404).send("Parent link not found.");
+
+      link.status = "revoked";
+      link.revokedBy = req.user._id;
+      link.revokedAt = new Date();
+      await link.save();
+
+      return res.redirect("/admin/students/" + student._id + "?portal=parent");
+    } catch (error) {
+      console.error("REVOKE PARENT PORTAL LINK ERROR:", error);
+      return res.status(500).send("Unable to revoke this parent link.");
     }
   },
 );
@@ -548,6 +778,17 @@ router.post(
         return res.status(409).send(
           "This student has " + assessmentCount +
           " saved assessment result(s). Keep the historical record and change the student's status to inactive or withdrawn instead of deleting it.",
+        );
+      }
+
+      const portalLinkCount = await ParentStudent.countDocuments({
+        school: req.user.school,
+        student: student._id,
+      });
+
+      if (student.portalUser || portalLinkCount > 0) {
+        return res.status(409).send(
+          "This student has portal access accounts or parent-access history. Keep the student record and change the status to withdrawn or inactive instead of hard-deleting it.",
         );
       }
 
