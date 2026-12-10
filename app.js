@@ -21,6 +21,7 @@ const communicationsRoutes = require("./routes/communications");
 const operationsRoutes = require("./routes/operations");
 const libraryRoutes = require("./routes/library");
 const digitalLibraryRoutes = require("./routes/digitalLibrary");
+const hrRoutes = require("./routes/hr");
 
 const app = express();
 
@@ -81,6 +82,8 @@ app.use("/admin", operationsRoutes);
 app.use("/admin", libraryRoutes);
 
 app.use("/", digitalLibraryRoutes);
+
+app.use("/", hrRoutes);
 
 app.use((req, res) => {
   res.status(404).send("Page not found");
