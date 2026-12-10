@@ -15,6 +15,7 @@ const libraryLoanSchema = new mongoose.Schema({
   finePaidAt: { type: Date, default: null },
   finePaidBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   fineWaiverReason: { type: String, trim: true, default: "" },
+  fineWaivedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   issuedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   receivedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   notes: { type: String, trim: true, default: "" }
