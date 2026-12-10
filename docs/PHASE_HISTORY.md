@@ -61,3 +61,18 @@ Planned scope: book catalogue, physical copies, lending and returns, overdue tra
 ## Implementation note
 
 The earlier codebase placed school settings, academic administration and hostel forms in a shared operations route and view. The corrected phase boundaries and navigation links now distinguish their responsibilities without duplicating or migrating existing records. The shared operations controller/view remains an implementation detail for now; the modules have separate navigation entry points and separate documented ownership. A later dedicated hostel screen can be extracted without changing the existing hostel models or allocation history.
+
+
+### Phase 15 — Library Management System
+
+- School-scoped book catalogue with optional ISBN uniqueness.
+- Individual physical copies with unique accession numbers, shelf location, condition and inventory status.
+- Student issue/return workflow with due dates, active-loan limits and one active loan per copy.
+- Overdue tracking with estimated fines while borrowed and fixed fines at return, using the daily rate snapshotted at issue.
+- Administrator-recorded fine payment or waiver; no automatic school-fee invoice/payment is created.
+- Lost-book closure preserves the loan record and removes the physical copy from available inventory.
+- Student and parent portals display the selected student's current loans and recent return/fine information as read-only records.
+
+**Admin area:** `/admin/library`
+
+**Implementation boundaries:** no payment gateway, no automatic finance integration, no student self-checkout and no physical book deletion. Library history is retained.
