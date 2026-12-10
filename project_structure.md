@@ -29,7 +29,11 @@ eduvera/
 │   ├── Announcement.js
 │   ├── Notification.js
 │   ├── CommunicationThread.js
-│   └── CommunicationMessage.js
+│   ├── CommunicationMessage.js
+│   ├── LibraryBook.js
+│   ├── LibraryCopy.js
+│   ├── LibraryLoan.js
+│   └── LibrarySetting.js
 ├── routes/
 │   ├── auth.js
 │   ├── admin.js
@@ -43,7 +47,8 @@ eduvera/
 │   ├── examinations.js
 │   ├── finance.js
 │   ├── portal.js
-│   └── communications.js
+│   ├── communications.js
+│   └── library.js
 ├── public/
 │   ├── css/
 │   │   ├── style.css
@@ -59,7 +64,8 @@ eduvera/
 │   │   ├── examinations.css
 │   │   ├── finance.css
 │   │   ├── portal.css
-│   │   └── communications.css
+│   │   ├── communications.css
+│   │   └── library.css
 │   └── js/
 │       ├── app.js
 │       ├── admin.js
@@ -127,9 +133,11 @@ eduvera/
     │       ├── invoice-view.ejs
     │       ├── receipt.ejs
     │       └── reports.ejs
-    │   └── communications/
-    │       ├── index.ejs
-    │       └── new.ejs
+    │   ├── communications/
+    │   │   ├── index.ejs
+    │   │   └── new.ejs
+    │   └── library/
+    │       └── index.ejs
     ├── portal/
     │   ├── dashboard.ejs
     │   ├── section.ejs
@@ -260,3 +268,15 @@ eduvera/
 - School administrators manage buses, routes, stops and student allocations from /admin/transport. All transport writes and lookups are school-scoped and administrator-only.
 - Student and parent dashboards display the selected student's active bus, route, pickup/drop-off stops and driver contact details. Portal views are read-only; parents only see the child selected through an active ParentStudent link.
 - Transport fees are stored on the route for reference; this phase does not automatically create invoices or record payments. Finance billing remains a separate administrator workflow.
+
+
+## Library management (Phase 15)
+
+- LibraryBook is a school-scoped catalogue title. ISBN is optional and, when supplied, unique within the school.
+- LibraryCopy represents an individual physical item with a school-unique accession number, shelf location, condition and inventory status. One title may have multiple physical copies.
+- LibraryLoan records each issue, due date, return or lost-book closure, responsible administrators and fine outcome. Loan history is retained; an active loan is unique per physical copy.
+- LibrarySetting stores each school's maximum active loans per student, default loan duration and daily overdue fine. New loans snapshot the configured daily fine rate so later policy changes do not rewrite existing loans.
+- Only school administrators can create catalogue records, register copies, issue/return books, close lost-book loans, change library policy and record fine payment or waiver. All library lookups and writes are scoped to the authenticated school.
+- Active students may borrow up to the school's configured limit. Copies are reserved with an atomic available-to-borrowed update before a loan is created. Returns release the copy; lost copies remain unavailable.
+- Overdue fines are estimated while a book is borrowed and fixed when it is returned. Fine payment and waiver are explicitly recorded with an administrator; fines do not automatically create invoices or payments in Fees & Finance.
+- Student and parent dashboards show the selected student's active loans and recent returned-book fine status as read-only information. Parent visibility follows the existing active ParentStudent link and selected-child checks.

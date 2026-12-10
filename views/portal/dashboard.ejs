@@ -72,6 +72,20 @@
           </section>
         <% } %>
 
+        <section class="portal-panel portal-library-panel">
+          <div class="portal-panel-heading"><div><span class="portal-eyebrow">LIBRARY ACCOUNT</span><h3>Borrowed books & returns</h3></div><span class="portal-count"><%= data.libraryLoans.filter(loan => loan.status === "borrowed").length %> active</span></div>
+          <% if (data.libraryLoans.length) { %>
+            <% data.libraryLoans.forEach(loan => { const overdue = loan.status === "borrowed" && new Date(loan.dueAt) < new Date(); %>
+              <div class="portal-invoice-row">
+                <span><strong><%= loan.book?.title || "Library book" %></strong><small><%= loan.book?.author || "Author not recorded" %> · Copy <%= loan.copy?.accessionNumber || "—" %></small></span>
+                <span><strong><%= loan.status === "borrowed" ? (overdue ? "Overdue" : "Due " + new Date(loan.dueAt).toLocaleDateString("en-NG")) : "Returned" %></strong><small><%= loan.status === "returned" && loan.fineAmount > 0 ? "Fine: ₦" + Number(loan.fineAmount).toLocaleString("en-NG") + " · " + loan.fineStatus : (loan.status === "borrowed" ? "Due date" : "Returned " + new Date(loan.returnedAt).toLocaleDateString("en-NG")) %></small></span>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <div class="portal-empty"><strong>No library loans yet</strong><p>Books issued by your school library will appear here.</p></div>
+          <% } %>
+        </section>
+
         <div class="portal-stats">
           <article><span>Attendance rate</span><strong><%= data.attendanceSummary.rate %>%</strong><small><%= data.attendanceSummary.total %> attendance record(s)</small></article>
           <article><span>Published assessments</span><strong><%= data.resultGroups.length %></strong><small>Available results</small></article>

@@ -19,6 +19,7 @@ const financeRoutes = require("./routes/finance");
 const portalRoutes = require("./routes/portal");
 const communicationsRoutes = require("./routes/communications");
 const operationsRoutes = require("./routes/operations");
+const libraryRoutes = require("./routes/library");
 
 const app = express();
 
@@ -75,6 +76,8 @@ app.use("/", portalRoutes);
 app.use("/", communicationsRoutes);
 
 app.use("/admin", operationsRoutes);
+
+app.use("/admin", libraryRoutes);
 
 app.use((req, res) => {
   res.status(404).send("Page not found");
