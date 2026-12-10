@@ -109,6 +109,11 @@
 
     <p class="nav-label">FINANCE</p>
 
+    <a href="/admin/payroll" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'payroll' ? 'active' : '' %>">
+      <span class="nav-icon">₦</span>
+      <span>Payroll & Salaries</span>
+    </a>
+
     <a href="/admin/finance" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'finance' ? 'active' : '' %>">
       <span class="nav-icon">₦</span>
       <span>Fees & Finance</span>
