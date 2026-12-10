@@ -233,3 +233,14 @@ eduvera/
 - Student and parent temporary passwords are set from their lowercase surname by a school administrator. User.mustChangePassword prevents use of the portal until the account holder creates a new password of at least eight characters.
 - Student records can only be created by a school administrator through the administrator-protected student routes. Teachers, parents and students do not have student creation routes.
 - The first release provides in-app announcements, inbox notifications and private messages. It does not send email, SMS or push notifications.
+
+
+## Academic sessions, school settings and hostel management (Phase 12)
+
+- AcademicSession belongs to one school and has a unique session name, start/end dates and planned/active/completed lifecycle. Session date ranges cannot overlap within a school. Activating a planned session completes the previous active session and updates the legacy School.academicSession fields used by existing modules; it does not bulk-edit classes, attendance, examinations, results, invoices or payments.
+- AcademicTerm belongs to one AcademicSession and has a unique First/Second/Third Term identity within that session. Term dates must fit inside the parent session and cannot overlap. Only a term in the active session can be activated; at most one term is active in a session.
+- StudentPromotion is an append-only, school-scoped progression record containing the student, source/destination classes, source/destination sessions, previous status, administrator and timestamp. A promotion is permitted only to a class belonging to the destination session and below its configured capacity. Its unique index prevents the same student being promoted twice for the same session transition. The Student current class/session is updated; historic attendance, published results and fee invoices remain untouched.
+- School settings now include configurable currency (NGN, USD, GBP or EUR), school contact/branding fields and school days. Existing modules continue to use the same School record and timetable settings.
+- Hostel stores school boarding houses and their gender accommodation policy. HostelRoom belongs to one school and hostel and has a configured bed capacity. HostelAllocation records the student, hostel, room, bed, session, check-in and checkout history. A student may have only one active allocation, active bed identifiers are unique per room, room capacity is checked, and hostel gender policy is enforced. Checkout retains the allocation record and releases the bed.
+- Administrators manage sessions, terms, promotions, hostels, rooms and allocations from /admin/operations. Student and parent dashboards display the active boarding assignment when one exists. Hostel data is read-only in student/parent portals.
+- All new routes require the school_admin role and scope lookups/writes to the authenticated user's school.
