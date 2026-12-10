@@ -47,7 +47,7 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["school_admin", "teacher", "student", "parent"],
+      enum: ["school_admin", "teacher", "staff", "student", "parent"],
       required: true,
     },
 
