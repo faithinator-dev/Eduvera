@@ -229,7 +229,7 @@ router.post("/library/loans/:id/fine-waive", protect, requireRole("school_admin"
     if (reason.length < 5) return fail(res, "Enter a reason of at least five characters to waive a fine.");
     const loan = await LibraryLoan.findOneAndUpdate(
       { _id: req.params.id, school: req.user.school, status: "returned", fineStatus: "pending", fineAmount: { $gt: 0 } },
-      { $set: { fineStatus: "waived", fineWaiverReason: reason } },
+      { $set: { fineStatus: "waived", fineWaiverReason: reason, fineWaivedBy: req.user._id } },
       { new: true }
     );
     if (!loan) return fail(res, "No pending returned-book fine was found.", 404);
