@@ -7,7 +7,7 @@
 </head>
 <body>
 <div class="dashboard-layout">
-  <%- include("../partials/sidebar", { user, school, activePage: "library" }) %>
+  <%- include("../partials/sidebar", { user, school, activePage: "digital-library" }) %>
   <main class="main-content">
     <%- include("../partials/topbar", { user, pageTitle: "Digital Library" }) %>
     <section class="dashboard-content library-page">
@@ -35,9 +35,9 @@
           <% if (!books.length) { %><div class="library-empty">No digital books uploaded yet.</div><% } %>
           <% books.forEach(book => { %>
             <article class="digital-admin-book">
-              <% if (book.coverFileId) { %><img src="/student/library/covers/<%= book._id %>" alt="Cover for <%= book.title %>"><% } else { %><div class="digital-cover-placeholder">PDF</div><% } %>
+              <% if (book.coverFileId) { %><img src="/admin/library/digital/covers/<%= book._id %>" alt="Cover for <%= book.title %>"><% } else { %><div class="digital-cover-placeholder">PDF</div><% } %>
               <div class="digital-admin-book-info"><span class="library-category"><%= book.category %></span><h3><%= book.title %></h3><p><%= book.author %></p><small><%= (book.fileSize / 1024 / 1024).toFixed(2) %> MB · Uploaded <%= new Date(book.createdAt).toLocaleDateString("en-NG") %></small></div>
-              <div class="digital-admin-actions"><a href="/student/library/files/<%= book._id %>" target="_blank" rel="noopener">Preview PDF</a><form method="POST" action="/admin/library/digital/<%= book._id %>/delete" onsubmit="return confirm('Permanently delete this digital book?')"><button class="library-danger" type="submit">Delete</button></form></div>
+              <div class="digital-admin-actions"><a href="/admin/library/digital/files/<%= book._id %>" target="_blank" rel="noopener">Preview PDF</a><form method="POST" action="/admin/library/digital/<%= book._id %>/delete" onsubmit="return confirm('Permanently delete this digital book?')"><button class="library-danger" type="submit">Delete</button></form></div>
             </article>
           <% }) %>
         </div>
