@@ -56,7 +56,6 @@
 <form class="transport-form transport-grid" method="POST" action="/admin/transport/allocations">
 <label>Student<select name="studentId" required><option value="">Choose student</option><% students.forEach(student => { %><option value="<%= student._id %>"><%= student.admissionNumber %> — <%= student.firstName %> <%= student.lastName %></option><% }) %></select></label>
 <label>Route<select name="routeId" required><option value="">Choose active route</option><% routes.filter(r => r.status === "active").forEach(route => { %><option value="<%= route._id %>"><%= route.name %> · <%= route.academicSession %></option><% }) %></select></label>
-<label>Academic session<input name="academicSession" required value="<%= currentSession %>" placeholder="2026/2027"></label>
 <label>Pickup stop<input name="pickupStop" required placeholder="Exact route stop name"></label>
 <label>Drop-off stop<input name="dropoffStop" required placeholder="Exact route stop name"></label>
 <label class="transport-wide">Notes<textarea name="notes" rows="2"></textarea></label>
