@@ -91,11 +91,6 @@ const schoolSchema = new mongoose.Schema(
     },
 
     academicSettings: {
-      currency: {
-        type: String,
-        enum: ["NGN", "USD", "GBP", "EUR"],
-        default: "NGN",
-      },
       gradingScale: {
         type: [{
           grade: { type: String, required: true, trim: true },
