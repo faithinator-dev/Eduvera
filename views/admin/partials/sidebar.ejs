@@ -91,7 +91,11 @@
 
     <a href="/admin/library" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'library' ? 'active' : '' %>">
       <span class="nav-icon">▤</span>
-      <span>Library</span>
+      <span>Physical Library</span>
+    </a>
+    <a href="/admin/library/digital" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'digital-library' ? 'active' : '' %>">
+      <span class="nav-icon">▧</span>
+      <span>Digital Library</span>
     </a>
 
     <a href="#" class="nav-item">
