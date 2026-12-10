@@ -244,3 +244,13 @@ eduvera/
 - Hostel stores school boarding houses and their gender accommodation policy. HostelRoom belongs to one school and hostel and has a configured bed capacity. HostelAllocation records the student, hostel, room, bed, session, check-in and checkout history. A student may have only one active allocation, active bed identifiers are unique per room, room capacity is checked, and hostel gender policy is enforced. Checkout retains the allocation record and releases the bed.
 - Administrators manage sessions, terms, promotions, hostels, rooms and allocations from /admin/operations. Student and parent dashboards display the active boarding assignment when one exists. Hostel data is read-only in student/parent portals.
 - All new routes require the school_admin role and scope lookups/writes to the authenticated user's school.
+
+
+## School transport management (Phase 13)
+
+- TransportBus belongs to one school and stores vehicle identity, registration number, seat capacity, driver and attendant details, status and notes. Registration numbers are unique within a school.
+- TransportRoute belongs to one school and one bus. It stores a route code, academic session, service direction, session fee and ordered pickup/drop-off stops with optional times. A bus can be assigned to only one active route at a time; route codes are unique within a school.
+- TransportAllocation links one active student to a route and bus for the route's academic session, with a validated pickup and drop-off stop. A student can have only one active transport allocation. Route occupancy cannot exceed the assigned bus capacity; cancelling an allocation preserves its history and releases the seat.
+- School administrators manage buses, routes, stops and student allocations from /admin/transport. All transport writes and lookups are school-scoped and administrator-only.
+- Student and parent dashboards display the selected student's active bus, route, pickup/drop-off stops and driver contact details. Portal views are read-only; parents only see the child selected through an active ParentStudent link.
+- Transport fees are stored on the route for reference; this phase does not automatically create invoices or record payments. Finance billing remains a separate administrator workflow.
