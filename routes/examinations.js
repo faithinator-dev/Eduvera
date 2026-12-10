@@ -216,8 +216,9 @@ const buildReportRows = async (school, exam) => {
       .lean(),
     Student.find({
       school: school._id,
-      class: exam.class._id,
-      status: "active",
+      ...(Array.isArray(exam.studentRoster) && exam.studentRoster.length
+        ? { _id: { $in: exam.studentRoster } }
+        : { class: exam.class._id, status: "active" }),
     })
       .select("firstName middleName lastName admissionNumber")
       .sort({ firstName: 1, lastName: 1 })
@@ -712,6 +713,7 @@ router.post(
           );
         }
 
+        exam.studentRoster = activeStudents.map((student) => student._id);
         exam.status = "published";
         exam.publishedAt = new Date();
         exam.publishedBy = req.user._id;

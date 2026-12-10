@@ -1,6 +1,7 @@
 const express = require("express");
 
 const Student = require("../models/Student");
+const AssessmentResult = require("../models/AssessmentResult");
 const School = require("../models/School");
 const ClassModel = require("../models/Class");
 
@@ -528,9 +529,8 @@ router.post(
   loadSchool,
   async (req, res) => {
     try {
-      const student = await Student.findOneAndDelete({
+      const student = await Student.findOne({
         _id: req.params.id,
-
         school: req.user.school,
       });
 
@@ -538,7 +538,20 @@ router.post(
         return res.status(404).send("Student not found.");
       }
 
-      res.redirect("/admin/students?deleted=1");
+      const assessmentCount = await AssessmentResult.countDocuments({
+        school: req.user.school,
+        student: student._id,
+      });
+
+      if (assessmentCount > 0) {
+        return res.status(409).send(
+          "This student has " + assessmentCount +
+          " saved assessment result(s). Keep the historical record and change the student's status to inactive or withdrawn instead of deleting it.",
+        );
+      }
+
+      await student.deleteOne();
+      return res.redirect("/admin/students?deleted=1");
     } catch (error) {
       console.error("DELETE STUDENT ERROR:", error);
 

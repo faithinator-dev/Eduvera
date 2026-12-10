@@ -3,6 +3,7 @@ const express = require("express");
 const ClassModel = require("../models/Class");
 const ClassSubject = require("../models/ClassSubject");
 const Student = require("../models/Student");
+const Examination = require("../models/Examination");
 const User = require("../models/User");
 const School = require("../models/School");
 const TimetableEntry = require("../models/TimetableEntry");
@@ -608,6 +609,18 @@ router.post(
           .send(
             `This class cannot be deleted because it has ${studentCount} student${studentCount === 1 ? "" : "s"}. Reassign the students first.`,
           );
+      }
+
+      const examinationCount = await Examination.countDocuments({
+        school: req.user.school,
+        class: req.params.id,
+      });
+
+      if (examinationCount > 0) {
+        return res.status(400).send(
+          "This class has " + examinationCount +
+          " examination record(s). Keep the class for academic history instead of deleting it.",
+        );
       }
 
       const subjectAssignmentCount = await ClassSubject.countDocuments({

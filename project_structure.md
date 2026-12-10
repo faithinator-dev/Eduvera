@@ -155,5 +155,7 @@ eduvera/
 - Teachers can enter marks only for examination subjects assigned to their account and only while the examination is open.
 - Corrections to saved marks require a reason and retain previous marks, new marks, the user and timestamp.
 - Publishing is blocked until every active student in the class has a result for every examination subject.
+- Publishing snapshots the active class roster. Later student transfers or status changes do not remove already-published report-card rows.
 - Published examinations are locked; report cards include weighted overall percentages, grades, remarks and class positions.
+- Students with saved assessment results and classes with examination history are protected from hard deletion.
 - Each school can configure its grading scale under School.academicSettings.gradingScale.

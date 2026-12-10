@@ -64,6 +64,10 @@ const examinationSchema = new mongoose.Schema(
       }],
       default: undefined,
     },
+    studentRoster: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Student",
+    }],
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
