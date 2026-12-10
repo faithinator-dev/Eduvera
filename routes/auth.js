@@ -473,6 +473,9 @@ router.post("/login", async (req, res) => {
       case "teacher":
         return res.redirect("/teacher/dashboard");
 
+      case "staff":
+        return res.redirect("/staff/dashboard");
+
       case "student":
         return res.redirect("/student/dashboard");
 
