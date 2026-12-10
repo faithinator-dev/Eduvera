@@ -11,6 +11,7 @@ const AssessmentResult = require("../models/AssessmentResult");
 const TimetableEntry = require("../models/TimetableEntry");
 const FeeInvoice = require("../models/FeeInvoice");
 const FeePayment = require("../models/FeePayment");
+const HostelAllocation = require("../models/HostelAllocation");
 
 const { protect, requireRole } = require("../middleware/auth");
 
@@ -128,6 +129,7 @@ const loadStudentData = async (school, student) => {
       payments: [],
       invoiceSummary: { billed: 0, paid: 0, balance: 0 },
       timetable: [],
+      hostelAllocation: null,
       weekdayGroups: WEEKDAYS.map((day) => ({ ...day, entries: [] })),
     };
   }
@@ -148,6 +150,7 @@ const loadStudentData = async (school, student) => {
     invoiceSummaryRows,
     payments,
     timetable,
+    hostelAllocation,
   ] = await Promise.all([
       AttendanceRecord.find({
         school: school._id,
@@ -233,6 +236,15 @@ const loadStudentData = async (school, student) => {
             .populate("period", "name startTime endTime sortOrder isBreak")
             .lean()
         : Promise.resolve([]),
+
+      HostelAllocation.findOne({
+        school: school._id,
+        student: student._id,
+        status: "active",
+      })
+        .populate("hostel", "name wardenName wardenPhone")
+        .populate("room", "name floor")
+        .lean(),
     ]);
 
   const visibleExams = publishedExams.filter((exam) =>
@@ -302,6 +314,7 @@ const loadStudentData = async (school, student) => {
     payments,
     invoiceSummary,
     timetable,
+    hostelAllocation,
     weekdayGroups,
   };
 };
