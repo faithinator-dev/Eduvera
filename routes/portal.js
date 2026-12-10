@@ -12,6 +12,7 @@ const TimetableEntry = require("../models/TimetableEntry");
 const FeeInvoice = require("../models/FeeInvoice");
 const FeePayment = require("../models/FeePayment");
 const HostelAllocation = require("../models/HostelAllocation");
+const TransportAllocation = require("../models/TransportAllocation");
 
 const { protect, requireRole } = require("../middleware/auth");
 
@@ -244,6 +245,15 @@ const loadStudentData = async (school, student) => {
       })
         .populate("hostel", "name wardenName wardenPhone")
         .populate("room", "name floor")
+        .lean(),
+
+      TransportAllocation.findOne({
+        school: school._id,
+        student: student._id,
+        status: "active",
+      })
+        .populate("route", "name code direction stops feePerSession academicSession")
+        .populate("bus", "name registrationNumber driverName driverPhone attendantName")
         .lean(),
     ]);
 
