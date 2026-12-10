@@ -61,7 +61,7 @@ router.get("/operations", protect, requireRole("school_admin"), loadSchool, asyn
 
 router.post("/operations/settings", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
   try {
-    const { name, email, phone, address, state, country, logo, schoolDays, currency } = req.body;
+    const { name, email, phone, address, state, country, logo, schoolDays } = req.body;
     if (!clean(name) || !clean(email)) return fail(res, "School name and email are required.");
     req.school.name = clean(name);
     req.school.email = clean(email).toLowerCase();
@@ -74,8 +74,6 @@ router.post("/operations/settings", protect, requireRole("school_admin"), loadSc
     const allowedDays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
     req.school.timetableSettings = req.school.timetableSettings || {};
     req.school.timetableSettings.schoolDays = [...new Set(days.map(clean).filter(day => allowedDays.includes(day)))];
-    req.school.academicSettings = req.school.academicSettings || {};
-    req.school.academicSettings.currency = ["NGN", "USD", "GBP", "EUR"].includes(clean(currency).toUpperCase()) ? clean(currency).toUpperCase() : "NGN";
     await req.school.save();
     return res.redirect("/admin/operations?notice=" + encodeURIComponent("School settings saved."));
   } catch (error) { console.error("SCHOOL SETTINGS SAVE:", error); return fail(res, "Unable to save school settings: " + error.message); }
