@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/operations.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "operations" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "School Settings & Calendar" }) %>
+    <section class="dashboard-content operations-page">
+      <header class="operations-hero">
+        <div><span class="eyebrow">SCHOOL CONTROL CENTRE</span><h1>School settings & academic calendar</h1><p>Manage your school identity, academic sessions, term dates, student progression and boarding facilities.</p></div>
+        <span class="operations-session"><small>ACTIVE SESSION</small><strong><%= currentSession || "Not configured" %></strong></span>
+      </header>
+      <% if (notice) { %><div class="operations-alert"><%= notice %></div><% } %>
+      <nav class="operations-tabs">
+        <a href="#settings">School profile</a><a href="#sessions">Sessions & terms</a><a href="#promotions">Promotions</a><a href="#hostels">Hostel management</a>
+      </nav>
+
+      <section class="operations-section" id="settings">
+        <div class="operations-heading"><div><span class="eyebrow">CONFIGURATION</span><h2>School profile</h2><p>These details identify your school across Eduvera.</p></div></div>
+        <form class="operations-form operations-grid" method="POST" action="/admin/operations/settings">
+          <label>School name<input name="name" required value="<%= school.name %>"></label>
+          <label>Official email<input name="email" type="email" required value="<%= school.email %>"></label>
+          <label>Phone number<input name="phone" value="<%= school.phone || '' %>"></label>
+          <label>State<input name="state" value="<%= school.state || '' %>"></label>
+          <label>Country<input name="country" value="<%= school.country || 'Nigeria' %>"></label>
+          <label class="span-two">Address<textarea name="address" rows="2"><%= school.address || '' %></textarea></label>
+          <label class="span-two">School logo URL<input name="logo" type="url" value="<%= school.logo || '' %>" placeholder="https://..."></label>
+          <fieldset class="span-two"><legend>School days</legend><div class="operations-checks"><% const days = school.timetableSettings?.schoolDays || []; %><% ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"].forEach(day => { %><label><input type="checkbox" name="schoolDays" value="<%= day %>" <%= days.includes(day) ? "checked" : "" %>><%= day.charAt(0).toUpperCase()+day.slice(1) %></label><% }) %></div></fieldset>
+          <div class="span-two"><button class="operation-btn" type="submit">Save school settings</button></div>
+        </form>
+      </section>
+
+      <section class="operations-section" id="sessions">
+        <div class="operations-heading"><div><span class="eyebrow">ACADEMIC YEAR</span><h2>Sessions & terms</h2><p>Set date ranges before making a session active. Activating a session updates the school's current-session setting; it does not rewrite old records.</p></div></div>
+        <form class="operations-form operations-grid" method="POST" action="/admin/operations/sessions">
+          <label>Session name<input name="name" required placeholder="2027/2028"></label><label>Start date<input name="startDate" type="date" required></label><label>End date<input name="endDate" type="date" required></label>
+          <div class="span-two"><button class="operation-btn" type="submit">Create academic session</button></div>
+        </form>
+        <div class="operations-table-wrap"><table><thead><tr><th>Session</th><th>Start</th><th>End</th><th>Status</th><th>Action</th></tr></thead><tbody>
+        <% if (!sessions.length) { %><tr><td colspan="5">No sessions created yet. Your legacy school session remains unchanged until you create and activate one.</td></tr><% } %>
+        <% sessions.forEach(item => { %><tr><td><strong><%= item.name %></strong></td><td><%= new Date(item.startDate).toLocaleDateString("en-NG") %></td><td><%= new Date(item.endDate).toLocaleDateString("en-NG") %></td><td><span class="operation-status <%= item.status %>"><%= item.status %></span></td><td><% if (item.status !== "active" && item.status !== "completed") { %><form method="POST" action="/admin/operations/sessions/<%= item._id %>/activate"><button class="operation-link" type="submit">Set active</button></form><% } else if (item.status === "active") { %>Current session<% } else { %>Completed<% } %></td></tr><% }) %>
+        </tbody></table></div>
+        <div class="operations-subheading"><h3>Term calendar</h3><p>Terms must fit within their parent academic session and cannot overlap.</p></div>
+        <form class="operations-form operations-grid" method="POST" action="/admin/operations/terms">
+          <label>Academic session<select name="sessionId" required><option value="">Select session</option><% sessions.forEach(item => { %><option value="<%= item._id %>"><%= item.name %></option><% }) %></select></label>
+          <label>Term<select name="name" required><option>First Term</option><option>Second Term</option><option>Third Term</option></select></label>
+          <label>Term starts<input name="startDate" type="date" required></label><label>Term ends<input name="endDate" type="date" required></label><label>Resumption date<input name="resumptionDate" type="date"></label>
+          <div class="span-two"><button class="operation-btn" type="submit" <%= !sessions.length ? "disabled" : "" %>>Add term dates</button></div>
+        </form>
+        <div class="operations-table-wrap"><table><thead><tr><th>Session</th><th>Term</th><th>Dates</th><th>Resumption</th><th>Status / action</th></tr></thead><tbody><% if (!terms.length) { %><tr><td colspan="5">No term dates have been configured.</td></tr><% } %><% terms.forEach(term => { %><tr><td><%= term.session?.name || "Session" %></td><td><%= term.name %></td><td><%= new Date(term.startDate).toLocaleDateString("en-NG") %> – <%= new Date(term.endDate).toLocaleDateString("en-NG") %></td><td><%= term.resumptionDate ? new Date(term.resumptionDate).toLocaleDateString("en-NG") : "—" %></td><td><span class="operation-status <%= term.status %>"><%= term.status %></span> <% if (term.status === "planned" && term.session?.name === currentSession) { %><form method="POST" action="/admin/operations/terms/<%= term._id %>/activate"><button class="operation-link" type="submit">Set active</button></form><% } %></td></tr><% }) %></tbody></table></div>
+      </section>
+
+      <section class="operations-section" id="promotions">
+        <div class="operations-heading"><div><span class="eyebrow">STUDENT PROGRESSION</span><h2>Student promotion</h2><p>Move a student into a class created for the new session. Every promotion is recorded; published results, attendance and invoices remain in their original session.</p></div></div>
+        <form class="operations-form operations-grid" method="POST" action="/admin/operations/promotions">
+          <label>Student<select name="studentId" required><option value="">Choose student</option><% students.forEach(item => { %><option value="<%= item._id %>"><%= item.admissionNumber %> — <%= item.firstName %> <%= item.lastName %> · <%= item.academicSession || item.class?.academicSession || "Session not set" %></option><% }) %></select></label>
+          <label>Current session<input name="fromSession" required placeholder="2026/2027"></label><label>New session<input name="toSession" required placeholder="2027/2028"></label>
+          <label>Destination class<select name="classId" required><option value="">Choose new-session class</option><% classes.forEach(item => { %><option value="<%= item._id %>"><%= item.name %><%= item.section ? " "+item.section : "" %> · <%= item.academicSession %></option><% }) %></select></label>
+          <label class="span-two">Promotion note<textarea name="note" rows="2" placeholder="Optional note for the promotion record"></textarea></label>
+          <div class="span-two"><button class="operation-btn" type="submit">Record student promotion</button></div>
+        </form>
+        <div class="operations-table-wrap"><table><thead><tr><th>Student</th><th>From</th><th>To</th><th>Promoted on</th></tr></thead><tbody><% if (!promotions.length) { %><tr><td colspan="4">No promotion history yet.</td></tr><% } %><% promotions.forEach(item => { %><tr><td><%= item.student ? item.student.firstName+" "+item.student.lastName : "Student" %></td><td><%= item.fromClassName %> · <%= item.fromSession %></td><td><%= item.toClassName %> · <%= item.toSession %></td><td><%= new Date(item.promotedAt).toLocaleDateString("en-NG") %></td></tr><% }) %></tbody></table></div>
+      </section>
+
+      <section class="operations-section" id="hostels">
+        <div class="operations-heading"><div><span class="eyebrow">BOARDING & ACCOMMODATION</span><h2>Hostel management</h2><p>Create hostels and rooms, allocate beds to boarding students, monitor occupancy and record checkouts.</p></div><span class="operations-count"><%= allocations.length %> active boarders</span></div>
+        <div class="operations-hostel-grid">
+          <form class="operations-form" method="POST" action="/admin/operations/hostels">
+            <h3>Create hostel</h3><label>Hostel name<input name="name" required placeholder="Senior Boys Hostel"></label><label>Hostel code<input name="code" required placeholder="SBH"></label><label>Accommodation<select name="gender" required><option value="male">Boys</option><option value="female">Girls</option><option value="mixed">Mixed</option></select></label><label>Warden name<input name="wardenName"></label><label>Warden phone<input name="wardenPhone"></label><label>Description<textarea name="description" rows="2"></textarea></label><button class="operation-btn" type="submit">Create hostel</button>
+          </form>
+          <form class="operations-form" method="POST" action="/admin/operations/hostels/rooms">
+            <h3>Add hostel room</h3><label>Hostel<select name="hostelId" required><option value="">Choose hostel</option><% hostels.filter(h => h.status === "active").forEach(h => { %><option value="<%= h._id %>"><%= h.name %></option><% }) %></select></label><label>Room name / number<input name="name" required placeholder="Room 01"></label><label>Bed capacity<input name="capacity" type="number" min="1" max="100" required></label><label>Floor / wing<input name="floor" placeholder="Ground floor"></label><button class="operation-btn" type="submit" <%= !hostels.length ? "disabled" : "" %>>Add room</button>
+          </form>
+        </div>
+        <div class="operations-subheading"><h3>Allocate a student</h3><p>Each student can have only one active allocation. Bed capacity and hostel gender rules are checked before saving.</p></div>
+        <form class="operations-form operations-grid" method="POST" action="/admin/operations/hostels/allocate">
+          <label>Student<select name="studentId" required><option value="">Choose student</option><% students.forEach(s => { %><option value="<%= s._id %>"><%= s.admissionNumber %> — <%= s.firstName %> <%= s.lastName %> (<%= s.gender || "gender not set" %>)</option><% }) %></select></label>
+          <label>Hostel<select name="hostelId" required><option value="">Choose hostel</option><% hostels.filter(h => h.status === "active").forEach(h => { %><option value="<%= h._id %>"><%= h.name %> · <%= h.gender %></option><% }) %></select></label>
+          <label>Room<select name="roomId" required><option value="">Choose room</option><% rooms.filter(r => r.status === "active").forEach(r => { %><option value="<%= r._id %>"><%= r.hostel?.name || "Hostel" %> — <%= r.name %> (capacity <%= r.capacity %>)</option><% }) %></select></label>
+          <label>Bed number<input name="bedNumber" required placeholder="B1"></label><label>Academic session<input name="academicSession" required value="<%= currentSession %>"></label><label>Check-in date<input name="checkInDate" type="date"></label><label>Expected checkout<input name="expectedCheckoutDate" type="date"></label>
+          <div class="span-two"><button class="operation-btn" type="submit">Allocate hostel bed</button></div>
+        </form>
+        <div class="operations-subheading"><h3>Hostel occupancy</h3></div>
+        <div class="operations-hostel-cards"><% hostels.forEach(h => { const hostelRooms = rooms.filter(r => String(r.hostel?._id || r.hostel) === String(h._id)); const capacity = hostelRooms.reduce((sum,r) => sum+r.capacity,0); const used = allocations.filter(a => String(a.hostel?._id || a.hostel) === String(h._id)).length; %><article><span><%= h.gender %></span><h3><%= h.name %></h3><p><%= hostelRooms.length %> rooms · <%= used %> / <%= capacity %> beds occupied</p><div class="operations-progress"><i style="width:<%= capacity ? Math.min(100, used/capacity*100) : 0 %>%"></i></div></article><% }) %><% if (!hostels.length) { %><p class="operations-muted">No hostels created yet.</p><% } %></div>
+        <div class="operations-table-wrap"><table><thead><tr><th>Student</th><th>Hostel / room</th><th>Bed</th><th>Session</th><th>Check-in</th><th>Action</th></tr></thead><tbody><% if (!allocations.length) { %><tr><td colspan="6">No active hostel allocations.</td></tr><% } %><% allocations.forEach(a => { %><tr><td><strong><%= a.student?.firstName || "" %> <%= a.student?.lastName || "" %></strong><small><%= a.student?.admissionNumber || "" %></small></td><td><%= a.hostel?.name || "Hostel" %> / <%= a.room?.name || "Room" %></td><td><%= a.bedNumber %></td><td><%= a.academicSession %></td><td><%= new Date(a.checkInDate).toLocaleDateString("en-NG") %></td><td><form method="POST" action="/admin/operations/hostels/allocations/<%= a._id %>/checkout"><button class="operation-link" type="submit">Check out</button></form></td></tr><% }) %></tbody></table></div>
+      </section>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -54,6 +54,14 @@
           <div class="portal-admission"><span>Admission number</span><strong><%= student.admissionNumber %></strong><small><%= student.status %></small></div>
         </section>
 
+        <% if (data.hostelAllocation) { %>
+          <section class="portal-panel portal-hostel-card">
+            <div class="portal-panel-heading"><div><span class="portal-eyebrow">BOARDING INFORMATION</span><h3>Hostel accommodation</h3></div><span class="portal-count">Active</span></div>
+            <div class="portal-invoice-row"><span><strong><%= data.hostelAllocation.hostel?.name || "Assigned hostel" %></strong><small><%= data.hostelAllocation.room?.name || "Room" %><%= data.hostelAllocation.room?.floor ? " · " + data.hostelAllocation.room.floor : "" %></small></span><span><strong>Bed <%= data.hostelAllocation.bedNumber %></strong><small><%= data.hostelAllocation.academicSession %></small></span></div>
+            <% if (data.hostelAllocation.hostel?.wardenName) { %><p class="portal-hostel-warden">Warden: <%= data.hostelAllocation.hostel.wardenName %><%= data.hostelAllocation.hostel.wardenPhone ? " · " + data.hostelAllocation.hostel.wardenPhone : "" %></p><% } %>
+          </section>
+        <% } %>
+
         <div class="portal-stats">
           <article><span>Attendance rate</span><strong><%= data.attendanceSummary.rate %>%</strong><small><%= data.attendanceSummary.total %> attendance record(s)</small></article>
           <article><span>Published assessments</span><strong><%= data.resultGroups.length %></strong><small>Available results</small></article>
