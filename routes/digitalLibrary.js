@@ -191,6 +191,16 @@ router.post("/admin/library/digital", protect, requireRole("school_admin"), load
     const bookFile = req.files?.bookFile?.[0];
     const coverImage = req.files?.coverImage?.[0];
     if (!title || !author || !bookFile) return res.status(400).send("Book title, author and a PDF file are required.");
+    if (bookFile.buffer.length < 5 || bookFile.buffer.subarray(0, 5).toString("ascii") !== "%PDF-") {
+      return res.status(400).send("The uploaded file does not appear to be a valid PDF.");
+    }
+    if (coverImage) {
+      const b = coverImage.buffer;
+      const validJpeg = b[0] === 255 && b[1] === 216 && b[2] === 255;
+      const validPng = b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+      const validWebp = b.length > 12 && b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP";
+      if (!validJpeg && !validPng && !validWebp) return res.status(400).send("The cover file is not a valid JPG, PNG or WebP image.");
+    }
     if (title.length > 180 || author.length > 120) return res.status(400).send("Book title or author is too long.");
     if (coverImage && coverImage.size > MAX_COVER_BYTES) return res.status(400).send("Cover image must be 3 MB or smaller.");
 
@@ -229,6 +239,31 @@ router.post("/admin/library/digital/:id/delete", protect, requireRole("school_ad
     console.error("DIGITAL BOOK DELETE:", error);
     return res.status(500).send("Unable to delete this digital book.");
   }
+});
+
+
+router.get("/admin/library/digital/files/:id", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
+  try {
+    if (!validId(req.params.id)) return res.status(404).send("Book not found.");
+    const book = await DigitalBook.findOne({ _id: req.params.id, school: req.user.school, status: "active" }).select("fileId").lean();
+    if (!book) return res.status(404).send("Book not found.");
+    res.set({ "Content-Type": "application/pdf", "Content-Disposition": 'inline; filename="digital-book.pdf"', "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store" });
+    const stream = bucket().openDownloadStream(book.fileId);
+    stream.on("error", (error) => { console.error("ADMIN DIGITAL BOOK PREVIEW:", error); if (!res.headersSent) res.status(404).send("Book file not found."); else res.destroy(error); });
+    stream.pipe(res);
+  } catch (error) { console.error("ADMIN DIGITAL BOOK PREVIEW:", error); if (!res.headersSent) res.status(500).send("Unable to open this book."); else res.destroy(error); }
+});
+
+router.get("/admin/library/digital/covers/:id", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
+  try {
+    if (!validId(req.params.id)) return res.status(404).end();
+    const book = await DigitalBook.findOne({ _id: req.params.id, school: req.user.school, status: "active", coverFileId: { $ne: null } }).select("coverFileId coverMimeType").lean();
+    if (!book) return res.status(404).end();
+    res.set({ "Content-Type": book.coverMimeType || "image/jpeg", "X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=3600" });
+    const stream = bucket().openDownloadStream(book.coverFileId);
+    stream.on("error", () => { if (!res.headersSent) res.status(404).end(); else res.destroy(); });
+    stream.pipe(res);
+  } catch (error) { console.error("ADMIN DIGITAL BOOK COVER:", error); if (!res.headersSent) res.status(500).end(); }
 });
 
 router.get(["/student/library", "/parent/library"], protect, requireRole("student", "parent"), async (req, res) => {
