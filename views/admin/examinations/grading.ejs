@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/examinations.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "examinations" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Grading Scale" }) %>
+    <section class="dashboard-content exam-content">
+      <a class="exam-back-link" href="/admin/examinations">← Examinations & results</a>
+      <div class="exam-heading"><div><p class="eyebrow">SCHOOL ACADEMIC SETTINGS</p><h2>Grading scale</h2><p>Configure how percentages map to grades and remarks across the school.</p></div></div>
+      <% if (saved) { %><div class="exam-alert success">Grading scale saved. It will be used when marks are entered or corrected.</div><% } %>
+      <% if (error) { %><div class="exam-alert error"><%= error %></div><% } %>
+      <form method="POST" action="/admin/grading-scale" class="exam-form">
+        <div class="exam-panel-heading"><div><h3>Grade boundaries</h3><p>Enter the minimum percentage required for each grade. The scale must include a grade starting at 0.</p></div></div>
+        <div class="exam-grade-settings">
+          <% grades.forEach((grade,index) => { %>
+            <div class="exam-grade-setting-row">
+              <div class="exam-field"><label>Grade</label><input name="grades[<%= index %>][grade]" type="text" maxlength="5" value="<%= grade.grade %>" required></div>
+              <div class="exam-field"><label>Minimum percentage</label><input name="grades[<%= index %>][minScore]" type="number" min="0" max="100" step="1" value="<%= grade.minScore %>" required></div>
+              <div class="exam-field"><label>Remark</label><input name="grades[<%= index %>][remark]" type="text" maxlength="100" value="<%= grade.remark %>" required></div>
+            </div>
+          <% }) %>
+        </div>
+        <div class="exam-form-note"><strong>How grades are applied</strong><p>Eduvera chooses the grade with the highest minimum percentage that does not exceed the student's overall percentage. Individual subject grades and report-card grades use this same scale.</p></div>
+        <div class="exam-form-footer"><a class="exam-button secondary" href="/admin/examinations">Cancel</a><button type="submit" class="exam-button">Save grading scale</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

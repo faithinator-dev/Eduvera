@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/examinations.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "examinations" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Create Examination" }) %>
+    <section class="dashboard-content exam-content">
+      <a class="exam-back-link" href="/admin/examinations">← Examinations</a>
+      <div class="exam-heading"><div><p class="eyebrow">ASSESSMENT SETUP</p><h2>Create an examination</h2><p>Create a class-specific assessment. Subjects and their assigned teachers are added on the next screen.</p></div></div>
+      <% if (error) { %><div class="exam-alert error"><%= error %></div><% } %>
+      <form method="POST" action="/admin/examinations" class="exam-form">
+        <div class="exam-form-grid">
+          <div class="exam-field full"><label for="name">Examination name *</label><input id="name" name="name" type="text" maxlength="100" placeholder="e.g. First Term Examination" value="<%= formData.name || '' %>" required></div>
+          <div class="exam-field"><label for="classId">Class *</label><select id="classId" name="classId" required><option value="">Select class</option><% classes.forEach(item => { %><option value="<%= item._id %>" <%= formData.classId && formData.classId.toString() === item._id.toString() ? "selected" : "" %>><%= item.name %><%= item.section ? " " + item.section : "" %> · <%= item.academicSession %></option><% }) %></select></div>
+          <div class="exam-field"><label for="academicSession">Academic session *</label><input id="academicSession" name="academicSession" type="text" maxlength="30" value="<%= formData.academicSession || school.academicSession?.name || '2026/2027' %>" required></div>
+          <div class="exam-field"><label for="term">Term *</label><select id="term" name="term" required><% terms.forEach(term => { %><option value="<%= term %>" <%= (formData.term || "First Term") === term ? "selected" : "" %>><%= term %></option><% }) %></select></div>
+          <div class="exam-field"><label for="assessmentType">Assessment type *</label><select id="assessmentType" name="assessmentType" required><% types.forEach(type => { %><option value="<%= type %>" <%= (formData.assessmentType || "terminal") === type ? "selected" : "" %>><%= ({continuous_assessment:"Continuous Assessment",midterm:"Midterm",terminal:"Terminal Examination",mock:"Mock Examination",other:"Other"})[type] %></option><% }) %></select></div>
+          <div class="exam-field"><label for="startDate">Start date</label><input id="startDate" name="startDate" type="date" value="<%= formData.startDate || '' %>"></div>
+          <div class="exam-field"><label for="endDate">End date</label><input id="endDate" name="endDate" type="date" value="<%= formData.endDate || '' %>"></div>
+          <div class="exam-field full"><label for="instructions">Instructions / notes</label><textarea id="instructions" name="instructions" rows="3" maxlength="1000" placeholder="Optional information for subject teachers"><%= formData.instructions || '' %></textarea></div>
+        </div>
+        <div class="exam-form-note"><strong>How marks work</strong><p>Each subject will have its own CA maximum and examination maximum (for example, 30 + 70 = 100). Teachers only enter results for subject allocations assigned to them.</p></div>
+        <div class="exam-form-footer"><a class="exam-button secondary" href="/admin/examinations">Cancel</a><button class="exam-button" type="submit">Create examination</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

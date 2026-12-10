@@ -89,6 +89,17 @@ const schoolSchema = new mongoose.Schema(
         default: () => ["monday", "tuesday", "wednesday", "thursday", "friday"],
       },
     },
+
+    academicSettings: {
+      gradingScale: {
+        type: [{
+          grade: { type: String, required: true, trim: true },
+          minScore: { type: Number, required: true, min: 0, max: 100 },
+          remark: { type: String, required: true, trim: true },
+        }],
+        default: undefined,
+      },
+    },
   },
   {
     timestamps: true,

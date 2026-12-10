@@ -3,6 +3,7 @@ const express = require("express");
 const Subject = require("../models/Subject");
 const ClassSubject = require("../models/ClassSubject");
 const TimetableEntry = require("../models/TimetableEntry");
+const ExaminationSubject = require("../models/ExaminationSubject");
 const ClassModel = require("../models/Class");
 const User = require("../models/User");
 const School = require("../models/School");
@@ -608,6 +609,23 @@ router.post(
         );
       }
 
+      const examAllocations = await ExaminationSubject.find({
+        school: req.user.school,
+        classSubject: assignment._id,
+      }).populate("examination", "status");
+      const hasUnpublishedAssessment = examAllocations.some(
+        (item) => item.examination && item.examination.status !== "published",
+      );
+
+      if (
+        hasUnpublishedAssessment &&
+        String(assignment.teacher || "") !== String(teacherId || "")
+      ) {
+        return res.redirect(
+          `/admin/subjects/${req.params.id}?assignmentError=assessment_in_use`,
+        );
+      }
+
       assignment.teacher = teacherId;
       await assignment.save();
 
@@ -650,6 +668,20 @@ router.post(
       if (scheduleExists) {
         return res.redirect(
           `/admin/subjects/${req.params.id}?assignmentError=timetable_in_use`,
+        );
+      }
+
+      const examAllocations = await ExaminationSubject.find({
+        school: req.user.school,
+        classSubject: existingAssignment._id,
+      }).populate("examination", "status");
+      const hasUnpublishedAssessment = examAllocations.some(
+        (item) => item.examination && item.examination.status !== "published",
+      );
+
+      if (hasUnpublishedAssessment) {
+        return res.redirect(
+          `/admin/subjects/${req.params.id}?assignmentError=assessment_in_use`,
         );
       }
 

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/teacher-portal.css">
+  <link rel="stylesheet" href="/css/examinations.css">
+</head>
+<body>
+<div class="dashboard-layout teacher-layout">
+  <aside class="sidebar teacher-sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="/teacher/dashboard" class="brand"><span class="brand-mark">E</span><span class="brand-text">Eduvera</span></a><button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">×</button></div>
+    <div class="school-mini"><div class="school-avatar"><%= school.name.charAt(0).toUpperCase() %></div><div class="school-mini-info"><strong><%= school.name %></strong><span>Teacher portal</span></div></div>
+    <nav class="sidebar-nav"><p class="nav-label">MY WORKSPACE</p><a href="/teacher/dashboard" class="nav-item"><span class="nav-icon">⌂</span><span>Overview</span></a><p class="nav-label">ACADEMICS</p><a href="/teacher/examinations" class="nav-item active"><span class="nav-icon">▤</span><span>Assessments</span></a><a href="/teacher/timetable" class="nav-item"><span class="nav-icon">▦</span><span>My timetable</span></a><a href="/teacher/attendance" class="nav-item"><span class="nav-icon">✓</span><span>Attendance</span></a></nav>
+    <div class="sidebar-bottom"><form action="/logout" method="POST"><button type="submit" class="logout-button"><span>↪</span> Sign out</button></form></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar teacher-topbar"><div class="topbar-left"><button class="menu-button" id="menuButton" type="button" aria-label="Open navigation">☰</button><div class="page-heading"><span>TEACHER WORKSPACE</span><h1>Enter subject marks</h1></div></div><div class="teacher-topbar-user"><span class="teacher-topbar-avatar"><%= user.firstName.charAt(0).toUpperCase() %></span><span><strong><%= user.firstName %> <%= user.lastName %></strong><small>Teacher</small></span></div></header>
+    <section class="dashboard-content teacher-dashboard-content exam-content">
+      <a class="exam-back-link" href="/teacher/examinations">← My assessments</a>
+      <div class="exam-heading"><div><p class="eyebrow"><%= exam.term %> · <%= exam.academicSession %></p><h2><%= examSubject.subject.name %></h2><p><%= exam.name %> · <%= exam.class.name %><%= exam.class.section ? " " + exam.class.section : "" %></p></div><span class="exam-status <%= exam.status %>"><%= exam.status %></span></div>
+      <% if (saved) { %><div class="exam-alert success">Marks saved successfully.</div><% } %><% if (error) { %><div class="exam-alert error"><%= error %></div><% } %>
+      <div class="exam-mark-summary"><div><span>CA maximum</span><strong><%= examSubject.caMax %></strong></div><div><span>Exam maximum</span><strong><%= examSubject.examMax %></strong></div><div><span>Total maximum</span><strong><%= examSubject.caMax + examSubject.examMax %></strong></div><div><span>Pass mark</span><strong><%= examSubject.passMark %>%</strong></div><div><span>Students marked</span><strong><%= results.length %> / <%= students.length %></strong></div></div>
+      <% if (!canEdit) { %><div class="exam-alert info">This examination is locked for editing. You can review your submitted marks.</div><% } %>
+      <% if (!students.length) { %><div class="exam-empty"><h3>No active students in this class</h3><p>Contact your administrator if the class roster is empty.</p></div><% } else { %>
+        <form method="POST" action="/teacher/examinations/<%= exam._id %>/subjects/<%= examSubject._id %>/marks" class="exam-mark-form">
+          <div class="exam-mark-toolbar"><div><strong>Student mark sheet</strong><span>Enter both components, or leave both empty for a student not yet assessed.</span></div><input type="search" id="resultStudentSearch" class="exam-search" placeholder="Search student name or admission number"></div>
+          <div class="exam-table-wrap"><table class="exam-table exam-marks-table"><thead><tr><th>#</th><th>Student</th><th>Admission number</th><th>CA / <%= examSubject.caMax %></th><th>Exam / <%= examSubject.examMax %></th><th>Total</th><th>Grade</th></tr></thead><tbody>
+            <% students.forEach((student,index) => { const studentName=[student.firstName,student.middleName,student.lastName].filter(Boolean).join(" "); const result=resultMap[student._id.toString()]; const submitted=submittedScores[student._id.toString()]; %>
+              <tr data-result-row data-search="<%= (studentName + ' ' + student.admissionNumber).toLowerCase() %>"><td><%= index + 1 %></td><td><strong><%= studentName %></strong></td><td><%= student.admissionNumber %></td><td><input class="exam-score-input" type="number" name="scores[<%= student._id %>][ca]" min="0" max="<%= examSubject.caMax %>" step="0.01" value="<%= submitted ? submitted.ca : (result ? result.caScore : '') %>" data-original-score="<%= result ? result.caScore : '' %>" <%= canEdit ? '' : 'readonly' %>></td><td><input class="exam-score-input" type="number" name="scores[<%= student._id %>][exam]" min="0" max="<%= examSubject.examMax %>" step="0.01" value="<%= submitted ? submitted.exam : (result ? result.examScore : '') %>" data-original-score="<%= result ? result.examScore : '' %>" <%= canEdit ? '' : 'readonly' %>></td><td><strong><%= result ? result.totalScore : "—" %></strong></td><td><span class="exam-grade-pill"><%= result ? result.grade : "—" %></span></td></tr>
+            <% }) %>
+          </tbody></table></div>
+          <% if (canEdit) { %><div class="exam-correction-field"><label for="correctionReason">Correction reason <span>(required when changing previously saved marks)</span></label><textarea id="correctionReason" name="correctionReason" rows="2" maxlength="500" placeholder="Explain the correction to previously saved marks."><%= correctionReason || '' %></textarea><small>Every correction retains the previous score, new score, user, time and reason.</small></div><div class="exam-form-footer"><span>Blank pairs do not erase marks already saved.</span><button class="exam-button" type="submit">Save marks</button></div><% } %>
+        </form>
+      <% } %>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+<script src="/js/examinations.js"></script>
+</body>
+</html>

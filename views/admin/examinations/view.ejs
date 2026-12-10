@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/examinations.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "examinations" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Examination Details" }) %>
+    <section class="dashboard-content exam-content">
+      <a class="exam-back-link" href="/admin/examinations">← All examinations</a>
+      <div class="exam-heading">
+        <div><p class="eyebrow"><%= exam.term.toUpperCase() %> · <%= exam.academicSession %></p><h2><%= exam.name %></h2><p><%= exam.class.name %><%= exam.class.section ? " " + exam.class.section : "" %> · <%= ({continuous_assessment:"Continuous Assessment",midterm:"Midterm",terminal:"Terminal Examination",mock:"Mock Examination",other:"Other"})[exam.assessmentType] %></p></div>
+        <span class="exam-status large <%= exam.status %>"><%= exam.status %></span>
+      </div>
+      <% if (created) { %><div class="exam-alert success">Examination created. Add subjects below.</div><% } %>
+      <% if (updated) { %><div class="exam-alert success">Examination updated.</div><% } %>
+      <div class="exam-stats-grid">
+        <article><span>Subjects</span><strong><%= examSubjects.length %></strong></article>
+        <article><span>Active students</span><strong><%= progress.activeStudents %></strong></article>
+        <article><span>Marks entered</span><strong><%= progress.entered %> / <%= progress.expected %></strong></article>
+        <article><span>Completion</span><strong><%= progress.expected ? Math.round(progress.entered / progress.expected * 100) : 0 %>%</strong></article>
+      </div>
+
+      <section class="exam-panel">
+        <div class="exam-panel-heading"><div><h3>Subject allocations</h3><p>Each subject uses the teacher assigned in Subject Management. Configure CA and exam maximums for each subject.</p></div></div>
+        <% if (!examSubjects.length) { %><div class="exam-empty compact"><h3>No subjects added yet</h3><p>Add an allocated class subject with an active teacher to begin mark entry.</p></div><% } else { %>
+          <div class="exam-table-wrap">
+            <table class="exam-table">
+              <thead><tr><th>Subject</th><th>Teacher</th><th>Marks split</th><th>Pass mark</th><th>Progress</th><th></th><th></th></tr></thead>
+              <tbody>
+                <% examSubjects.forEach(item => { %>
+                  <tr>
+                    <td><strong><%= item.subject?.name || "Subject unavailable" %></strong><small><%= item.subject?.code || "" %></small></td>
+                    <td><%= item.teacher ? item.teacher.firstName + " " + item.teacher.lastName : "Not assigned" %></td>
+                    <td>CA <%= item.caMax %> + Exam <%= item.examMax %></td>
+                    <td><%= item.passMark %>%</td>
+                    <td><div class="exam-progress"><span><%= item.entered %> / <%= item.totalStudents %></span><i><b style="width:<%= item.totalStudents ? Math.min(100, item.entered / item.totalStudents * 100) : 0 %>%"></b></i></div></td>
+                    <td><a class="exam-link" href="/admin/examinations/<%= exam._id %>/subjects/<%= item._id %>/marks">Enter / review marks →</a></td>
+                    <td><% if (["draft","open"].includes(exam.status) && item.entered === 0) { %><form method="POST" action="/admin/examinations/<%= exam._id %>/subjects/<%= item._id %>/delete" onsubmit="return confirm('Remove this subject from the examination?')"><button class="exam-text-danger" type="submit">Remove</button></form><% } %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+
+      <% if (["draft","open"].includes(exam.status)) { %>
+        <section class="exam-panel">
+          <div class="exam-panel-heading"><div><h3>Add a subject</h3><p>Only active subject allocations with an active teacher are available.</p></div></div>
+          <% if (!availableSubjects.length) { %><div class="exam-empty compact"><h3>No available subject allocations</h3><p>Go to Subject Management and assign subjects and teachers to this class first.</p><a class="exam-button secondary" href="/admin/subjects">Manage subjects</a></div>
+          <% } else { %>
+            <form method="POST" action="/admin/examinations/<%= exam._id %>/subjects" class="exam-add-subject-form">
+              <div class="exam-field full"><label for="classSubjectId">Class subject and teacher *</label><select id="classSubjectId" name="classSubjectId" required><option value="">Select subject</option><% availableSubjects.forEach(item => { %><option value="<%= item._id %>"><%= item.subject.name %> · <%= item.teacher.firstName %> <%= item.teacher.lastName %></option><% }) %></select></div>
+              <div class="exam-field"><label for="caMax">CA maximum *</label><input id="caMax" name="caMax" type="number" min="0" max="100" value="30" required></div>
+              <div class="exam-field"><label for="examMax">Examination maximum *</label><input id="examMax" name="examMax" type="number" min="0" max="100" value="70" required></div>
+              <div class="exam-field"><label for="passMark">Pass mark (%) *</label><input id="passMark" name="passMark" type="number" min="0" max="100" value="50" required></div>
+              <div class="exam-form-hint">CA maximum + examination maximum must be between 1 and 100. Teachers will enter each component separately.</div>
+              <button type="submit" class="exam-button">Add subject</button>
+            </form>
+          <% } %>
+        </section>
+      <% } %>
+
+      <section class="exam-panel exam-workflow-panel">
+        <div class="exam-panel-heading"><div><h3>Result workflow</h3><p>Open mark entry, close the assessment for review, then publish once every active student has a complete result for each subject.</p></div></div>
+        <div class="exam-workflow-actions">
+          <% if (exam.status === "draft") { %>
+            <form method="POST" action="/admin/examinations/<%= exam._id %>/status"><input type="hidden" name="action" value="open"><button class="exam-button" type="submit" <%= !examSubjects.length ? "disabled" : "" %>>Open for mark entry</button></form>
+          <% } else if (exam.status === "open") { %>
+            <form method="POST" action="/admin/examinations/<%= exam._id %>/status" onsubmit="return confirm('Close this examination? Teachers will no longer be able to edit marks.')"><input type="hidden" name="action" value="close"><button class="exam-button secondary" type="submit">Close mark entry</button></form>
+          <% } else if (exam.status === "closed") { %>
+            <form method="POST" action="/admin/examinations/<%= exam._id %>/status"><input type="hidden" name="action" value="open"><button class="exam-button secondary" type="submit">Reopen mark entry</button></form>
+            <form method="POST" action="/admin/examinations/<%= exam._id %>/status" onsubmit="return confirm('Publish the final results and make official report cards available?')"><input type="hidden" name="action" value="publish"><button class="exam-button" type="submit" <%= !progress.complete ? "disabled" : "" %>>Publish results</button></form>
+          <% } else { %>
+            <a class="exam-button" href="/admin/examinations/<%= exam._id %>/report-cards">View report cards →</a>
+            <span class="exam-published-note">Published <%= exam.publishedAt ? new Date(exam.publishedAt).toLocaleString() : "" %></span>
+          <% } %>
+          <a class="exam-button secondary" href="/admin/grading-scale">Configure grading scale</a>
+        </div>
+        <% if (exam.status === "closed" && !progress.complete) { %><p class="exam-workflow-warning">Publishing is disabled because <%= Math.max(progress.expected - progress.entered, 0) %> student subject result(s) are still missing.</p><% } %>
+      </section>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>
