@@ -10,6 +10,7 @@ const DigitalBook = require("../models/DigitalBook");
 const { protect, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
+const openLibraryCache = new Map();
 const clean = (value) => String(value ?? "").trim();
 const validId = (value) => mongoose.isValidObjectId(value);
 const MAX_PDF_BYTES = 20 * 1024 * 1024;
@@ -111,12 +112,52 @@ const fetchPublicBooks = async (query, page) => {
       authors: (book.authors || []).map((author) => author.name).slice(0, 3),
       subjects: (book.subjects || []).slice(0, 3),
       cover: book.formats?.["image/jpeg"] || "",
-      readUrl: book.formats?.["text/html"] || ("https://www.gutenberg.org/ebooks/" + book.id),
-      epubUrl: book.formats?.["application/epub+zip"] || "",
-      textUrl: book.formats?.["text/plain; charset=utf-8"] || book.formats?.["text/plain"] || "",
+      readUrl: safeProviderUrl(book.formats?.["text/html"] || book.formats?.["text/html; charset=utf-8"]) || ("https://www.gutenberg.org/ebooks/" + book.id),
+      epubUrl: safeProviderUrl(book.formats?.["application/epub+zip"] || ""),
+      textUrl: safeProviderUrl(book.formats?.["text/plain; charset=utf-8"] || book.formats?.["text/plain"] || ""),
       downloads: Number(book.download_count || 0)
     }))
   };
+};
+
+
+const safeProviderUrl = (value) => {
+  try {
+    const parsed = new URL(value);
+    const hosts = ["www.gutenberg.org", "gutenberg.org", "aleph.gutenberg.org"];
+    return parsed.protocol === "https:" && hosts.includes(parsed.hostname) ? parsed.toString() : "";
+  } catch (error) { return ""; }
+};
+
+const fetchOpenLibraryBooks = async (query) => {
+  const term = query || "subject:fiction";
+  const cacheKey = term.toLowerCase();
+  const cached = openLibraryCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return cached.books;
+  const params = new URLSearchParams({
+    q: term,
+    limit: "12",
+    fields: "title,author_name,cover_i,key,first_publish_year,ebook_access"
+  });
+  const response = await fetch("https://openlibrary.org/search.json?" + params.toString(), {
+    headers: { "Accept": "application/json", "User-Agent": "EduveraDigitalLibrary/1.0" },
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw new Error("Open Library search is unavailable.");
+  const payload = await response.json();
+  const books = (payload.docs || []).filter((book) =>
+    typeof book.key === "string" && book.key.startsWith("/works/OL") && book.key.endsWith("W")
+  ).map((book) => ({
+    title: book.title || "Untitled",
+    authors: (book.author_name || []).slice(0, 2),
+    year: book.first_publish_year || "",
+    cover: Number.isInteger(book.cover_i) ? "https://covers.openlibrary.org/b/id/" + book.cover_i + "-M.jpg" : "",
+    url: "https://openlibrary.org" + book.key,
+    access: book.ebook_access || "no_ebook"
+  }));
+  openLibraryCache.set(cacheKey, { books, expiresAt: Date.now() + 15 * 60 * 1000 });
+  if (openLibraryCache.size > 30) openLibraryCache.delete(openLibraryCache.keys().next().value);
+  return books;
 };
 
 const portalPage = async (req, res) => {
@@ -135,10 +176,21 @@ const portalPage = async (req, res) => {
     const page = Math.min(200, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
     let publicBooks = { count: 0, books: [], nextPage: null, previousPage: null };
     let apiError = "";
-    try { publicBooks = await fetchPublicBooks(query, page); }
-    catch (error) {
-      console.error("GUTENDEX SEARCH:", error.message);
-      apiError = "The free public catalogue is temporarily unavailable. Your school's uploaded books are still available below.";
+    let openLibraryBooks = [];
+    let openLibraryError = "";
+    const results = await Promise.allSettled([
+      fetchPublicBooks(query, page),
+      fetchOpenLibraryBooks(query)
+    ]);
+    if (results[0].status === "fulfilled") publicBooks = results[0].value;
+    else {
+      console.error("GUTENDEX SEARCH:", results[0].reason?.message);
+      apiError = "The free public-domain catalogue is temporarily unavailable. Your school's uploaded books are still available below.";
+    }
+    if (results[1].status === "fulfilled") openLibraryBooks = results[1].value;
+    else {
+      console.error("OPEN LIBRARY SEARCH:", results[1].reason?.message);
+      openLibraryError = "Open Library search is temporarily unavailable.";
     }
     return res.render("portal/digital-library", {
       title: "Digital Library — Eduvera",
@@ -150,6 +202,8 @@ const portalPage = async (req, res) => {
       page,
       schoolBooks,
       publicBooks,
+      openLibraryBooks,
+      openLibraryError,
       apiError
     });
   } catch (error) {
