@@ -122,6 +122,20 @@ router.post("/operations/terms", protect, requireRole("school_admin"), loadSchoo
   } catch (error) { console.error("TERM CREATE:", error); return fail(res, error.code === 11000 ? "That term already exists in this session." : "Unable to create term: " + error.message); }
 });
 
+router.post("/operations/terms/:id/activate", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
+  try {
+    if (!validId(req.params.id)) return fail(res, "Invalid term.", 400);
+    const term = await AcademicTerm.findOne({ _id: req.params.id, school: req.user.school }).populate("session", "status");
+    if (!term) return fail(res, "Term not found.", 404);
+    if (!term.session || term.session.status !== "active") return fail(res, "Only a term in the active academic session can be activated.");
+    if (term.status === "completed") return fail(res, "A completed term cannot be reactivated.");
+    await AcademicTerm.updateMany({ school: req.user.school, session: term.session._id, status: "active", _id: { $ne: term._id } }, { $set: { status: "completed" } });
+    term.status = "active";
+    await term.save();
+    return res.redirect("/admin/operations?notice=" + encodeURIComponent(term.name + " is now the active term."));
+  } catch (error) { console.error("TERM ACTIVATE:", error); return fail(res, "Unable to activate term: " + error.message); }
+});
+
 router.post("/operations/promotions", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
   let promotion;
   try {
