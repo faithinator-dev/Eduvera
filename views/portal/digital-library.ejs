@@ -53,6 +53,21 @@
         </div>
         <p class="digital-attribution">Book catalogue and reading links provided by <a href="https://www.gutenberg.org/" target="_blank" rel="noopener noreferrer">Project Gutenberg</a> through the <a href="https://gutendex.com/" target="_blank" rel="noopener noreferrer">Gutendex API</a>. Please check the copyright rules that apply in your country before reproducing or redistributing a work.</p>
       </section>
+
+      <section class="digital-library-section">
+        <div class="digital-section-heading"><div><span class="library-eyebrow">BOOK DISCOVERY</span><h2>More titles from Open Library</h2><p>Explore a wider catalogue of books. Reading or borrowing availability is controlled by Open Library and may vary by title.</p></div><span class="digital-count"><%= openLibraryBooks.length %> titles</span></div>
+        <% if (openLibraryError) { %><div class="digital-api-error"><%= openLibraryError %></div><% } %>
+        <div class="digital-public-grid">
+          <% if (!openLibraryBooks.length && !openLibraryError) { %><div class="digital-empty">No catalogue titles were returned. Try searching for a book or author above.</div><% } %>
+          <% openLibraryBooks.forEach(book => { %>
+            <article class="digital-public-card">
+              <% if (book.cover) { %><img src="<%= book.cover %>" alt="Cover for <%= book.title %>" loading="lazy"><% } else { %><div class="digital-cover-placeholder">BOOK</div><% } %>
+              <div class="digital-public-copy"><h3><%= book.title %></h3><p><%= book.authors.join(", ") || "Author not listed" %></p><small><%= book.year ? "First published " + book.year + " · " : "" %><%= book.access === "public" ? "Public ebook listed" : book.access === "borrowable" ? "Borrowing may be available" : "Catalogue record" %></small><div class="digital-public-actions"><a href="<%= book.url %>" target="_blank" rel="noopener noreferrer"><%= book.access === "public" ? "Open book ↗" : book.access === "borrowable" ? "View borrowing ↗" : "View details ↗" %></a></div></div>
+            </article>
+          <% }) %>
+        </div>
+        <p class="digital-attribution">Book metadata and catalogue links provided by <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer">Open Library</a>. Open Library may offer reading or borrowing for selected titles; availability and account requirements are set by the provider.</p>
+      </section>
     </section>
   </main>
 </div>
