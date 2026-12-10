@@ -1,0 +1,63 @@
+# Eduvera — Phase History
+
+This document records the corrected separation of the school's operational modules. The phase numbering below supersedes the earlier combined Phase 12 / Phase 13 descriptions.
+
+## Completed phases
+
+- **Phase 1–5 — Core school platform foundation:** authentication, school setup, core student/class/subject/teacher administration and foundational academic workflows.
+- **Phase 6 — Attendance Management:** daily registers, attendance history, authorised corrections and reporting.
+- **Phase 7 — Timetable Management:** class, subject, teacher, day and period scheduling with conflict prevention.
+- **Phase 8 — Examinations & Results:** examination setup, marks, grading, controlled corrections, publishing and report cards.
+- **Phase 9 — Fees & Finance:** fee structures, invoices, discounts, payment records, receipts and finance reporting.
+- **Phase 10 — Student & Parent Portals:** role-scoped, read-only academic and finance information for students and linked parents.
+- **Phase 11 — Communications & Notifications:** administrator announcements, in-app notifications, private messaging, read receipts and temporary-account onboarding.
+
+## Corrected operational phases
+
+### Phase 12 — School Settings & Academic Administration
+
+This phase owns the school's identity and academic-year configuration:
+
+- School profile, contact details, logo/branding fields and school operating days.
+- Academic sessions with date-range validation and planned, active and completed lifecycle.
+- Academic terms contained within their parent session, with overlap prevention and active-term handling.
+- Student promotion into a destination-session class, with capacity checks and retained promotion history.
+- Historical attendance, published results, invoices and payments remain associated with their original academic records when a session changes.
+
+**Admin area:** `/admin/operations#settings`
+
+### Phase 13 — Hostel Management
+
+This is a separate boarding and accommodation module, not part of School Settings:
+
+- Hostel/boarding-house registry and accommodation policy.
+- Room creation, room capacity and bed identification.
+- Student hostel allocation with gender-policy, room-capacity and bed-occupancy checks.
+- One active hostel allocation per student.
+- Check-in and checkout records; checkout releases the bed while preserving allocation history.
+- Student and parent portals display the selected student's active accommodation as read-only information.
+
+**Admin area:** `/admin/operations#hostels`
+
+### Phase 14 — Transport & School Bus Management
+
+This is the school's transport module:
+
+- School bus registry, registration numbers, capacity and driver/attendant details.
+- Transport routes tied to buses and academic sessions, with ordered pickup/drop-off stops.
+- Student route allocation with pickup/drop-off validation and bus-capacity checks.
+- One active transport allocation per student; cancellation preserves history and releases the seat.
+- Student and parent portals display active route, bus, stops and driver details as read-only information.
+- Route fees are informational and are not automatically billed through the finance module.
+
+**Admin area:** `/admin/transport`
+
+## Next planned phase
+
+### Phase 15 — Library Management
+
+Planned scope: book catalogue, physical copies, lending and returns, overdue tracking, fine records and student/parent library visibility. This phase has not yet been implemented.
+
+## Implementation note
+
+The earlier codebase placed school settings, academic administration and hostel forms in a shared operations route and view. The corrected phase boundaries and navigation links now distinguish their responsibilities without duplicating or migrating existing records. The shared operations controller/view remains an implementation detail for now; the modules have separate navigation entry points and separate documented ownership. A later dedicated hostel screen can be extracted without changing the existing hostel models or allocation history.
