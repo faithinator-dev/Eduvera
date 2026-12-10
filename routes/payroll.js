@@ -125,7 +125,9 @@ router.post("/admin/payroll/runs", protect, requireRole("school_admin"), loadSch
       const grossPay = roundMoney(person.salary.baseSalary + allowances.reduce((sum, line) => sum + line.amount, 0));
       const totalDeductions = roundMoney(deductions.reduce((sum, line) => sum + line.amount, 0));
       if (totalDeductions > grossPay) {
-        const invalidPayroll = new Error("Deductions cannot exceed gross pay for " + person.firstName + " " + person.lastName + ".");\n        invalidPayroll.statusCode = 400;\n        throw invalidPayroll;
+        const invalidPayroll = new Error("Deductions cannot exceed gross pay for " + person.firstName + " " + person.lastName + ".");
+        invalidPayroll.statusCode = 400;
+        throw invalidPayroll;
       }
       return {
         user: person._id,
