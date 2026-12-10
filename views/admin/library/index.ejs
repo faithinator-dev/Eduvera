@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/library.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "library" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Library Management" }) %>
+    <section class="dashboard-content library-page">
+      <header class="library-hero">
+        <div><span class="library-eyebrow">LEARNING RESOURCES</span><h1>Library management</h1><p>Manage the catalogue, track every physical copy and keep student borrowing records in one place.</p></div>
+        <div class="library-hero-count"><strong><%= availableCopies %></strong><span>Available copies</span></div>
+      </header>
+      <% if (notice) { %><div class="library-notice"><%= notice %></div><% } %>
+      <div class="library-stats">
+        <article><span>Catalogue titles</span><strong><%= books.length %></strong></article>
+        <article><span>Physical copies</span><strong><%= copies.length %></strong></article>
+        <article><span>Currently borrowed</span><strong><%= loans.length %></strong></article>
+        <article class="<%= overdueCount ? 'is-warning' : '' %>"><span>Overdue loans</span><strong><%= overdueCount %></strong></article>
+      </div>
+
+      <section class="library-section">
+        <div class="library-heading"><div><span class="library-eyebrow">CATALOGUE</span><h2>Add a book</h2><p>Create the title record first, then register one or more physical copies.</p></div></div>
+        <form class="library-form library-grid" method="POST" action="/admin/library/books">
+          <label>Book title<input name="title" required maxlength="180" placeholder="Things Fall Apart"></label>
+          <label>Author<input name="author" required maxlength="120" placeholder="Chinua Achebe"></label>
+          <label>ISBN <small>Optional</small><input name="isbn" maxlength="24" placeholder="978..."></label>
+          <label>Category<input name="category" maxlength="80" placeholder="Literature"></label>
+          <label>Publisher<input name="publisher" maxlength="120"></label>
+          <label>Edition<input name="edition" maxlength="60" placeholder="Revised edition"></label>
+          <label class="library-wide">Description<textarea name="description" rows="2" maxlength="1000"></textarea></label>
+          <div class="library-wide"><button type="submit">Add to catalogue</button></div>
+        </form>
+        <div class="library-heading library-subheading"><div><h3>Book catalogue & copy inventory</h3><p>Copies remain separate inventory records so one title can have multiple borrowable items.</p></div></div>
+        <div class="library-catalogue">
+          <% if (!books.length) { %><div class="library-empty">No books have been added to the catalogue yet.</div><% } %>
+          <% books.forEach(book => { const bookCopies = copies.filter(copy => String(copy.book?._id || copy.book) === String(book._id)); const available = bookCopies.filter(copy => copy.status === "available").length; %>
+            <article class="library-book-card">
+              <div class="library-book-top"><div><span class="library-category"><%= book.category %></span><h3><%= book.title %></h3><p>by <%= book.author %></p><small><%= book.publisher || "Publisher not recorded" %><%= book.edition ? " · "+book.edition : "" %><%= book.isbn ? " · ISBN "+book.isbn : "" %></small></div><div class="library-copy-count"><strong><%= available %>/<%= bookCopies.length %></strong><span>available</span></div></div>
+              <div class="library-copy-list">
+                <% bookCopies.forEach(copy => { %><span class="library-copy-chip <%= copy.status %>"><b><%= copy.accessionNumber %></b> · <%= copy.status %><%= copy.shelfLocation ? " · "+copy.shelfLocation : "" %></span><% }) %>
+                <% if (!bookCopies.length) { %><span class="library-muted">No physical copies registered.</span><% } %>
+              </div>
+              <form class="library-copy-form" method="POST" action="/admin/library/books/<%= book._id %>/copies">
+                <input name="accessionNumber" required placeholder="Accession no. e.g. LIB-0001">
+                <input name="shelfLocation" placeholder="Shelf / location">
+                <select name="condition"><option value="good">Good</option><option value="fair">Fair</option><option value="damaged">Damaged</option></select>
+                <button type="submit">Add copy</button>
+              </form>
+            </article>
+          <% }) %>
+        </div>
+      </section>
+
+      <section class="library-section">
+        <div class="library-heading"><div><span class="library-eyebrow">CIRCULATION DESK</span><h2>Issue a book</h2><p>Only active students and available physical copies can be issued. The borrowing limit is checked before checkout.</p></div></div>
+        <form class="library-form library-grid" method="POST" action="/admin/library/loans">
+          <label>Student<select name="studentId" required><option value="">Choose student</option><% students.forEach(student => { %><option value="<%= student._id %>"><%= student.admissionNumber %> — <%= student.firstName %> <%= student.lastName %></option><% }) %></select></label>
+          <label>Physical copy<select name="copyId" required><option value="">Choose available copy</option><% copies.filter(copy => copy.status === "available").forEach(copy => { %><option value="<%= copy._id %>"><%= copy.book?.title || "Book" %> — <%= copy.accessionNumber %><%= copy.shelfLocation ? " · "+copy.shelfLocation : "" %></option><% }) %></select></label>
+          <label>Due date<input type="date" name="dueAt" min="<%= today %>" value="<%= defaultDueDate %>" required></label>
+          <label>Issue note<input name="notes" maxlength="500" placeholder="Optional note"></label>
+          <div class="library-policy-hint library-wide">Policy: maximum <strong><%= settings.maxActiveLoans %></strong> active books per student · default duration <strong><%= settings.defaultLoanDays %> days</strong> · overdue fine <strong>₦<%= Number(settings.dailyFineAmount).toLocaleString("en-NG") %>/day</strong>.</div>
+          <div class="library-wide"><button type="submit" <%= !students.length || !copies.some(copy => copy.status === "available") ? "disabled" : "" %>>Issue book</button></div>
+        </form>
+      </section>
+
+      <section class="library-section">
+        <div class="library-heading"><div><span class="library-eyebrow">ACTIVE LOANS</span><h2>Borrowed books</h2><p>Overdue fines are estimated while a book is out and fixed when the book is returned.</p></div><span class="library-pill"><%= loans.length %> active</span></div>
+        <div class="library-table-wrap"><table><thead><tr><th>Student</th><th>Book / copy</th><th>Borrowed</th><th>Due date</th><th>Overdue</th><th>Actions</th></tr></thead><tbody>
+          <% if (!loans.length) { %><tr><td colspan="6" class="library-empty-cell">There are no active loans.</td></tr><% } %>
+          <% loans.forEach(loan => { %><tr class="<%= loan.overdueDays ? 'overdue-row' : '' %>">
+            <td><strong><%= loan.student?.firstName || "" %> <%= loan.student?.lastName || "" %></strong><small><%= loan.student?.admissionNumber || "" %></small></td>
+            <td><strong><%= loan.book?.title || "Book" %></strong><small><%= loan.copy?.accessionNumber || "" %></small></td>
+            <td><%= new Date(loan.borrowedAt).toLocaleDateString("en-NG") %></td>
+            <td><%= new Date(loan.dueAt).toLocaleDateString("en-NG") %></td>
+            <td><% if (loan.overdueDays) { %><strong class="library-overdue"><%= loan.overdueDays %> day(s)</strong><small>Est. ₦<%= loan.estimatedFine.toLocaleString("en-NG") %></small><% } else { %><span class="library-on-time">On time</span><% } %></td>
+            <td><div class="library-actions"><form method="POST" action="/admin/library/loans/<%= loan._id %>/return"><button type="submit">Return</button></form><form method="POST" action="/admin/library/loans/<%= loan._id %>/lost" onsubmit="return confirm('Close this loan as a lost book?')"><button class="library-danger" type="submit">Mark lost</button></form></div></td>
+          </tr><% }) %>
+        </tbody></table></div>
+      </section>
+
+      <section class="library-section">
+        <div class="library-heading"><div><span class="library-eyebrow">FINE REGISTER & HISTORY</span><h2>Returns and fine records</h2><p>Fines are library records only. Marking one paid does not create a school-fee payment or invoice.</p></div></div>
+        <div class="library-table-wrap"><table><thead><tr><th>Student</th><th>Book / copy</th><th>Returned</th><th>Fine</th><th>Status</th><th>Action</th></tr></thead><tbody>
+          <% if (!recentLoans.length) { %><tr><td colspan="6" class="library-empty-cell">No returned or lost loans yet.</td></tr><% } %>
+          <% recentLoans.forEach(loan => { %><tr><td><strong><%= loan.student?.firstName || "" %> <%= loan.student?.lastName || "" %></strong><small><%= loan.student?.admissionNumber || "" %></small></td><td><%= loan.book?.title || "Book" %><small><%= loan.copy?.accessionNumber || "" %></small></td><td><%= loan.returnedAt ? new Date(loan.returnedAt).toLocaleDateString("en-NG") : "—" %></td><td>₦<%= Number(loan.fineAmount || 0).toLocaleString("en-NG") %></td><td><span class="library-status <%= loan.fineStatus %>"><%= loan.status === "lost" ? "Lost copy" : loan.fineStatus %></span></td><td>
+            <% if (loan.fineStatus === "pending") { %><div class="library-actions"><form method="POST" action="/admin/library/loans/<%= loan._id %>/fine-paid"><button type="submit">Mark paid</button></form><form method="POST" action="/admin/library/loans/<%= loan._id %>/fine-waive" class="library-waive-form"><input name="reason" minlength="5" required placeholder="Reason to waive"><button class="library-danger" type="submit">Waive</button></form></div><% } else { %>—<% } %>
+          </td></tr><% }) %>
+        </tbody></table></div>
+      </section>
+
+      <section class="library-section library-settings">
+        <div class="library-heading"><div><span class="library-eyebrow">LIBRARY POLICY</span><h2>Borrowing rules</h2><p>These defaults apply to new loans. Each loan keeps its own daily fine-rate snapshot.</p></div></div>
+        <form class="library-form library-grid" method="POST" action="/admin/library/settings">
+          <label>Maximum active books per student<input type="number" name="maxActiveLoans" min="1" max="10" value="<%= settings.maxActiveLoans %>" required></label>
+          <label>Default loan duration (days)<input type="number" name="defaultLoanDays" min="1" max="90" value="<%= settings.defaultLoanDays %>" required></label>
+          <label>Overdue fine per day (₦)<input type="number" name="dailyFineAmount" min="0" max="100000" step="0.01" value="<%= settings.dailyFineAmount %>" required></label>
+          <div class="library-wide"><button type="submit">Save borrowing policy</button></div>
+        </form>
+      </section>
+    </section>
+  </main>
+</div>
+</body>
+</html>
