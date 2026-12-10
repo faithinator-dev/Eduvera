@@ -105,3 +105,16 @@ The earlier codebase placed school settings, academic administration and hostel 
 - **Teacher leave area:** `/teacher/leave`
 
 **Implementation boundaries:** this phase does not include payroll, biometric clock-in, salary deductions, statutory tax/pension calculations, document uploads or automated leave-balance accrual. Existing teacher accounts and teacher profiles remain managed through the teacher module.
+
+
+### Phase 18 — Payroll & Salary Management
+
+- School administrators can configure a private salary structure for each active teacher and non-teaching employee, including base salary, named allowances, named deductions and internal notes.
+- Monthly payroll generation creates one school-scoped run per month and snapshots employee identity, base salary, allowances, deductions, gross pay and net pay. Later salary edits affect future runs only; an existing run is not recalculated.
+- Administrators can review the monthly register and record each salary payment with method, optional reference, reviewer and timestamp. Repeated payment marking is rejected.
+- Teachers and non-teaching employees can view only payslips associated with their own authenticated account.
+- Payroll is separate from student fee structures, invoices and collections. Currency is NGN only.
+- **Admin area:** /admin/payroll
+- **Employee areas:** /teacher/payslips and /staff/payslips
+
+**Implementation boundaries:** no bank transfers or payment gateway, automated PAYE/pension/statutory calculations, payroll tax advice, salary advances, loan deductions, attendance-linked deductions, bulk bank-file export or automatic payslip email delivery. Schools must validate applicable employment and payroll obligations with qualified professionals.
