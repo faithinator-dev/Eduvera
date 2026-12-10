@@ -16,6 +16,7 @@
         <div class="library-hero-count"><strong><%= availableCopies %></strong><span>Available copies</span></div>
       </header>
       <% if (notice) { %><div class="library-notice"><%= notice %></div><% } %>
+      <div class="digital-admin-nav"><a href="/admin/library/digital">Manage digital books →</a></div>
       <div class="library-stats">
         <article><span>Catalogue titles</span><strong><%= books.length %></strong></article>
         <article><span>Physical copies</span><strong><%= copies.length %></strong></article>
