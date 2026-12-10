@@ -111,7 +111,7 @@ const fetchPublicBooks = async (query, page) => {
       title: book.title,
       authors: (book.authors || []).map((author) => author.name).slice(0, 3),
       subjects: (book.subjects || []).slice(0, 3),
-      cover: book.formats?.["image/jpeg"] || "",
+      cover: safeProviderUrl(book.formats?.["image/jpeg"] || ""),
       readUrl: safeProviderUrl(book.formats?.["text/html"] || book.formats?.["text/html; charset=utf-8"]) || ("https://www.gutenberg.org/ebooks/" + book.id),
       epubUrl: safeProviderUrl(book.formats?.["application/epub+zip"] || ""),
       textUrl: safeProviderUrl(book.formats?.["text/plain; charset=utf-8"] || book.formats?.["text/plain"] || ""),
@@ -299,9 +299,9 @@ router.post("/admin/library/digital/:id/delete", protect, requireRole("school_ad
 router.get("/admin/library/digital/files/:id", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
   try {
     if (!validId(req.params.id)) return res.status(404).send("Book not found.");
-    const book = await DigitalBook.findOne({ _id: req.params.id, school: req.user.school, status: "active" }).select("fileId").lean();
+    const book = await DigitalBook.findOne({ _id: req.params.id, school: req.user.school, status: "active" }).select("fileId fileSize").lean();
     if (!book) return res.status(404).send("Book not found.");
-    res.set({ "Content-Type": "application/pdf", "Content-Disposition": 'inline; filename="digital-book.pdf"', "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store" });
+    res.set({ "Content-Type": "application/pdf", "Content-Disposition": 'inline; filename="digital-book.pdf"', "Content-Length": String(book.fileSize), "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store" });
     const stream = bucket().openDownloadStream(book.fileId);
     stream.on("error", (error) => { console.error("ADMIN DIGITAL BOOK PREVIEW:", error); if (!res.headersSent) res.status(404).send("Book file not found."); else res.destroy(error); });
     stream.pipe(res);
@@ -335,7 +335,7 @@ router.get(["/student/library/files/:id", "/parent/library/files/:id"], protect,
       _id: req.params.id,
       school: req.user.school,
       status: "active"
-    }).select("fileId fileName").lean();
+    }).select("fileId fileName fileSize").lean();
     if (!book) return res.status(404).send("Book not found.");
     res.set({
       "Content-Type": "application/pdf",
