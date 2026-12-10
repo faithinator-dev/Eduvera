@@ -28,7 +28,6 @@
           <label>Phone number<input name="phone" value="<%= school.phone || '' %>"></label>
           <label>State<input name="state" value="<%= school.state || '' %>"></label>
           <label>Country<input name="country" value="<%= school.country || 'Nigeria' %>"></label>
-          <label>Currency<select name="currency"><% const currency = school.academicSettings?.currency || "NGN"; %><% ["NGN","USD","GBP","EUR"].forEach(code => { %><option value="<%= code %>" <%= currency === code ? "selected" : "" %>><%= code %></option><% }) %></select></label>
           <label class="span-two">Address<textarea name="address" rows="2"><%= school.address || '' %></textarea></label>
           <label class="span-two">School logo URL<input name="logo" type="url" value="<%= school.logo || '' %>" placeholder="https://..."></label>
           <fieldset class="span-two"><legend>School days</legend><div class="operations-checks"><% const days = school.timetableSettings?.schoolDays || []; %><% ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"].forEach(day => { %><label><input type="checkbox" name="schoolDays" value="<%= day %>" <%= days.includes(day) ? "checked" : "" %>><%= day.charAt(0).toUpperCase()+day.slice(1) %></label><% }) %></div></fieldset>
