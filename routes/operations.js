@@ -113,7 +113,7 @@ router.post("/operations/terms", protect, requireRole("school_admin"), loadSchoo
     const { sessionId, name } = req.body;
     const session = validId(sessionId) ? await AcademicSession.findOne({ _id: sessionId, school: req.user.school }) : null;
     const startDate = dateValue(req.body.startDate), endDate = dateValue(req.body.endDate), resumptionDate = dateValue(req.body.resumptionDate);
-    if (!session || !["First Term", "Second Term", "Third Term"].includes(name) || !startDate || !endDate || endDate <= startDate) return fail(res, "Choose a valid session and term with valid dates.");
+    if (!session || !["First Term", "Second Term", "Third Term"].includes(name) || !startDate || !endDate || Number.isNaN(+startDate) || Number.isNaN(+endDate) || (resumptionDate && Number.isNaN(+resumptionDate)) || endDate <= startDate) return fail(res, "Choose a valid session and term with valid dates.");
     if (startDate < session.startDate || endDate > session.endDate) return fail(res, "Term dates must fall inside the selected academic session.");
     const overlap = await AcademicTerm.findOne({ school: req.user.school, session: session._id, startDate: { $lte: endDate }, endDate: { $gte: startDate } });
     if (overlap) return fail(res, "Term dates overlap " + overlap.name + ".");
@@ -133,10 +133,11 @@ router.post("/operations/promotions", protect, requireRole("school_admin"), load
     ]);
     if (!student || !targetClass) return fail(res, "Student or destination class was not found in this school.", 404);
     if (targetClass.academicSession !== toSession) return fail(res, "The destination class must belong to the selected new session.");
-    if ((student.academicSession || student.className || "") !== fromSession && student.class?.toString() !== targetClass._id.toString()) {
-      if (student.academicSession && student.academicSession !== fromSession) return fail(res, "The student's current session does not match the promotion's source session.");
-    }
     const oldClass = student.class ? await ClassModel.findOne({ _id: student.class, school: req.user.school }) : null;
+    const actualFromSession = student.academicSession || oldClass?.academicSession || "";
+    if (actualFromSession && actualFromSession !== fromSession) return fail(res, "The student's current session does not match the promotion's source session.");
+    const classSize = await Student.countDocuments({ school: req.user.school, class: targetClass._id, status: "active" });
+    if (classSize >= targetClass.capacity) return fail(res, "The destination class has reached its student capacity.");
     promotion = await StudentPromotion.create({
       school: req.user.school, student: student._id, fromClass: oldClass?._id || null, toClass: targetClass._id,
       fromClassName: oldClass ? (oldClass.section ? oldClass.name + " " + oldClass.section : oldClass.name) : student.className || "",
