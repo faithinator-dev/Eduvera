@@ -33,7 +33,8 @@ eduvera/
 │   ├── LibraryBook.js
 │   ├── LibraryCopy.js
 │   ├── LibraryLoan.js
-│   └── LibrarySetting.js
+│   ├── LibrarySetting.js
+│   └── DigitalBook.js
 ├── routes/
 │   ├── auth.js
 │   ├── admin.js
@@ -66,7 +67,8 @@ eduvera/
 │   │   ├── finance.css
 │   │   ├── portal.css
 │   │   ├── communications.css
-│   │   └── library.css
+│   │   ├── library.css
+│   │   └── digital-library.css
 │   └── js/
 │       ├── app.js
 │       ├── admin.js
