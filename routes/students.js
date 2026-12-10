@@ -5,6 +5,7 @@ const AssessmentResult = require("../models/AssessmentResult");
 const FeeInvoice = require("../models/FeeInvoice");
 const User = require("../models/User");
 const ParentStudent = require("../models/ParentStudent");
+const Notification = require("../models/Notification");
 const School = require("../models/School");
 const ClassModel = require("../models/Class");
 
@@ -566,8 +567,6 @@ router.post(
 
       const type = clean(req.body.type);
       const email = clean(req.body.email).toLowerCase();
-      const password = String(req.body.password || "");
-      const confirmPassword = String(req.body.confirmPassword || "");
 
       if (!["student", "parent"].includes(type) || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return res.status(400).send("Choose a portal type and enter a valid email address.");
@@ -577,13 +576,9 @@ router.post(
         if (student.portalUser) {
           return res.status(409).send("This student already has a portal account. Use the account controls on this page.");
         }
-        if (!student.email || student.email.toLowerCase() !== email) {
-          student.email = email;
-        }
       }
 
       const existingUser = await User.findOne({ email }).select("+password");
-
       if (existingUser && (
         existingUser.school.toString() !== req.user.school.toString() ||
         existingUser.role !== type
@@ -593,34 +588,43 @@ router.post(
         );
       }
 
+      const parentNameParts = clean(student.parentName).split(/\s+/).filter(Boolean);
+      const accountFirstName = type === "student"
+        ? student.firstName
+        : clean(req.body.accountFirstName) || parentNameParts[0] || "Parent";
+      const suppliedParentSurname = clean(req.body.accountLastName);
+      const parentSurnameFromContact = parentNameParts.length > 1
+        ? parentNameParts[parentNameParts.length - 1]
+        : "";
+      const accountLastName = type === "student"
+        ? clean(student.lastName)
+        : suppliedParentSurname || parentSurnameFromContact;
+
       let portalUser = existingUser;
+      let newlyCreated = false;
 
       if (!portalUser) {
-        if (password.length < 8 || password !== confirmPassword) {
-          return res.status(400).send(
-            "For a new portal account, enter an initial password of at least 8 characters and confirm it.",
-          );
+        if (type === "parent" && !accountLastName) {
+          return res.status(400).send("Enter the parent's surname to create a parent account with the correct temporary password.");
         }
 
-        const parentNameParts = clean(student.parentName).split(/\s+/).filter(Boolean);
-        const accountFirstName = type === "student"
-          ? student.firstName
-          : clean(req.body.accountFirstName) || parentNameParts[0] || "Parent";
-        const accountLastName = type === "student"
-          ? student.lastName
-          : clean(req.body.accountLastName) || parentNameParts.slice(1).join(" ") || "Guardian";
+        const temporaryPassword = accountLastName.toLocaleLowerCase("en");
+        if (!temporaryPassword) {
+          return res.status(400).send("A surname is required to create the temporary portal password.");
+        }
 
         portalUser = await User.create({
           school: req.user.school,
           firstName: accountFirstName,
           lastName: accountLastName,
           email,
-          password,
+          password: temporaryPassword,
           role: type,
           phone: type === "student" ? student.phone : student.parentPhone,
           isActive: true,
           mustChangePassword: true,
         });
+        newlyCreated = true;
       } else if (!portalUser.isActive) {
         return res.status(409).send("This portal account is currently deactivated. Reactivate it from the account controls before linking it.");
       }
@@ -639,6 +643,18 @@ router.post(
         student.portalUser = portalUser._id;
         student.email = email;
         await student.save();
+
+        if (newlyCreated) {
+          await Notification.create({
+            school: req.user.school,
+            recipient: portalUser._id,
+            sender: req.user._id,
+            type: "account",
+            title: "Your Eduvera student account is ready",
+            body: "Your school has created your student portal account. Sign in with your registered email address. Your temporary password is your surname written entirely in lowercase. You must change it immediately after your first sign-in. Keep your password private.",
+            link: "/account/password",
+          });
+        }
 
         return res.redirect("/admin/students/" + student._id + "?portal=student");
       }
@@ -669,6 +685,29 @@ router.post(
           relationship,
           status: "active",
           grantedBy: req.user._id,
+        });
+      }
+
+      if (newlyCreated) {
+        await Notification.create({
+          school: req.user.school,
+          recipient: portalUser._id,
+          sender: req.user._id,
+          type: "account",
+          title: "Your Eduvera parent account is ready",
+          body: "Your school has created your parent portal account. Sign in with your registered email address. Your temporary password is your surname written entirely in lowercase. You must change it immediately after your first sign-in. Keep your password private.",
+          link: "/account/password",
+        });
+      } else {
+        await Notification.create({
+          school: req.user.school,
+          recipient: portalUser._id,
+          sender: req.user._id,
+          type: "account",
+          title: "A student has been linked to your parent portal",
+          body: [student.firstName, student.middleName, student.lastName].filter(Boolean).join(" ") +
+            " is now linked to your Eduvera parent account. Sign in to view this student's school information.",
+          link: "/parent/dashboard",
         });
       }
 

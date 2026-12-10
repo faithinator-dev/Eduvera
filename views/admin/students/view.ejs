@@ -357,10 +357,7 @@
                             <input type="hidden" name="type" value="student">
                             <div class="portal-admin-form-heading"><strong>Create student login</strong><small>Use the student's own email address.</small></div>
                             <label>Student email<input type="email" name="email" value="<%= student.email || '' %>" required></label>
-                            <div class="portal-admin-form-grid">
-                                <label>Initial password<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
-                                <label>Confirm password<input type="password" name="confirmPassword" minlength="8" required autocomplete="new-password"></label>
-                            </div>
+                            <p class="portal-admin-note">The temporary password is set automatically to the student's surname in lowercase. The student must change it at first sign-in.</p>
                             <button type="submit" class="primary-action">Create student portal account</button>
                         </form>
                     <% } %>
@@ -390,14 +387,13 @@
 
                     <form method="POST" action="/admin/students/<%= student._id %>/portal-access" class="portal-admin-form">
                         <input type="hidden" name="type" value="parent">
-                        <div class="portal-admin-form-heading"><strong>Link a parent / guardian</strong><small>Reuse an existing parent account by entering the same email. A password is only required for a new parent account.</small></div>
+                        <div class="portal-admin-form-heading"><strong>Link a parent / guardian</strong><small>Reuse an existing parent account by entering the same email. New parent accounts receive a temporary surname-based password.</small></div>
                         <div class="portal-admin-form-grid">
                             <label>Parent / guardian email<input type="email" name="email" value="<%= student.parentEmail || '' %>" required></label>
                             <label>Relationship<input type="text" name="relationship" value="Parent / guardian" maxlength="60"></label>
                             <label>Account first name<input type="text" name="accountFirstName" value="<%= (student.parentName || '').split(' ')[0] || '' %>" maxlength="60"></label>
-                            <label>Account last name<input type="text" name="accountLastName" value="<%= (student.parentName || '').split(' ').slice(1).join(' ') %>" maxlength="60"></label>
-                            <label>Initial password <span>(new accounts only)</span><input type="password" name="password" minlength="8" autocomplete="new-password"></label>
-                            <label>Confirm password <span>(new accounts only)</span><input type="password" name="confirmPassword" minlength="8" autocomplete="new-password"></label>
+                            <label>Account last name<input type="text" name="accountLastName" value="<%= (student.parentName || '').trim().split(' ').filter(Boolean).slice(-1)[0] || '' %>" maxlength="60"></label>
+                            <p class="portal-admin-note full-span">For a new parent account, the temporary password is the parent's surname in lowercase. Enter the parent's surname above if it differs from the contact name. The parent must change it at first sign-in.</p>
                         </div>
                         <button type="submit" class="primary-action">Create or link parent account</button>
                     </form>

@@ -17,6 +17,7 @@ const timetableRoutes = require("./routes/timetable");
 const examinationRoutes = require("./routes/examinations");
 const financeRoutes = require("./routes/finance");
 const portalRoutes = require("./routes/portal");
+const communicationsRoutes = require("./routes/communications");
 
 const app = express();
 
@@ -69,6 +70,8 @@ app.use("/", examinationRoutes);
 app.use("/", financeRoutes);
 
 app.use("/", portalRoutes);
+
+app.use("/", communicationsRoutes);
 
 app.use((req, res) => {
   res.status(404).send("Page not found");

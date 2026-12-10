@@ -32,8 +32,17 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: true,
-      minlength: 8,
+      minlength: 1,
       select: false,
+      validate: {
+        validator: function (value) {
+          const passwordLength = String(value || "").length;
+          return this.mustChangePassword
+            ? passwordLength >= 1
+            : passwordLength >= 8;
+        },
+        message: "A permanent password must contain at least 8 characters.",
+      },
     },
 
     role: {

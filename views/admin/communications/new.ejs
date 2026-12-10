@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/communications.css"></head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "communications" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "New Announcement" }) %>
+    <section class="dashboard-content comms-content">
+      <div class="comms-heading"><div><p class="eyebrow">SCHOOL COMMUNICATION</p><h2>Create an announcement</h2><p>Write a notice and choose who should receive it.</p></div><a href="/admin/communications" class="comms-secondary-button">← Communications</a></div>
+      <% if (error) { %><div class="comms-alert error"><%= error %></div><% } %>
+      <form method="POST" action="/admin/communications/announcements" class="comms-form comms-compose">
+        <section class="comms-panel"><div class="comms-panel-heading"><div><span class="comms-kicker">01 / MESSAGE</span><h3>Announcement details</h3></div></div>
+          <label>Title<input name="title" maxlength="140" required value="<%= formData.title || '' %>" placeholder="e.g. End-of-term examination schedule"></label>
+          <label>Message<textarea name="body" rows="8" maxlength="12000" required placeholder="Write the full announcement..."><%= formData.body || '' %></textarea><small>Up to 12,000 characters.</small></label>
+          <div class="comms-form-grid">
+            <label>Category<select name="category"><% ["general","academic","attendance","finance","event","urgent"].forEach(item => { %><option value="<%= item %>" <%= formData.category === item ? "selected" : "" %>><%= item.charAt(0).toUpperCase() + item.slice(1) %></option><% }) %></select></label>
+            <label>Priority<select name="priority"><% ["normal","important","urgent"].forEach(item => { %><option value="<%= item %>" <%= formData.priority === item ? "selected" : "" %>><%= item.charAt(0).toUpperCase() + item.slice(1) %></option><% }) %></select></label>
+            <label>Optional expiry date<input type="date" name="expiresAt" value="<%= formData.expiresAt || '' %>"></label>
+          </div>
+        </section>
+        <section class="comms-panel"><div class="comms-panel-heading"><div><span class="comms-kicker">02 / AUDIENCE</span><h3>Who should receive it?</h3></div></div>
+          <p class="comms-helper">Select one or more school roles. Leaving the class selection empty sends the announcement to that role across the school. Select classes to limit delivery to members connected to those classes.</p>
+          <div class="comms-role-grid">
+            <% [["school_admin","School administrators"],["teacher","Teachers"],["student","Students"],["parent","Parents / guardians"]].forEach(role => { %><label class="comms-role-option"><input type="checkbox" name="audienceRoles" value="<%= role[0] %>" <%= (formData.audienceRoles || []).includes(role[0]) ? "checked" : "" %>><span><strong><%= role[1] %></strong></span></label><% }) %>
+          </div>
+          <label>Limit to class(es) <span>(optional)</span><select name="classes" multiple size="6" class="comms-multi-select"><% classes.forEach(item => { %><option value="<%= item._id %>"><%= item.name %><%= item.section ? " " + item.section : "" %> · <%= item.academicSession %></option><% }) %></select><small>Use Ctrl (Windows) or Command (Mac) to select multiple classes.</small></label>
+        </section>
+        <div class="comms-form-actions"><a href="/admin/communications" class="comms-secondary-button">Cancel</a><button type="submit" class="comms-button">Save announcement draft</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div><script src="/js/admin.js"></script><script src="/js/communications.js"></script>
+</body></html>

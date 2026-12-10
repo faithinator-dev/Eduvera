@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/portal.css"><link rel="stylesheet" href="/css/communications.css"></head>
+<body class="portal-page">
+<main class="comms-portal-page">
+  <header class="comms-portal-header"><a href="<%= rootPath %>/dashboard" class="portal-brand"><span>E</span> Eduvera</a><div><small><%= school.name %></small><strong>Private conversation</strong></div><a href="<%= rootPath %>/communications" class="portal-back-link">← Inbox</a></header>
+  <section class="comms-thread-page">
+    <div class="comms-thread-title"><div><p class="portal-eyebrow">MESSAGE THREAD</p><h1><%= thread.subject %></h1><p><%= thread.student ? "Student: " + [thread.student.firstName,thread.student.middleName,thread.student.lastName].filter(Boolean).join(" ") + " · " + thread.student.admissionNumber : "School communication" %></p></div><span class="comms-status <%= thread.status %>"><%= thread.status %></span></div>
+    <section class="comms-panel">
+      <div class="comms-message-list"><% messages.forEach(message => { const mine = String(message.sender._id) === String(user._id); const readReceipt = (message.readBy || []).find(entry => entry.user && String(entry.user._id || entry.user) !== String(user._id)); %><article class="comms-message <%= mine ? 'mine' : 'theirs' %>"><div class="comms-message-meta"><strong><%= mine ? "You" : message.sender.firstName + " " + message.sender.lastName %></strong><span><%= message.sender.role.replace("_"," ") %> · <%= new Date(message.createdAt).toLocaleString("en-NG") %></span></div><p><%= message.body %></p><% if (mine && readReceipt) { %><small class="comms-message-read-receipt">Seen by <%= readReceipt.user.firstName %> <%= readReceipt.user.lastName %> · <%= new Date(readReceipt.readAt).toLocaleString("en-NG") %></small><% } %></article><% }) %></div>
+      <% if (thread.status === "open") { %><form method="POST" action="<%= rootPath %>/communications/threads/<%= thread._id %>/messages" class="comms-reply-form"><label for="replyBody">Write a reply</label><textarea id="replyBody" name="body" rows="4" maxlength="8000" required placeholder="Write your reply..."></textarea><div><span>Messages are visible only to conversation participants.</span><button class="comms-button" type="submit">Send reply</button></div></form><% } else { %><p class="comms-closed-note">This conversation is closed.</p><% } %>
+    </section>
+  </section>
+</main>
+</body></html>
