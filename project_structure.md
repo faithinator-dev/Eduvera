@@ -25,7 +25,11 @@ eduvera/
 │   ├── FeeStructure.js
 │   ├── FeeInvoice.js
 │   ├── FeePayment.js
-│   └── ParentStudent.js
+│   ├── ParentStudent.js
+│   ├── Announcement.js
+│   ├── Notification.js
+│   ├── CommunicationThread.js
+│   └── CommunicationMessage.js
 ├── routes/
 │   ├── auth.js
 │   ├── admin.js
@@ -38,7 +42,8 @@ eduvera/
 │   ├── timetable.js
 │   ├── examinations.js
 │   ├── finance.js
-│   └── portal.js
+│   ├── portal.js
+│   └── communications.js
 ├── public/
 │   ├── css/
 │   │   ├── style.css
@@ -53,7 +58,8 @@ eduvera/
 │   │   ├── timetable.css
 │   │   ├── examinations.css
 │   │   ├── finance.css
-│   │   └── portal.css
+│   │   ├── portal.css
+│   │   └── communications.css
 │   └── js/
 │       ├── app.js
 │       ├── admin.js
@@ -63,7 +69,8 @@ eduvera/
 │       ├── attendance.js
 │       ├── examinations.js
 │       ├── finance.js
-│       └── portal.js
+│       ├── portal.js
+│       └── communications.js
 └── views/
     ├── index.ejs
     ├── auth/
@@ -111,7 +118,7 @@ eduvera/
     │   │   ├── grading.ejs
     │   │   ├── report-cards.ejs
     │   │   └── report-card.ejs
-    │   └── finance/
+    │   ├── finance/
     │       ├── index.ejs
     │       ├── fees.ejs
     │       ├── fee-form.ejs
@@ -120,11 +127,16 @@ eduvera/
     │       ├── invoice-view.ejs
     │       ├── receipt.ejs
     │       └── reports.ejs
+    │   └── communications/
+    │       ├── index.ejs
+    │       └── new.ejs
     ├── portal/
     │   ├── dashboard.ejs
     │   ├── section.ejs
     │   ├── password.ejs
-    │   └── receipt.ejs
+    │   ├── receipt.ejs
+    │   ├── communications.ejs
+    │   └── thread.ejs
     └── teacher/
         ├── dashboard.ejs
         ├── attendance/
@@ -207,3 +219,17 @@ eduvera/
 - Parent access is revoked per parent–student relationship, without deleting the parent's shared account or other child links.
 - Student and parent receipt pages verify the payment belongs to the linked student and use the saved payment balance snapshot.
 - Login rejects ambiguous email addresses that match multiple school accounts, preventing authentication against an arbitrary school account.
+
+
+## Communications and notifications
+
+- Announcements are created and published by school administrators. Each announcement has a category, priority, selected audience roles and optional class targeting.
+- Publishing creates school-scoped notifications for active user accounts in the selected audience. Class-targeted student, parent and teacher delivery is resolved through student enrolment, active parent–student links, class leadership and active subject allocations.
+- Each Notification belongs to one recipient in one school. Read state and read time are stored per recipient; one account cannot read or update another account's notification.
+- CommunicationThread stores the two participants, optional student context, subject and latest-message summary. CommunicationMessage stores the sender, message body and per-user read markers.
+- Parents may start a conversation with the selected child's assigned class teacher. Students may contact their own class teacher. Teachers may contact a parent only for a student in a class where the teacher is class teacher or has an active subject allocation, and only when that parent has an active ParentStudent link.
+- School administrators may start a conversation with any active account in their own school. Every thread and message is school-scoped and thread pages require the current user to be a participant.
+- Newly provisioned student and parent accounts receive an in-app onboarding notification explaining that the temporary password is the account holder's surname in lowercase and must be changed at first sign-in. The actual temporary password is not copied into notification or message history.
+- Student and parent temporary passwords are set from their lowercase surname by a school administrator. User.mustChangePassword prevents use of the portal until the account holder creates a new password of at least eight characters.
+- Student records can only be created by a school administrator through the administrator-protected student routes. Teachers, parents and students do not have student creation routes.
+- The first release provides in-app announcements, inbox notifications and private messages. It does not send email, SMS or push notifications.

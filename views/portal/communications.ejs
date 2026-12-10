@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/portal.css"><link rel="stylesheet" href="/css/communications.css"></head>
+<body class="portal-page">
+<main class="comms-portal-page">
+  <header class="comms-portal-header"><a href="<%= rootPath %>/dashboard" class="portal-brand"><span>E</span> Eduvera</a><div><small><%= school.name %></small><strong>Communications & notifications</strong></div><a href="<%= rootPath %>/dashboard" class="portal-back-link">← Portal overview</a></header>
+  <section class="comms-portal-content">
+    <div class="comms-heading"><div><p class="portal-eyebrow">YOUR SCHOOL INBOX</p><h2>Messages and updates</h2><p>Announcements from your school and private conversations with authorised school members.</p></div><span class="comms-unread-total"><strong><%= unreadCount %></strong> unread</span></div>
+    <% if (success) { %><div class="comms-alert success"><%= success %></div><% } %>
+    <% if (error) { %><div class="comms-alert error"><%= error %></div><% } %>
+    <div class="comms-portal-grid">
+      <section class="comms-panel">
+        <div class="comms-panel-heading"><div><span class="comms-kicker">INBOX</span><h3>Notifications</h3></div><form method="POST" action="<%= rootPath %>/notifications/read-all"><button class="comms-text-button" type="submit">Mark all read</button></form></div>
+        <% if (!notifications.length) { %><div class="comms-empty"><strong>Your inbox is clear</strong><p>School announcements, account updates and new messages will show here.</p></div><% } else { %>
+          <div class="comms-notification-list"><% notifications.forEach(item => { %><article class="comms-notification <%= item.isRead ? '' : 'unread' %>"><div><span class="comms-notification-type"><%= item.type.replace("_"," ") %></span><strong><%= item.title %></strong><p><%= item.body %></p><small><%= new Date(item.createdAt).toLocaleString("en-NG") %></small></div><div class="comms-notification-actions"><% if (item.thread) { %><a href="<%= rootPath %>/communications/threads/<%= item.thread %>">Open →</a><% } else if (item.link) { %><a href="<%= item.link %>">Open →</a><% } %><% if (!item.isRead) { %><form method="POST" action="<%= rootPath %>/notifications/<%= item._id %>/read"><button class="comms-read-button" type="submit">Mark read</button></form><% } %></div></article><% }) %></div>
+        <% } %>
+      </section>
+      <section class="comms-panel">
+        <div class="comms-panel-heading"><div><span class="comms-kicker">PRIVATE MESSAGES</span><h3>Start a conversation</h3></div></div>
+        <% if (contactData.mode === "parent" || contactData.mode === "student") { %>
+          <% if (!contactData.contactChildren?.length) { %><div class="comms-empty"><strong>No teacher contact available</strong><p>There is no active student link or class teacher assignment. Contact the school administrator.</p></div><% } else { %>
+            <form method="POST" action="<%= rootPath %>/communications/threads" class="comms-form">
+              <% if (contactData.mode === "parent") { %><label>Student<select name="studentId" required><% contactData.contactChildren.forEach(item => { %><option value="<%= item._id %>"><%= item.name %> · <%= item.className %> · Teacher: <%= item.teacherName || "Not assigned" %></option><% }) %></select></label><% } else { %><input type="hidden" name="studentId" value="<%= contactData.contactChildren[0]._id %>"><p class="comms-helper">Your message will go to <strong><%= contactData.contactChildren[0].teacherName || "your assigned class teacher" %></strong>.</p><% } %>
+              <label>Subject<input name="subject" maxlength="160" required placeholder="What is this about?"></label>
+              <label>Message<textarea name="body" rows="5" maxlength="8000" required placeholder="Write your message..."></textarea></label>
+              <button class="comms-button" type="submit">Send message</button>
+            </form>
+          <% } %>
+        <% } else if (contactData.mode === "teacher") { %>
+          <% if (!contactData.contactOptions?.length) { %><div class="comms-empty"><strong>No parent contacts available</strong><p>Parents become available here when they have active portal access for students in your assigned classes.</p></div><% } else { %>
+            <form method="POST" action="<%= rootPath %>/communications/threads" class="comms-form">
+              <label>Parent and student<select name="contactKey" required><option value="">Choose a parent contact</option><% contactData.contactOptions.forEach(item => { %><option value="<%= item.value %>"><%= item.label %></option><% }) %></select></label>
+              <label>Subject<input name="subject" maxlength="160" required placeholder="What is this about?"></label>
+              <label>Message<textarea name="body" rows="5" maxlength="8000" required placeholder="Write your message..."></textarea></label>
+              <button class="comms-button" type="submit">Send message</button>
+            </form>
+          <% } %>
+        <% } %>
+        <p class="comms-secure-note">Messages are private to the participants in the conversation. Student and parent messages are limited to the child's assigned teacher.</p>
+      </section>
+    </div>
+    <section class="comms-panel">
+      <div class="comms-panel-heading"><div><span class="comms-kicker">CONVERSATION HISTORY</span><h3>Your conversations</h3></div><span class="comms-count"><%= threads.length %></span></div>
+      <% if (!threads.length) { %><div class="comms-empty"><strong>No conversations yet</strong><p>When a message is sent or received, it will be listed here.</p></div><% } else { %><div class="comms-thread-list"><% threads.forEach(thread => { const other = thread.participants.find(person => String(person._id) !== String(user._id)); %><a class="comms-thread-row" href="<%= rootPath %>/communications/threads/<%= thread._id %>"><span class="comms-thread-avatar"><%= other ? other.firstName.charAt(0).toUpperCase() : "?" %></span><span class="comms-thread-main"><strong><%= thread.subject %></strong><small><%= other ? other.firstName + " " + other.lastName + " · " + other.role.replace("_"," ") : "School member" %><%= thread.student ? " · " + thread.student.firstName + " " + thread.student.lastName : "" %></small><small><%= thread.lastMessagePreview %></small></span><span class="comms-thread-date"><%= new Date(thread.lastMessageAt).toLocaleDateString("en-NG") %></span></a><% }) %></div><% } %>
+    </section>
+    <p class="portal-footer-note">Eduvera communications · For urgent matters, contact your school directly.</p>
+  </section>
+</main>
+</body></html>

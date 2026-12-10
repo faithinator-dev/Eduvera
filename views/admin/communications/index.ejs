@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/communications.css"></head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "communications" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Communications & Notifications" }) %>
+    <section class="dashboard-content comms-content">
+      <div class="comms-heading"><div><p class="eyebrow">SCHOOL-WIDE INFORMATION</p><h2>Communications & notifications</h2><p>Publish announcements, contact school members and monitor your message inbox.</p></div><a class="comms-button" href="/admin/communications/new">+ New announcement</a></div>
+      <% if (query?.created) { %><div class="comms-alert success">Announcement saved as a draft. Publish it to notify the selected audience.</div><% } %>
+      <% if (query?.published !== undefined) { %><div class="comms-alert success">Announcement published. <strong><%= query.published %></strong> notification(s) created.</div><% } %>
+      <div class="comms-stats"><article><span>Announcements</span><strong><%= announcements.length %></strong><small>Drafts and published notices</small></article><article><span>Unread notifications</span><strong><%= unreadCount %></strong><small>Your administrator inbox</small></article><article><span>Conversations</span><strong><%= threads.length %></strong><small>Direct message threads</small></article></div>
+      <div class="comms-grid">
+        <section class="comms-panel">
+          <div class="comms-panel-heading"><div><span class="comms-kicker">SCHOOL NOTICES</span><h3>Announcements</h3></div><a href="/admin/communications/new">Create →</a></div>
+          <% if (!announcements.length) { %><div class="comms-empty"><strong>No announcements yet</strong><p>Create a school-wide or class-targeted notice for students, parents and teachers.</p></div><% } else { %>
+            <div class="comms-announcement-list"><% announcements.forEach(item => { %>
+              <article class="comms-announcement">
+                <div class="comms-announcement-top"><span class="comms-tag <%= item.priority %>"><%= item.priority %></span><span class="comms-status <%= item.status %>"><%= item.status %></span></div>
+                <h4><%= item.title %></h4><p><%= item.body.length > 240 ? item.body.slice(0,240) + "…" : item.body %></p>
+                <div class="comms-meta"><span><%= item.category %></span><span><%= item.audienceRoles.map(role => role.replace("_"," ")).join(", ") %></span><span><%= item.classes.length ? item.classes.length + " class(es)" : "School-wide" %></span></div>
+                <% if (item.status === "draft") { %><form method="POST" action="/admin/communications/announcements/<%= item._id %>/publish" data-confirm="Publish this announcement to the selected audience now?"><button class="comms-small-button" type="submit">Publish announcement</button></form><% } else { %><small class="comms-published-meta">Published <%= item.publishedAt ? new Date(item.publishedAt).toLocaleString("en-NG") : "" %> · <%= item.recipientCount %> recipients</small><% } %>
+              </article>
+            <% }) %></div>
+          <% } %>
+        </section>
+        <section class="comms-panel">
+          <div class="comms-panel-heading"><div><span class="comms-kicker">DIRECT COMMUNICATION</span><h3>Start a conversation</h3></div></div>
+          <form method="POST" action="/admin/communications/threads" class="comms-form">
+            <label>Recipient<select name="recipientUserId" required><option value="">Choose a school member</option><% userOptions.forEach(item => { %><option value="<%= item._id %>"><%= item.firstName %> <%= item.lastName %> · <%= item.role.replace("_"," ") %> · <%= item.email %></option><% }) %></select></label>
+            <label>Student context <span>(optional)</span><select name="studentId"><option value="">No specific student</option><% studentOptions.forEach(item => { %><option value="<%= item._id %>"><%= item.firstName %> <%= item.lastName %> · <%= item.admissionNumber %></option><% }) %></select></label>
+            <label>Subject<input name="subject" maxlength="160" required placeholder="What is this conversation about?"></label>
+            <label>Message<textarea name="body" rows="4" maxlength="8000" required placeholder="Write your message..."></textarea></label>
+            <button class="comms-button" type="submit">Send message</button>
+          </form>
+          <div class="comms-divider"></div>
+          <div class="comms-panel-heading"><div><span class="comms-kicker">YOUR INBOX</span><h3>Recent notifications</h3></div><form method="POST" action="/admin/notifications/read-all"><button class="comms-text-button" type="submit">Mark all read</button></form></div>
+          <% if (!notifications.length) { %><div class="comms-empty"><strong>No notifications</strong><p>New messages and system updates will appear here.</p></div><% } else { %><div class="comms-notification-list"><% notifications.forEach(item => { %><article class="comms-notification <%= item.isRead ? '' : 'unread' %>"><div><span class="comms-notification-type"><%= item.type %></span><strong><%= item.title %></strong><p><%= item.body %></p><small><%= new Date(item.createdAt).toLocaleString("en-NG") %></small><% if (item.thread) { %><a class="comms-text-link" href="/admin/communications/threads/<%= item.thread %>">Open conversation →</a><% } %></div><% if (!item.isRead) { %><form method="POST" action="/admin/notifications/<%= item._id %>/read"><button class="comms-read-button" type="submit">Mark read</button></form><% } %></article><% }) %></div><% } %>
+        </section>
+      </div>
+      <section class="comms-panel">
+        <div class="comms-panel-heading"><div><span class="comms-kicker">DIRECT MESSAGES</span><h3>Recent conversations</h3></div></div>
+        <% if (!threads.length) { %><div class="comms-empty"><strong>No conversations yet</strong><p>Use the form above to contact any active member of your school.</p></div><% } else { %>
+          <div class="comms-thread-list"><% threads.forEach(thread => { const other = thread.participants.find(person => String(person._id) !== String(user._id)); %><a class="comms-thread-row" href="/admin/communications/threads/<%= thread._id %>"><span class="comms-thread-avatar"><%= other ? other.firstName.charAt(0).toUpperCase() : "?" %></span><span class="comms-thread-main"><strong><%= thread.subject %></strong><small><%= other ? other.firstName + " " + other.lastName + " · " + other.role.replace("_"," ") : "School member" %><%= thread.student ? " · " + thread.student.firstName + " " + thread.student.lastName : "" %></small><small><%= thread.lastMessagePreview %></small></span><span class="comms-thread-date"><%= new Date(thread.lastMessageAt).toLocaleDateString("en-NG") %></span></a><% }) %></div>
+        <% } %>
+      </section>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div><script src="/js/admin.js"></script><script src="/js/communications.js"></script>
+</body></html>
