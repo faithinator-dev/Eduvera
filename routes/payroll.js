@@ -125,7 +125,7 @@ router.post("/admin/payroll/runs", protect, requireRole("school_admin"), loadSch
       const grossPay = roundMoney(person.salary.baseSalary + allowances.reduce((sum, line) => sum + line.amount, 0));
       const totalDeductions = roundMoney(deductions.reduce((sum, line) => sum + line.amount, 0));
       if (totalDeductions > grossPay) {
-        throw new Error("Deductions cannot exceed gross pay for " + person.firstName + " " + person.lastName + ".");
+        const invalidPayroll = new Error("Deductions cannot exceed gross pay for " + person.firstName + " " + person.lastName + ".");\n        invalidPayroll.statusCode = 400;\n        throw invalidPayroll;
       }
       return {
         user: person._id,
@@ -144,7 +144,7 @@ router.post("/admin/payroll/runs", protect, requireRole("school_admin"), loadSch
     return res.redirect("/admin/payroll?run=" + run._id + "&notice=run-created");
   } catch (error) {
     console.error("CREATE PAYROLL RUN:", error);
-    return res.status(error.code === 11000 ? 409 : 500).send(error.code === 11000 ? "A payroll run already exists for that month." : "Unable to generate payroll.");
+    return res.status(error.statusCode || (error.code === 11000 ? 409 : 500)).send(error.statusCode ? error.message : error.code === 11000 ? "A payroll run already exists for that month." : "Unable to generate payroll.");
   }
 });
 
