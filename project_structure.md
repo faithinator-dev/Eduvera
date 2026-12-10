@@ -34,7 +34,9 @@ eduvera/
 │   ├── LibraryCopy.js
 │   ├── LibraryLoan.js
 │   ├── LibrarySetting.js
-│   └── DigitalBook.js
+│   ├── DigitalBook.js
+│   ├── StaffProfile.js
+│   └── StaffLeave.js
 ├── routes/
 │   ├── auth.js
 │   ├── admin.js
@@ -50,7 +52,8 @@ eduvera/
 │   ├── portal.js
 │   ├── communications.js
 │   ├── library.js
-│   └── digitalLibrary.js
+│   ├── digitalLibrary.js
+│   └── hr.js
 ├── public/
 │   ├── css/
 │   │   ├── style.css
@@ -68,7 +71,8 @@ eduvera/
 │   │   ├── portal.css
 │   │   ├── communications.css
 │   │   ├── library.css
-│   │   └── digital-library.css
+│   │   ├── digital-library.css
+│   │   └── hr.css
 │   └── js/
 │       ├── app.js
 │       ├── admin.js
@@ -295,3 +299,13 @@ eduvera/
 - Open Library provides additional catalogue discovery. Search responses are cached in process for 15 minutes; a catalogue record does not guarantee a free full-text copy.
 - Public-domain status can differ by country. Schools are responsible for checking local copyright and distribution rights before uploading or redistributing any book.
 - The digital library requires MongoDB GridFS and the Multer dependency. Uploaded content is not dependent on an ephemeral application filesystem.
+
+
+## Staff and HR relationships (Phase 17)
+
+- Teacher identities remain User accounts with the teacher role and existing TeacherProfile records. Non-teaching employee identities use the staff role and a StaffProfile record.
+- StaffProfile is school-scoped and stores the employee identifier, department, designation, employment type, hire date and optional contract end date. Staff identifiers are unique within a school.
+- StaffLeave links one staff or teacher User to one school and stores leave type, date range, reason, status, decision note, reviewer and decision timestamp.
+- Employees can create and view only their own leave requests. They can cancel only requests that are still pending.
+- School administrators can view the school's HR directory and leave requests, create non-teaching employee accounts, and approve or reject pending requests. A rejection requires a reason.
+- Pending and approved leave date ranges cannot overlap for the same employee. HR data is not shared across schools.
