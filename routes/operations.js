@@ -9,6 +9,9 @@ const StudentPromotion = require("../models/StudentPromotion");
 const Hostel = require("../models/Hostel");
 const HostelRoom = require("../models/HostelRoom");
 const HostelAllocation = require("../models/HostelAllocation");
+const TransportBus = require("../models/TransportBus");
+const TransportRoute = require("../models/TransportRoute");
+const TransportAllocation = require("../models/TransportAllocation");
 const { protect, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
@@ -221,6 +224,115 @@ router.post("/operations/hostels/allocations/:id/checkout", protect, requireRole
     await allocation.save();
     return res.redirect("/admin/operations?notice=" + encodeURIComponent("Student checked out. The bed is now available."));
   } catch (error) { console.error("HOSTEL CHECKOUT:", error); return fail(res, "Unable to check out student: " + error.message); }
+});
+
+
+/* =========================================================
+   SCHOOL TRANSPORT MANAGEMENT
+========================================================= */
+router.get("/transport", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
+  try {
+    const [buses, routes, students, allocations, sessions] = await Promise.all([
+      TransportBus.find({ school: req.user.school }).sort({ name: 1 }).lean(),
+      TransportRoute.find({ school: req.user.school }).populate("bus", "name registrationNumber capacity driverName driverPhone").sort({ name: 1 }).lean(),
+      Student.find({ school: req.user.school, status: "active" }).select("firstName lastName admissionNumber gender academicSession").sort({ lastName: 1, firstName: 1 }).lean(),
+      TransportAllocation.find({ school: req.user.school, status: "active" }).populate("student", "firstName lastName admissionNumber").populate("route", "name code").populate("bus", "name registrationNumber").sort({ createdAt: -1 }).lean(),
+      AcademicSession.find({ school: req.user.school, status: { $in: ["planned", "active"] } }).sort({ startDate: -1 }).lean()
+    ]);
+    const occupancy = {};
+    for (const item of allocations) occupancy[String(item.route?._id || item.route)] = (occupancy[String(item.route?._id || item.route)] || 0) + 1;
+    return res.render("admin/transport/index", {
+      title: "Transport Management — Eduvera", user: req.user, school: req.school,
+      buses, routes, students, allocations, sessions, occupancy,
+      currentSession: req.school.academicSession?.name || "",
+      notice: clean(req.query.notice)
+    });
+  } catch (error) {
+    console.error("TRANSPORT PAGE:", error);
+    return fail(res, "Unable to load transport management.", 500);
+  }
+});
+
+router.post("/transport/buses", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
+  try {
+    const { name, registrationNumber, capacity, driverName, driverPhone, attendantName, notes } = req.body;
+    const seats = Number(capacity);
+    if (!clean(name) || !clean(registrationNumber) || !Number.isInteger(seats) || seats < 1 || seats > 100) return fail(res, "Enter a bus name, registration number and seat capacity from 1 to 100.");
+    await TransportBus.create({
+      school: req.user.school, name: clean(name), registrationNumber: clean(registrationNumber).toUpperCase(),
+      capacity: seats, driverName: clean(driverName), driverPhone: clean(driverPhone),
+      attendantName: clean(attendantName), notes: clean(notes), createdBy: req.user._id
+    });
+    return res.redirect("/admin/transport?notice=" + encodeURIComponent("School bus registered."));
+  } catch (error) {
+    console.error("TRANSPORT BUS CREATE:", error);
+    return fail(res, error.code === 11000 ? "A bus with that registration number already exists." : "Unable to register bus: " + error.message);
+  }
+});
+
+router.post("/transport/routes", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
+  try {
+    const { name, code, busId, direction, academicSession, feePerSession, stops } = req.body;
+    const bus = validId(busId) ? await TransportBus.findOne({ _id: busId, school: req.user.school, status: "active" }) : null;
+    const session = await AcademicSession.findOne({ school: req.user.school, name: clean(academicSession), status: { $in: ["planned", "active"] } });
+    const fee = Number(feePerSession || 0);
+    const stopRows = String(stops || "").split("\n").map(line => line.trim()).filter(Boolean).map((line, index) => {
+      const [stopName, pickupTime = "", dropoffTime = ""] = line.split("|").map(part => part.trim());
+      return { name: stopName, pickupTime, dropoffTime, order: index + 1 };
+    });
+    if (!clean(name) || !clean(code) || !bus || !session || !["two_way", "morning_only", "afternoon_only"].includes(direction) || !Number.isFinite(fee) || fee < 0 || stopRows.length < 1 || stopRows.some(stop => !stop.name)) return fail(res, "Complete the route details, choose an active bus and configured session, and provide at least one valid stop.");
+    await TransportRoute.create({
+      school: req.user.school, name: clean(name), code: clean(code).toUpperCase(), bus: bus._id,
+      direction, academicSession: session.name, feePerSession: fee, stops: stopRows, createdBy: req.user._id
+    });
+    return res.redirect("/admin/transport?notice=" + encodeURIComponent("Transport route created."));
+  } catch (error) {
+    console.error("TRANSPORT ROUTE CREATE:", error);
+    return fail(res, error.code === 11000 ? "That route code already exists or this bus already operates an active route." : "Unable to create route: " + error.message);
+  }
+});
+
+router.post("/transport/allocations", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
+  try {
+    const { studentId, routeId, pickupStop, dropoffStop, academicSession, notes } = req.body;
+    const [student, route] = await Promise.all([
+      validId(studentId) ? Student.findOne({ _id: studentId, school: req.user.school, status: "active" }) : null,
+      validId(routeId) ? TransportRoute.findOne({ _id: routeId, school: req.user.school, status: "active" }).populate("bus") : null
+    ]);
+    if (!student || !route || !route.bus || route.bus.status !== "active") return fail(res, "Choose an active student and route with an active bus.");
+    if (route.academicSession !== clean(academicSession)) return fail(res, "The allocation session must match the route's academic session.");
+    const stopNames = route.stops.map(stop => stop.name);
+    if (!stopNames.includes(clean(pickupStop)) || !stopNames.includes(clean(dropoffStop))) return fail(res, "Pickup and drop-off must be valid stops on the selected route.");
+    if (stopNames.indexOf(clean(pickupStop)) > stopNames.indexOf(clean(dropoffStop))) return fail(res, "The drop-off stop must be at or after the pickup stop.");
+    if (await TransportAllocation.exists({ school: req.user.school, student: student._id, status: "active" })) return fail(res, "This student already has an active transport allocation.");
+    const occupied = await TransportAllocation.countDocuments({ school: req.user.school, route: route._id, status: "active" });
+    if (occupied >= route.bus.capacity) return fail(res, "This route has reached the bus seat capacity.");
+    await TransportAllocation.create({
+      school: req.user.school, student: student._id, route: route._id, bus: route.bus._id,
+      pickupStop: clean(pickupStop), dropoffStop: clean(dropoffStop),
+      academicSession: route.academicSession, notes: clean(notes), allocatedBy: req.user._id
+    });
+    return res.redirect("/admin/transport?notice=" + encodeURIComponent("Student transport seat allocated."));
+  } catch (error) {
+    console.error("TRANSPORT ALLOCATION:", error);
+    return fail(res, error.code === 11000 ? "This student already has an active transport allocation." : "Unable to allocate transport: " + error.message);
+  }
+});
+
+router.post("/transport/allocations/:id/cancel", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
+  try {
+    if (!validId(req.params.id)) return fail(res, "Invalid transport allocation.", 400);
+    const allocation = await TransportAllocation.findOne({ _id: req.params.id, school: req.user.school, status: "active" });
+    if (!allocation) return fail(res, "Active transport allocation not found.", 404);
+    allocation.status = "cancelled";
+    allocation.cancelledBy = req.user._id;
+    allocation.cancelledAt = new Date();
+    await allocation.save();
+    return res.redirect("/admin/transport?notice=" + encodeURIComponent("Transport allocation cancelled and seat released."));
+  } catch (error) {
+    console.error("TRANSPORT ALLOCATION CANCEL:", error);
+    return fail(res, "Unable to cancel transport allocation: " + error.message);
+  }
 });
 
 module.exports = router;
