@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/finance.css"></head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "finance" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Financial Reports" }) %>
+    <section class="dashboard-content finance-content">
+      <div class="finance-heading"><div><p class="eyebrow">COLLECTIONS AND ARREARS</p><h2>Financial reports</h2><p>Review billed fees, collected payments and outstanding balances by class and payment channel.</p></div><div class="finance-actions"><a class="finance-button secondary" href="/admin/finance">← Finance overview</a><a class="finance-button secondary" href="/admin/finance/invoices">Invoice register</a></div></div>
+      <form method="GET" action="/admin/finance/reports" class="finance-report-filter">
+        <div class="finance-field"><label for="sessionFilter">Academic session</label><select id="sessionFilter" name="session"><option value="">All sessions</option><% sessions.forEach(item => { %><option value="<%= item %>" <%= selectedSession === item ? "selected" : "" %>><%= item %></option><% }) %></select></div>
+        <div class="finance-field"><label for="termFilter">Term</label><select id="termFilter" name="term"><option value="">All terms</option><% ["First Term","Second Term","Third Term"].forEach(item => { %><option value="<%= item %>" <%= selectedTerm === item ? "selected" : "" %>><%= item %></option><% }) %></select></div>
+        <button class="finance-button" type="submit">Run report</button>
+      </form>
+      <div class="finance-stats">
+        <article><span>Invoices</span><strong><%= summary.invoiceCount %></strong><small>Not cancelled</small></article>
+        <article><span>Total billed</span><strong>₦<%= formatMoney(summary.billed) %></strong><small>After discounts and scholarships</small></article>
+        <article><span>Total collected</span><strong>₦<%= formatMoney(summary.collected) %></strong><small>Payments recorded</small></article>
+        <article><span>Overdue balance</span><strong>₦<%= formatMoney(summary.overdue) %></strong><small>Unpaid past due date</small></article>
+      </div>
+      <div class="finance-columns">
+        <section class="finance-panel">
+          <div class="finance-panel-heading"><div><span class="finance-kicker">BY CLASS</span><h3>Class collection summary</h3></div></div>
+          <% if (!classSummary.length) { %><div class="finance-empty"><strong>No financial activity yet</strong><p>Class totals will appear after invoices are generated.</p></div><% } else { %>
+            <div class="finance-table-wrap"><table class="finance-table">
+              <thead><tr><th>Class</th><th>Invoices</th><th>Billed</th><th>Collected</th><th>Outstanding</th></tr></thead>
+              <tbody><% classSummary.forEach(item => { %><tr><td><strong><%= item._id || "Class unavailable" %></strong></td><td><%= item.invoiceCount %></td><td>₦<%= formatMoney(item.billed) %></td><td>₦<%= formatMoney(item.collected) %></td><td><strong>₦<%= formatMoney(item.outstanding) %></strong></td></tr><% }) %></tbody>
+            </table></div>
+          <% } %>
+        </section>
+        <section class="finance-panel">
+          <div class="finance-panel-heading"><div><span class="finance-kicker">PAYMENT CHANNELS</span><h3>Collections by method</h3></div></div>
+          <% if (!paymentMethods.length) { %><div class="finance-empty"><strong>No payments recorded</strong><p>Payment channels will appear as the school records collections.</p></div><% } else { %>
+            <div class="finance-method-list"><% paymentMethods.forEach(item => { %><div class="finance-method-row"><span><strong><%= item.label %></strong><small><%= item.count %> payment(s)</small></span><strong>₦<%= formatMoney(item.amount) %></strong></div><% }) %></div>
+          <% } %>
+        </section>
+      </div>
+      <section class="finance-panel">
+        <div class="finance-panel-heading"><div><span class="finance-kicker">PAYMENT AUDIT</span><h3>Recent collections</h3></div></div>
+        <% if (!recentPayments.length) { %><div class="finance-empty"><strong>No payments in this selection</strong></div><% } else { %>
+          <div class="finance-table-wrap"><table class="finance-table">
+            <thead><tr><th>Receipt</th><th>Student</th><th>Class</th><th>Date</th><th>Method</th><th>Received by</th><th>Amount</th><th></th></tr></thead>
+            <tbody><% recentPayments.forEach(item => { %><tr><td><strong><%= item.paymentNumber %></strong></td><td><%= item.student ? [item.student.firstName, item.student.lastName].filter(Boolean).join(" ") : "Student unavailable" %><small><%= item.student?.admissionNumber || "" %></small></td><td><%= item.className %></td><td><%= new Date(item.paymentDate).toLocaleDateString("en-NG") %></td><td><%= item.method.replace("_", " ") %></td><td><%= item.receivedBy ? item.receivedBy.firstName + " " + item.receivedBy.lastName : "Admin" %></td><td><strong>₦<%= formatMoney(item.amount) %></strong></td><td><a class="finance-text-link" href="/admin/finance/receipts/<%= item._id %>" target="_blank" rel="noopener">Receipt →</a></td></tr><% }) %></tbody>
+          </table></div>
+        <% } %>
+      </section>
+      <p class="finance-footnote">Reports use the invoice snapshots and payment records saved by the school. Cancelled invoices are excluded. All amounts are in NGN.</p>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div><script src="/js/admin.js"></script>
+</body></html>

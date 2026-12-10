@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/finance.css"></head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "finance" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Fee Structure" }) %>
+    <section class="dashboard-content finance-content">
+      <div class="finance-heading"><div><p class="eyebrow">FEE SCHEDULE</p><h2><%= structure.name %></h2><p><%= structure.className %> · <%= structure.academicSession %> · <%= structure.term %></p></div><div class="finance-actions"><a class="finance-button secondary" href="/admin/finance/fees">← All fee structures</a><span class="finance-status large <%= structure.status %>"><%= structure.status %></span></div></div>
+      <% if (created) { %><div class="finance-alert success">Fee structure saved as a draft. Activate it when you are ready to issue invoices.</div><% } %><% if (updated) { %><div class="finance-alert success">Fee structure status updated.</div><% } %>
+      <% if (generated > 0) { %><div class="finance-alert success"><strong><%= generated %> invoice(s) generated.</strong> Each student now has an invoice with a saved copy of these fee items.</div><% } else if (generationAttempted) { %><div class="finance-alert success">No new invoices were needed. Every active student in this class already has an invoice under this fee structure.</div><% } %>
+      <div class="finance-stats compact">
+        <article><span>Fee per student</span><strong>₦<%= formatMoney(structure.totalAmount) %></strong><small><%= structure.items.length %> item(s)</small></article>
+        <article><span>Invoices generated</span><strong><%= invoiceCount %></strong><small>Individual student bills</small></article>
+        <article><span>Collected</span><strong>₦<%= formatMoney(invoiceStats.collected) %></strong><small>Payments received</small></article>
+        <article><span>Outstanding</span><strong>₦<%= formatMoney(invoiceStats.outstanding) %></strong><small>Remaining balance</small></article>
+      </div>
+      <div class="finance-columns">
+        <section class="finance-panel">
+          <div class="finance-panel-heading"><div><span class="finance-kicker">CHARGE BREAKDOWN</span><h3>Items on each invoice</h3></div></div>
+          <div class="finance-table-wrap"><table class="finance-table">
+            <thead><tr><th>Fee item</th><th>Description</th><th>Amount</th></tr></thead>
+            <tbody><% structure.items.forEach(item => { %><tr><td><strong><%= item.name %></strong></td><td><%= item.description || "—" %></td><td><strong>₦<%= formatMoney(item.amount) %></strong></td></tr><% }) %></tbody>
+            <tfoot><tr><th colspan="2">Total per student</th><th>₦<%= formatMoney(structure.totalAmount) %></th></tr></tfoot>
+          </table></div>
+          <div class="finance-detail-meta"><div><span>Due date</span><strong><%= new Date(structure.dueDate).toLocaleDateString("en-NG") %></strong></div><div><span>Created by</span><strong><%= structure.createdBy ? structure.createdBy.firstName + " " + structure.createdBy.lastName : "School admin" %></strong></div><div><span>Currency</span><strong><%= structure.currency %></strong></div></div>
+          <% if (structure.description) { %><p class="finance-description"><%= structure.description %></p><% } %>
+        </section>
+        <section class="finance-panel">
+          <div class="finance-panel-heading"><div><span class="finance-kicker">INVOICE CONTROL</span><h3>Issue and manage</h3></div></div>
+          <% if (structure.status === "draft") { %>
+            <p class="finance-copy">This schedule is still a draft. Activate it to enable invoice generation for every active student in this class.</p>
+            <form method="POST" action="/admin/finance/fees/<%= structure._id %>/status" class="finance-action-form"><input type="hidden" name="action" value="activate"><button class="finance-button" type="submit">Activate fee structure</button></form>
+          <% } else if (structure.status === "active") { %>
+            <p class="finance-copy">This fee schedule is active. You can generate invoices for students who do not already have one under this fee structure. Running it again will not duplicate existing invoices.</p>
+            <form method="POST" action="/admin/finance/fees/<%= structure._id %>/generate" class="finance-action-form" data-confirm="Generate invoices for all active students in this class who do not already have one?"><button class="finance-button" type="submit">Generate student invoices</button></form>
+            <form method="POST" action="/admin/finance/fees/<%= structure._id %>/status" class="finance-action-form"><input type="hidden" name="action" value="archive"><button class="finance-button secondary" type="submit">Archive fee structure</button></form>
+          <% } else { %>
+            <p class="finance-copy">This fee structure is archived. Its invoices and payment history remain available, but no additional invoices can be generated from it.</p>
+          <% } %>
+          <div class="finance-note"><strong>Important</strong><span>Invoices are snapshots. Editing or archiving a fee structure does not change invoices that have already been issued.</span></div>
+          <a class="finance-text-link" href="/admin/finance/invoices?session=<%= encodeURIComponent(structure.academicSession) %>&term=<%= encodeURIComponent(structure.term) %>">View invoices for this term →</a>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div><script src="/js/admin.js"></script><script src="/js/finance.js"></script>
+</body></html>

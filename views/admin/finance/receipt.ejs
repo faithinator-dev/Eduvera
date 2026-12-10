@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/finance.css"></head>
+<body class="receipt-page">
+  <main class="receipt-sheet">
+    <header class="receipt-header">
+      <div class="receipt-brand-mark">E</div>
+      <div><p class="receipt-kicker">OFFICIAL PAYMENT RECEIPT</p><h1><%= school.name %></h1><p><%= school.address || "" %></p><p><%= school.phone || school.email %></p></div>
+      <span class="receipt-paid">PAYMENT RECEIVED</span>
+    </header>
+    <div class="receipt-number-line"><div><span>Receipt number</span><strong><%= payment.paymentNumber %></strong></div><div><span>Date received</span><strong><%= new Date(payment.paymentDate).toLocaleDateString("en-NG") %></strong></div></div>
+    <section class="receipt-student">
+      <div><span>Received from</span><strong><%= payment.student ? [payment.student.firstName, payment.student.middleName, payment.student.lastName].filter(Boolean).join(" ") : "Student unavailable" %></strong><small>Admission no. <%= payment.student?.admissionNumber || "—" %></small></div>
+      <div><span>Class</span><strong><%= payment.className %></strong><small><%= payment.academicSession %> · <%= payment.term %></small></div>
+    </section>
+    <div class="receipt-description"><div><span>Payment for</span><strong><%= payment.invoice?.feeName || "School fees" %></strong><small>Invoice <%= payment.invoice?.invoiceNumber || "—" %></small></div><div><span>Method</span><strong><%= paymentMethodLabel %></strong><small><%= payment.transactionReference || "No transaction reference" %></small></div></div>
+    <div class="receipt-amount"><span>Amount received</span><strong>₦<%= formatMoney(payment.amount) %></strong><small><%= payment.currency %></small></div>
+    <div class="receipt-balance-grid"><div><span>Invoice total</span><strong>₦<%= formatMoney(payment.invoiceTotal) %></strong></div><div><span>Total paid</span><strong>₦<%= formatMoney(payment.paidAfter) %></strong></div><div><span>Balance remaining</span><strong>₦<%= formatMoney(payment.balanceAfter) %></strong></div></div>
+    <% if (payment.note) { %><p class="receipt-note"><strong>Note:</strong> <%= payment.note %></p><% } %>
+    <footer class="receipt-footer"><div><span>Received by</span><strong><%= payment.receivedBy ? payment.receivedBy.firstName + " " + payment.receivedBy.lastName : "School administrator" %></strong></div><p>This receipt confirms that the school recorded the payment shown above. Keep it for your records.</p></footer>
+    <div class="receipt-actions"><button type="button" onclick="window.print()">Print receipt</button><a href="/admin/finance/invoices/<%= payment.invoice?._id || '' %>">Return to invoice</a></div>
+  </main>
+</body></html>

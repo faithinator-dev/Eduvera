@@ -21,7 +21,10 @@ eduvera/
 │   ├── TimetableEntry.js
 │   ├── Examination.js
 │   ├── ExaminationSubject.js
-│   └── AssessmentResult.js
+│   ├── AssessmentResult.js
+│   ├── FeeStructure.js
+│   ├── FeeInvoice.js
+│   └── FeePayment.js
 ├── routes/
 │   ├── auth.js
 │   ├── admin.js
@@ -32,7 +35,8 @@ eduvera/
 │   ├── teacher.js
 │   ├── attendance.js
 │   ├── timetable.js
-│   └── examinations.js
+│   ├── examinations.js
+│   └── finance.js
 ├── public/
 │   ├── css/
 │   │   ├── style.css
@@ -45,7 +49,8 @@ eduvera/
 │   │   ├── teacher-portal.css
 │   │   ├── attendance.css
 │   │   ├── timetable.css
-│   │   └── examinations.css
+│   │   ├── examinations.css
+│   │   └── finance.css
 │   └── js/
 │       ├── app.js
 │       ├── admin.js
@@ -53,7 +58,8 @@ eduvera/
 │       ├── subjects.js
 │       ├── teachers.js
 │       ├── attendance.js
-│       └── examinations.js
+│       ├── examinations.js
+│       └── finance.js
 └── views/
     ├── index.ejs
     ├── auth/
@@ -93,14 +99,23 @@ eduvera/
     │   │   ├── index.ejs
     │   │   ├── entry-form.ejs
     │   │   └── settings.ejs
-    │   └── examinations/
+    │   ├── examinations/
+    │   │   ├── index.ejs
+    │   │   ├── new.ejs
+    │   │   ├── view.ejs
+    │   │   ├── marks.ejs
+    │   │   ├── grading.ejs
+    │   │   ├── report-cards.ejs
+    │   │   └── report-card.ejs
+    │   └── finance/
     │       ├── index.ejs
-    │       ├── new.ejs
-    │       ├── view.ejs
-    │       ├── marks.ejs
-    │       ├── grading.ejs
-    │       ├── report-cards.ejs
-    │       └── report-card.ejs
+    │       ├── fees.ejs
+    │       ├── fee-form.ejs
+    │       ├── fee-view.ejs
+    │       ├── invoices.ejs
+    │       ├── invoice-view.ejs
+    │       ├── receipt.ejs
+    │       └── reports.ejs
     └── teacher/
         ├── dashboard.ejs
         ├── attendance/
@@ -159,3 +174,14 @@ eduvera/
 - Published examinations are locked; report cards include weighted overall percentages, grades, remarks and class positions.
 - Students with saved assessment results and classes with examination history are protected from hard deletion.
 - Each school can configure its grading scale under School.academicSettings.gradingScale.
+
+## Fees and finance relationships
+
+- A FeeStructure belongs to one school and one class for a specific academic session and term. Its individual charge lines and total are the reusable billing definition.
+- Activating a fee structure allows the administrator to generate one FeeInvoice for each active student in the selected class. Re-running generation skips students who already have an invoice under that structure.
+- FeeInvoice stores a copy of the fee lines, student/class names, admission number, session, term, due date, gross amount and net amount. Later fee structure changes do not rewrite invoices already issued.
+- Each invoice has at most one school-scoped invoice number and one invoice per student per fee structure. Discounts and scholarships are invoice-level concessions; every change requires a reason and is stored with the administrator and timestamp.
+- FeePayment is an append-only receipt record linked to one invoice. Payment recording updates the invoice balance and creates the payment record in the same MongoDB transaction. Each payment keeps a snapshot of the invoice total, cumulative paid amount and balance immediately after that payment.
+- Payment amounts cannot exceed the remaining invoice balance. Payment records are not edited or deleted through the finance interface; unpaid invoices may be cancelled with a recorded reason, while invoices with payments remain in the financial history.
+- Fee structures, invoices and payments are school-scoped. A student with invoice history and a class with fee or invoice history cannot be hard-deleted.
+- The finance portal is administrator-only and provides fee setup, invoice registers, payment receipts, outstanding and overdue balances, and session/term and class collection reports. The first release records Nigerian naira (NGN) payments manually; it does not connect to a bank or payment gateway.

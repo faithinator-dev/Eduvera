@@ -2,6 +2,7 @@ const express = require("express");
 
 const Student = require("../models/Student");
 const AssessmentResult = require("../models/AssessmentResult");
+const FeeInvoice = require("../models/FeeInvoice");
 const School = require("../models/School");
 const ClassModel = require("../models/Class");
 
@@ -547,6 +548,18 @@ router.post(
         return res.status(409).send(
           "This student has " + assessmentCount +
           " saved assessment result(s). Keep the historical record and change the student's status to inactive or withdrawn instead of deleting it.",
+        );
+      }
+
+      const invoiceCount = await FeeInvoice.countDocuments({
+        school: req.user.school,
+        student: student._id,
+      });
+
+      if (invoiceCount > 0) {
+        return res.status(409).send(
+          "This student has " + invoiceCount +
+          " financial invoice record(s). Keep the financial history and change the student's status to inactive, withdrawn or transferred instead of deleting it.",
         );
       }
 
