@@ -21,6 +21,7 @@
       <a href="<%= rootPath %>/attendance<%= querySuffix %>">Attendance</a>
       <a href="<%= rootPath %>/timetable<%= querySuffix %>">Class timetable</a>
       <a href="<%= rootPath %>/fees<%= querySuffix %>">School fees</a>
+      <a href="<%= rootPath %>/library<%= querySuffix %>">Digital library</a>
       <a href="<%= rootPath %>/communications">Communications & notifications</a>
     </nav>
     <div class="portal-sidebar-bottom">
@@ -73,7 +74,7 @@
         <% } %>
 
         <section class="portal-panel portal-library-panel">
-          <div class="portal-panel-heading"><div><span class="portal-eyebrow">LIBRARY ACCOUNT</span><h3>Borrowed books & returns</h3></div><span class="portal-count"><%= data.libraryLoans.filter(loan => loan.status === "borrowed").length %> active</span></div>
+          <div class="portal-panel-heading"><div><span class="portal-eyebrow">LIBRARY ACCOUNT</span><h3>Borrowed books & returns</h3></div><a href="<%= rootPath %>/library<%= querySuffix %>">Explore digital books →</a><span class="portal-count"><%= data.libraryLoans.filter(loan => loan.status === "borrowed").length %> active</span></div>
           <% if (data.libraryLoans.length) { %>
             <% data.libraryLoans.forEach(loan => { const overdue = loan.status === "borrowed" && new Date(loan.dueAt) < new Date(); %>
               <div class="portal-invoice-row">
