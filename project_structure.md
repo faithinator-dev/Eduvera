@@ -48,7 +48,8 @@ eduvera/
 │   ├── finance.js
 │   ├── portal.js
 │   ├── communications.js
-│   └── library.js
+│   ├── library.js
+│   └── digitalLibrary.js
 ├── public/
 │   ├── css/
 │   │   ├── style.css
@@ -280,3 +281,15 @@ eduvera/
 - Active students may borrow up to the school's configured limit. Copies are reserved with an atomic available-to-borrowed update before a loan is created. Returns release the copy; lost copies remain unavailable.
 - Overdue fines are estimated while a book is borrowed and fixed when it is returned. Fine payment and waiver are explicitly recorded with an administrator; fines do not automatically create invoices or payments in Fees & Finance.
 - Student and parent dashboards show the selected student's active loans and recent returned-book fine status as read-only information. Parent visibility follows the existing active ParentStudent link and selected-child checks.
+
+
+## Digital library relationships (Phase 16)
+
+- DigitalBook stores school-scoped digital titles and GridFS identifiers for the PDF and optional cover image. Binary files are stored in MongoDB rather than the application's public static directory.
+- Only school administrators can upload or delete digital books. Uploads accept PDF files up to 20 MB and optional JPG, PNG or WebP covers up to 3 MB; file signatures are checked before storage.
+- Student and parent reading routes require an authenticated active portal account, the matching school and a valid student profile or active parent–student relationship. File and cover streams are served through these protected routes.
+- The school digital collection is read-only for students and parents. Uploaded books are not automatically added to physical-copy inventory or loan records.
+- Gutendex integration provides English-language Project Gutenberg titles marked public domain in the United States. Eduvera links to provider-hosted HTML, EPUB or text resources and does not rehost those books.
+- Open Library provides additional catalogue discovery. Search responses are cached in process for 15 minutes; a catalogue record does not guarantee a free full-text copy.
+- Public-domain status can differ by country. Schools are responsible for checking local copyright and distribution rights before uploading or redistributing any book.
+- The digital library requires MongoDB GridFS and the Multer dependency. Uploaded content is not dependent on an ephemeral application filesystem.
