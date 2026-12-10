@@ -9,15 +9,15 @@
 <div class="dashboard-layout">
   <%- include("../partials/sidebar", { user, school, activePage: "operations" }) %>
   <main class="main-content">
-    <%- include("../partials/topbar", { user, pageTitle: "School Settings & Calendar" }) %>
+    <%- include("../partials/topbar", { user, pageTitle: "School Settings & Academic Administration" }) %>
     <section class="dashboard-content operations-page">
       <header class="operations-hero">
-        <div><span class="eyebrow">SCHOOL CONTROL CENTRE</span><h1>School settings & academic calendar</h1><p>Manage your school identity, academic sessions, term dates, student progression and boarding facilities.</p></div>
+        <div><span class="eyebrow">SCHOOL CONTROL CENTRE</span><h1>School settings & academic calendar</h1><p>Manage your school identity, academic sessions, term dates and student progression.</p></div>
         <span class="operations-session"><small>ACTIVE SESSION</small><strong><%= currentSession || "Not configured" %></strong></span>
       </header>
       <% if (notice) { %><div class="operations-alert"><%= notice %></div><% } %>
       <nav class="operations-tabs">
-        <a href="#settings">School profile</a><a href="#sessions">Sessions & terms</a><a href="#promotions">Promotions</a><a href="#hostels">Hostel management</a>
+        <a href="#settings">School profile</a><a href="#sessions">Sessions & terms</a><a href="#promotions">Student promotions</a>
       </nav>
 
       <section class="operations-section" id="settings">
