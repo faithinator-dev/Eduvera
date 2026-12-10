@@ -29,7 +29,11 @@ eduvera/
 │   ├── Announcement.js
 │   ├── Notification.js
 │   ├── CommunicationThread.js
-│   └── CommunicationMessage.js
+│   ├── CommunicationMessage.js
+│   ├── LibraryBook.js
+│   ├── LibraryCopy.js
+│   ├── LibraryLoan.js
+│   └── LibrarySetting.js
 ├── routes/
 │   ├── auth.js
 │   ├── admin.js
@@ -129,9 +133,11 @@ eduvera/
     │       ├── invoice-view.ejs
     │       ├── receipt.ejs
     │       └── reports.ejs
-    │   └── communications/
-    │       ├── index.ejs
-    │       └── new.ejs
+    │   ├── communications/
+    │   │   ├── index.ejs
+    │   │   └── new.ejs
+    │   └── library/
+    │       └── index.ejs
     ├── portal/
     │   ├── dashboard.ejs
     │   ├── section.ejs
