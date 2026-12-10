@@ -89,3 +89,19 @@ The earlier codebase placed school settings, academic administration and hostel 
 - Copyright status may differ by country. Schools must verify local rights before uploading or redistributing material.
 - Admin area: /admin/library/digital
 - Student/parent area: /student/library and /parent/library
+
+
+### Phase 17 — Staff Management & Human Resources
+
+- Adds a school-scoped HR directory that combines existing teacher accounts and non-teaching employee accounts without duplicating teacher identities.
+- School administrators can create non-teaching employee accounts with unique school staff IDs, department, designation, employment type, hire date and optional contract end date.
+- Adds a dedicated `staff` account role and sign-in destination at `/staff/dashboard`; existing teacher, student, parent and administrator login destinations remain unchanged.
+- Staff and teachers can submit annual, sick, maternity, paternity, compassionate, study, unpaid or other leave requests, view their own request history and cancel pending requests.
+- Leave requests validate date ranges, reject past starts and prevent overlap with the employee's existing pending or approved leave.
+- School administrators can approve or reject pending leave. Rejections require a recorded reason; decisions retain the reviewer and timestamp.
+- HR records and leave requests are school-scoped. Employees can only read and cancel their own requests; only school administrators can create non-teaching accounts or decide leave requests.
+- **Admin area:** `/admin/hr`
+- **Non-teaching staff area:** `/staff/dashboard` and `/staff/leave`
+- **Teacher leave area:** `/teacher/leave`
+
+**Implementation boundaries:** this phase does not include payroll, biometric clock-in, salary deductions, statutory tax/pension calculations, document uploads or automated leave-balance accrual. Existing teacher accounts and teacher profiles remain managed through the teacher module.
