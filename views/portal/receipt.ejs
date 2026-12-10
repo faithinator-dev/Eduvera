@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/portal.css"></head>
+<body class="portal-receipt-page">
+<main class="portal-receipt">
+  <header><span class="portal-receipt-mark">E</span><div><p>OFFICIAL PAYMENT RECEIPT</p><h1><%= school.name %></h1><small><%= school.address || "" %> <%= school.phone || school.email %></small></div><span class="portal-receipt-paid">PAYMENT RECEIVED</span></header>
+  <div class="portal-receipt-number"><div><span>Receipt number</span><strong><%= payment.paymentNumber %></strong></div><div><span>Payment date</span><strong><%= new Date(payment.paymentDate).toLocaleDateString("en-NG") %></strong></div></div>
+  <section class="portal-receipt-student"><div><span>Student</span><strong><%= payment.student ? [payment.student.firstName,payment.student.middleName,payment.student.lastName].filter(Boolean).join(" ") : "Student" %></strong><small>Admission: <%= payment.student?.admissionNumber || "—" %></small></div><div><span>Class / term</span><strong><%= payment.className %></strong><small><%= payment.academicSession %> · <%= payment.term %></small></div></section>
+  <div class="portal-receipt-purpose"><div><span>Payment for</span><strong><%= payment.invoice?.feeName || "School fees" %></strong><small><%= payment.invoice?.invoiceNumber || "" %></small></div><div><span>Method</span><strong><%= paymentMethodLabel %></strong><small><%= payment.transactionReference || "No reference supplied" %></small></div></div>
+  <div class="portal-receipt-amount"><span>Amount received</span><strong>₦<%= formatMoney(payment.amount) %></strong></div>
+  <div class="portal-receipt-summary"><div><span>Invoice total</span><strong>₦<%= formatMoney(payment.invoiceTotal) %></strong></div><div><span>Total paid after this payment</span><strong>₦<%= formatMoney(payment.paidAfter) %></strong></div><div><span>Balance after this payment</span><strong>₦<%= formatMoney(payment.balanceAfter) %></strong></div></div>
+  <% if (payment.note) { %><p class="portal-receipt-note"><strong>Note:</strong> <%= payment.note %></p><% } %>
+  <footer><p>This receipt confirms that the school recorded the payment shown above. Keep it for your records.</p><span>Received by: <%= payment.receivedBy ? payment.receivedBy.firstName + " " + payment.receivedBy.lastName : "School administrator" %></span></footer>
+  <div class="portal-receipt-actions"><button type="button" onclick="window.print()">Print receipt</button><a href="<%= returnUrl %><%= returnQuery %>">Back to fees</a></div>
+</main>
+</body>
+</html>

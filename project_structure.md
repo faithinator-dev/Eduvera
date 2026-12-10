@@ -24,7 +24,8 @@ eduvera/
 │   ├── AssessmentResult.js
 │   ├── FeeStructure.js
 │   ├── FeeInvoice.js
-│   └── FeePayment.js
+│   ├── FeePayment.js
+│   └── ParentStudent.js
 ├── routes/
 │   ├── auth.js
 │   ├── admin.js
@@ -36,7 +37,8 @@ eduvera/
 │   ├── attendance.js
 │   ├── timetable.js
 │   ├── examinations.js
-│   └── finance.js
+│   ├── finance.js
+│   └── portal.js
 ├── public/
 │   ├── css/
 │   │   ├── style.css
@@ -50,7 +52,8 @@ eduvera/
 │   │   ├── attendance.css
 │   │   ├── timetable.css
 │   │   ├── examinations.css
-│   │   └── finance.css
+│   │   ├── finance.css
+│   │   └── portal.css
 │   └── js/
 │       ├── app.js
 │       ├── admin.js
@@ -59,7 +62,8 @@ eduvera/
 │       ├── teachers.js
 │       ├── attendance.js
 │       ├── examinations.js
-│       └── finance.js
+│       ├── finance.js
+│       └── portal.js
 └── views/
     ├── index.ejs
     ├── auth/
@@ -116,6 +120,11 @@ eduvera/
     │       ├── invoice-view.ejs
     │       ├── receipt.ejs
     │       └── reports.ejs
+    ├── portal/
+    │   ├── dashboard.ejs
+    │   ├── section.ejs
+    │   ├── password.ejs
+    │   └── receipt.ejs
     └── teacher/
         ├── dashboard.ejs
         ├── attendance/
@@ -185,3 +194,16 @@ eduvera/
 - Payment amounts cannot exceed the remaining invoice balance. Payment records are not edited or deleted through the finance interface; unpaid invoices may be cancelled with a recorded reason, while invoices with payments remain in the financial history.
 - Fee structures, invoices and payments are school-scoped. A student with invoice history and a class with fee or invoice history cannot be hard-deleted.
 - The finance portal is administrator-only and provides fee setup, invoice registers, payment receipts, outstanding and overdue balances, and session/term and class collection reports. The first release records Nigerian naira (NGN) payments manually; it does not connect to a bank or payment gateway.
+
+
+## Student and parent portals
+
+- Student portal access is linked directly from Student.portalUser to a single User account with the student role.
+- A ParentStudent relationship links a parent account to one student. A parent account can therefore be linked to multiple children, and access to each child can be revoked independently by the school administrator.
+- Student and parent portal routes require the matching account role, school ID and account linkage. Parent pages accept a child selection only when an active ParentStudent link exists for that parent and school.
+- Student and parent views are read-only. They display published examination results, attendance history, class timetable entries, fee invoices and payment receipts; they cannot edit academic or finance records.
+- New portal accounts are provisioned by the school administrator with an initial password. User.mustChangePassword forces the account holder to change that password before accessing portal pages.
+- Student portal access is deactivated when the student record is changed to a non-active status. Administrators can reactivate portal login only after the student record is active again.
+- Parent access is revoked per parent–student relationship, without deleting the parent's shared account or other child links.
+- Student and parent receipt pages verify the payment belongs to the linked student and use the saved payment balance snapshot.
+- Login rejects ambiguous email addresses that match multiple school accounts, preventing authentication against an arbitrary school account.

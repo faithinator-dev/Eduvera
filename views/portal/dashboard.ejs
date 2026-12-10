@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/portal.css">
+</head>
+<body class="portal-page">
+<div class="portal-layout">
+  <aside class="portal-sidebar">
+    <a href="<%= rootPath %>/dashboard" class="portal-brand"><span>E</span> Eduvera</a>
+    <div class="portal-user-card">
+      <span class="portal-avatar"><%= isParent ? (user.firstName.charAt(0) + user.lastName.charAt(0)).toUpperCase() : (student ? student.firstName.charAt(0) : user.firstName.charAt(0)).toUpperCase() %></span>
+      <div><strong><%= user.firstName %> <%= user.lastName %></strong><small><%= isParent ? "Parent / guardian" : "Student account" %></small></div>
+    </div>
+    <nav class="portal-nav">
+      <span class="portal-nav-label">MY PORTAL</span>
+      <a class="active" href="<%= rootPath %>/dashboard<%= querySuffix %>">Overview</a>
+      <a href="<%= rootPath %>/results<%= querySuffix %>">Academic results</a>
+      <a href="<%= rootPath %>/attendance<%= querySuffix %>">Attendance</a>
+      <a href="<%= rootPath %>/timetable<%= querySuffix %>">Class timetable</a>
+      <a href="<%= rootPath %>/fees<%= querySuffix %>">School fees</a>
+    </nav>
+    <div class="portal-sidebar-bottom">
+      <a href="/account/password">Change password</a>
+      <form action="/logout" method="POST"><button type="submit">Sign out ↗</button></form>
+    </div>
+  </aside>
+  <main class="portal-main">
+    <header class="portal-topbar"><div><span><%= school.name %></span><h1><%= isParent ? "Parent portal" : "Student portal" %></h1></div><span class="portal-topbar-user"><%= user.firstName %> <%= user.lastName %></span></header>
+    <section class="portal-content">
+      <% if (isParent && children.length > 0) { %>
+        <section class="portal-children">
+          <div class="portal-section-heading"><div><span class="portal-eyebrow">LINKED STUDENTS</span><h2>Choose a child</h2></div><span class="portal-count"><%= children.length %> linked</span></div>
+          <div class="portal-child-grid">
+            <% children.forEach(item => { const child = item.student; %>
+              <a class="portal-child-card <%= student && String(student._id) === String(child._id) ? 'selected' : '' %>" href="/parent/dashboard?studentId=<%= child._id %>">
+                <span class="portal-child-avatar"><%= child.firstName.charAt(0).toUpperCase() %></span>
+                <span><strong><%= [child.firstName, child.middleName, child.lastName].filter(Boolean).join(" ") %></strong><small><%= item.relationship || "Parent / guardian" %> · <%= child.class ? child.class.name + (child.class.section ? " " + child.class.section : "") : "Class not assigned" %></small></span>
+                <b>→</b>
+              </a>
+            <% }) %>
+          </div>
+        </section>
+      <% } %>
+
+      <% if (noLinkedChildren || !student) { %>
+        <section class="portal-empty-state"><span>◎</span><h2>No linked student yet</h2><p>Your parent account is active, but the school has not linked a student record to it. Contact the school administrator to request access.</p></section>
+      <% } else { %>
+        <section class="portal-welcome">
+          <div><p class="portal-eyebrow"><%= isParent ? "STUDENT OVERVIEW" : "YOUR SCHOOL RECORD" %></p><h2>Hello, <%= isParent ? user.firstName : student.firstName %>.</h2><p><strong><%= [student.firstName, student.middleName, student.lastName].filter(Boolean).join(" ") %></strong> · <%= student.class ? student.class.name + (student.class.section ? " " + student.class.section : "") : "Class not assigned" %> · <%= data.session || "Session not set" %></p></div>
+          <div class="portal-admission"><span>Admission number</span><strong><%= student.admissionNumber %></strong><small><%= student.status %></small></div>
+        </section>
+
+        <div class="portal-stats">
+          <article><span>Attendance rate</span><strong><%= data.attendanceSummary.rate %>%</strong><small><%= data.attendanceSummary.total %> attendance record(s)</small></article>
+          <article><span>Published assessments</span><strong><%= data.resultGroups.length %></strong><small>Available results</small></article>
+          <article><span>Outstanding fees</span><strong>₦<%= formatMoney(data.invoiceSummary.balance) %></strong><small>Across active invoices</small></article>
+          <article><span>Fees paid</span><strong>₦<%= formatMoney(data.invoiceSummary.paid) %></strong><small>Recorded payments</small></article>
+        </div>
+
+        <div class="portal-dashboard-grid">
+          <section class="portal-panel">
+            <div class="portal-panel-heading"><div><span class="portal-eyebrow">ACADEMIC PERFORMANCE</span><h3>Recent results</h3></div><a href="<%= rootPath %>/results<%= querySuffix %>">View all →</a></div>
+            <% if (!data.resultGroups.length) { %><div class="portal-empty"><strong>No published results yet</strong><p>Published examination results will appear here.</p></div><% } else { %>
+              <% data.resultGroups.slice(0,3).forEach(group => { %>
+                <div class="portal-result-group"><div class="portal-result-title"><strong><%= group.exam.name %></strong><span><%= group.exam.term %> · <%= group.exam.academicSession %></span></div>
+                  <% group.results.slice(0,4).forEach(result => { %><div class="portal-result-row"><span><%= result.subject?.name || "Subject" %></span><strong><%= result.totalScore %> / <%= result.maxScore %></strong><b><%= result.grade %></b></div><% }) %>
+                </div>
+              <% }) %>
+            <% } %>
+          </section>
+
+          <section class="portal-panel">
+            <div class="portal-panel-heading"><div><span class="portal-eyebrow">FEE ACCOUNT</span><h3>Recent invoices</h3></div><a href="<%= rootPath %>/fees<%= querySuffix %>">View all →</a></div>
+            <% if (!data.invoices.length) { %><div class="portal-empty"><strong>No invoices available</strong><p>School fee statements will appear here when issued.</p></div><% } else { %>
+              <% data.invoices.slice(0,4).forEach(invoice => { %>
+                <div class="portal-invoice-row"><span><strong><%= invoice.feeName %></strong><small><%= invoice.term %> · Due <%= new Date(invoice.dueDate).toLocaleDateString("en-NG") %></small></span><span><strong>₦<%= formatMoney(invoice.balance) %></strong><small><%= invoice.balance <= 0 ? "Paid" : (invoice.amountPaid > 0 ? "Part-paid" : "Outstanding") %></small></span></div>
+              <% }) %>
+            <% } %>
+          </section>
+        </div>
+
+        <section class="portal-panel">
+          <div class="portal-panel-heading"><div><span class="portal-eyebrow">WEEKLY PLAN</span><h3>Class timetable</h3></div><a href="<%= rootPath %>/timetable<%= querySuffix %>">Full timetable →</a></div>
+          <% if (!data.timetable.length) { %><div class="portal-empty"><strong>No timetable entries yet</strong><p>Your class timetable will appear here when the school publishes its schedule.</p></div><% } else { %>
+            <div class="portal-week-preview">
+              <% data.weekdayGroups.filter(day => day.entries.length).slice(0,5).forEach(day => { %><div class="portal-day-preview"><strong><%= day.label %></strong><span><%= day.entries.length %> lesson(s)</span><small><%= day.entries.slice(0,3).map(entry => entry.subject?.name || "Lesson").join(" · ") %></small></div><% }) %>
+            </div>
+          <% } %>
+        </section>
+      <% } %>
+      <p class="portal-footer-note">Eduvera · Your school information, in one place.</p>
+    </section>
+  </main>
+</div>
+</body>
+</html>

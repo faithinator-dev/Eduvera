@@ -54,6 +54,12 @@ const studentSchema = new mongoose.Schema(
       lowercase: true,
     },
 
+    portalUser: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
     address: {
       type: String,
       trim: true,
