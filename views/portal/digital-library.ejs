@@ -23,8 +23,8 @@
           <% if (!schoolBooks.length) { %><div class="digital-empty">Your school has not uploaded any digital books yet.</div><% } %>
           <% schoolBooks.forEach(book => { %>
             <article class="digital-book-card">
-              <% if (book.coverFileId) { %><img class="digital-book-cover" src="/<%= isParent ? 'parent' : 'student' %>/library/covers/<%= book._id %>" alt="Cover for <%= book.title %>"><% } else { %><div class="digital-book-cover digital-cover-placeholder">PDF</div><% } %>
-              <div class="digital-book-copy"><span class="library-category"><%= book.category %></span><h3><%= book.title %></h3><p>by <%= book.author %></p><% if (book.description) { %><small><%= book.description %></small><% } %><a class="digital-read-link" href="/<%= isParent ? 'parent' : 'student' %>/library/files/<%= book._id %>" target="_blank" rel="noopener">Read PDF ↗</a></div>
+              <% if (book.coverFileId) { %><img class="digital-book-cover" src="/<%= isParent ? 'parent' : 'student' %>/library/covers/<%= book._id %>?<%= isParent ? 'studentId=' + encodeURIComponent(studentId) : '' %>" alt="Cover for <%= book.title %>"><% } else { %><div class="digital-book-cover digital-cover-placeholder">PDF</div><% } %>
+              <div class="digital-book-copy"><span class="library-category"><%= book.category %></span><h3><%= book.title %></h3><p>by <%= book.author %></p><% if (book.description) { %><small><%= book.description %></small><% } %><a class="digital-read-link" href="/<%= isParent ? 'parent' : 'student' %>/library/files/<%= book._id %>?<%= isParent ? 'studentId=' + encodeURIComponent(studentId) : '' %>" target="_blank" rel="noopener">Read PDF ↗</a></div>
             </article>
           <% }) %>
         </div>
