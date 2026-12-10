@@ -152,6 +152,7 @@ const loadStudentData = async (school, student) => {
     payments,
     timetable,
     hostelAllocation,
+    transportAllocation,
   ] = await Promise.all([
       AttendanceRecord.find({
         school: school._id,
@@ -325,6 +326,7 @@ const loadStudentData = async (school, student) => {
     invoiceSummary,
     timetable,
     hostelAllocation,
+    transportAllocation,
     weekdayGroups,
   };
 };
