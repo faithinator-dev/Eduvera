@@ -149,3 +149,21 @@ The earlier codebase placed school settings, academic administration and hostel 
 - **Application tracking:** `/admissions/track`
 
 **Implementation boundaries:** no document uploads, application fees/payment gateway, automated email/SMS, entrance examination scheduling, automatic class assignment or portal account creation during approval. Schools share their application URL with prospective families.
+
+
+### Phase 21 — Subscription & Billing
+
+- Eduvera uses four paid subscription tiers: Starter, Growth, Professional and Custom / Enterprise. There is no free plan or trial.
+- Newly registered schools begin in a pending-payment state and are directed to subscription checkout before accessing school operations.
+- Subscription pricing is configurable through server environment variables for monthly and annual NGN prices; prices are not hard-coded into the application.
+- Paystack checkout is initialized server-side. The callback verifies each transaction with Paystack before applying the subscription, checks school metadata, currency and exact configured amount, and uses a unique transaction reference to prevent duplicate activation.
+- A signed Paystack charge-success webhook is supported. Transaction references, plan, billing period, amount, payment channel and timestamps are retained in school-scoped billing history.
+- Monthly and annual subscription periods are calculated from the current active expiry date when a school renews early. Expired or unpaid schools are redirected to the billing page; subscription and callback routes remain available so payment can be completed.
+- Custom / Enterprise requests capture the school's contact details, approximate student count and requirements for a tailored commercial quote.
+- **Admin area:** /admin/subscription
+- **Payment callback:** /billing/paystack/callback
+- **Paystack webhook:** /billing/paystack/webhook
+
+**Configuration:** set PAYSTACK_SECRET_KEY, APP_URL, and the six EDUVERA_PLAN_<PLAN>_<MONTHLY|ANNUAL>_NGN price variables. The Paystack dashboard webhook URL must point to /billing/paystack/webhook. No card or bank credentials are stored by Eduvera.
+
+**Implementation boundaries:** subscriptions currently renew manually; automatic recurring charges, proration, refunds, tax invoices, platform-owner quote management and plan-specific feature/seat enforcement are not included. Custom requests are recorded for follow-up; a platform-level sales console and custom-plan activation workflow remain future work.

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/subscription.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "subscription" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Subscription & Billing" }) %>
+    <section class="dashboard-content billing-page">
+      <header class="billing-hero">
+        <div><span class="billing-eyebrow">EDUVERA MEMBERSHIP</span><h1>Choose the right plan for your school.</h1><p>All Eduvera plans are paid subscriptions. Choose monthly or annual billing, or request a tailored enterprise agreement.</p></div>
+        <div class="billing-current"><small>CURRENT SUBSCRIPTION</small><strong><%= school.subscription?.plan ? school.subscription.plan.charAt(0).toUpperCase()+school.subscription.plan.slice(1) : "No plan" %></strong><span class="billing-status <%= school.subscription?.status || "pending" %>"><%= school.subscription?.status || "pending payment" %></span><small><%= school.subscription?.periodEnd ? "Renews / ends "+new Date(school.subscription.periodEnd).toLocaleDateString("en-NG") : "Activate a paid plan to unlock your school workspace." %></small></div>
+      </header>
+
+      <% if (notice) { %><div class="billing-alert success"><%= notice %></div><% } %>
+      <% if (error) { %><div class="billing-alert error"><%= error %></div><% } %>
+      <% if (!paystackReady) { %><div class="billing-alert warning">Online payment is not connected yet. Add PAYSTACK_SECRET_KEY to your server environment before accepting payments.</div><% } %>
+
+      <div class="billing-plan-grid">
+        <% plans.forEach((plan, index) => { %>
+          <article class="billing-plan <%= plan.key === "professional" ? "featured" : "" %>">
+            <% if (plan.key === "professional") { %><span class="billing-popular">ADVANCED</span><% } %>
+            <div class="billing-plan-top"><span class="billing-plan-name"><%= plan.name %></span><p><%= plan.description %></p></div>
+            <% if (plan.key !== "custom") { %>
+              <div class="billing-price"><strong><%= plan.monthlyLabel %></strong><span>/ month</span></div>
+              <div class="billing-annual">Annual: <strong><%= plan.annualLabel %></strong></div>
+              <form method="POST" action="/admin/subscription/checkout" class="billing-checkout">
+                <input type="hidden" name="plan" value="<%= plan.key %>">
+                <label>Billing period<select name="interval"><option value="monthly">Monthly — <%= plan.monthlyLabel %></option><option value="annual">Annual — <%= plan.annualLabel %></option></select></label>
+                <button type="submit" <%= (!paystackReady || !plan.available) ? "disabled" : "" %>><%= school.subscription?.plan === plan.key && school.subscription?.status === "active" ? "Renew / extend plan" : "Choose "+plan.name %></button>
+                <% if (!plan.available) { %><small>Pricing has not been configured for both billing periods.</small><% } %>
+              </form>
+            <% } else { %>
+              <div class="billing-price"><strong>Tailored</strong><span> quotation</span></div>
+              <div class="billing-annual">Designed around your school's requirements.</div>
+            <% } %>
+            <ul><% plan.features.forEach(feature => { %><li><span>✓</span><%= feature %></li><% }) %></ul>
+            <% if (plan.key === "custom") { %>
+              <a class="billing-contact-link" href="#custom-request">Request a custom plan</a>
+            <% } %>
+          </article>
+        <% }) %>
+      </div>
+
+      <section class="billing-section" id="custom-request">
+        <div class="billing-section-heading"><div><span class="billing-eyebrow">TAILORED AGREEMENT</span><h2>Request a Custom / Enterprise plan</h2><p>Tell us about your school group, expected capacity and integrations.</p></div></div>
+        <form class="billing-custom-form" method="POST" action="/admin/subscription/custom-request">
+          <label>Contact name<input name="contactName" required maxlength="120" value="<%= user.firstName %> <%= user.lastName %>"></label>
+          <label>Contact email<input name="contactEmail" type="email" required maxlength="160" value="<%= user.email %>"></label>
+          <label>Phone number<input name="phone" maxlength="40" value="<%= user.phone || school.phone || '' %>"></label>
+          <label>Approximate student count<input name="studentCount" type="number" min="0" max="100000" placeholder="e.g. 2500"></label>
+          <label class="billing-wide">What does your school need?<textarea name="requirements" rows="4" maxlength="2000" placeholder="Campuses, integrations, onboarding, support or special requirements..."></textarea></label>
+          <div class="billing-wide"><button type="submit">Submit custom plan request</button></div>
+        </form>
+        <% if (requests.length) { %><p class="billing-request-note">Your latest custom-plan request: <strong><%= requests[0].status %></strong> · submitted <%= new Date(requests[0].createdAt).toLocaleDateString("en-NG") %>.</p><% } %>
+      </section>
+
+      <section class="billing-section">
+        <div class="billing-section-heading"><div><span class="billing-eyebrow">PAYMENT RECORDS</span><h2>Billing history</h2><p>Successful Paystack payments for this school.</p></div></div>
+        <div class="billing-table-wrap"><table><thead><tr><th>Date</th><th>Plan</th><th>Period</th><th>Amount</th><th>Reference</th><th>Status</th></tr></thead><tbody>
+          <% if (!payments.length) { %><tr><td colspan="6" class="billing-empty">No subscription payments have been recorded yet.</td></tr><% } %>
+          <% payments.forEach(payment => { %><tr><td><%= new Date(payment.paidAt || payment.createdAt).toLocaleDateString("en-NG") %></td><td><%= payment.plan.charAt(0).toUpperCase()+payment.plan.slice(1) %></td><td><%= payment.billingInterval %></td><td>₦<%= (payment.amount/100).toLocaleString("en-NG") %></td><td><code><%= payment.reference %></code></td><td><span class="billing-status <%= payment.status %>"><%= payment.status %></span></td></tr><% }) %>
+        </tbody></table></div>
+      </section>
+      <p class="billing-footnote">Payments are processed by Paystack. Eduvera stores transaction references and subscription records; it does not store card numbers or bank credentials. Subscriptions currently renew manually through the billing page; automatic recurring charges are not enabled.</p>
+    </section>
+  </main>
+</div>
+</body>
+</html>

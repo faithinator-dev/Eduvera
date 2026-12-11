@@ -563,45 +563,22 @@
 
 
                     <div class="subscription-card">
-
                         <div>
-
-                            <span>
-                                Current plan
-                            </span>
-
-                            <strong>
-                                <%= school.subscription?.plan || "Starter" %>
-                            </strong>
-
+                            <span>Current paid plan</span>
+                            <strong><%= school.subscription?.plan ? school.subscription.plan.charAt(0).toUpperCase()+school.subscription.plan.slice(1) : "No plan" %></strong>
                         </div>
-
                         <div class="plan-status">
                             <span></span>
-                            <%= school.subscription?.status || "Trial" %>
+                            <%= school.subscription?.status || "pending" %>
                         </div>
-
                     </div>
 
-
                     <div class="trial-progress">
-
                         <div class="progress-label">
-
-                            <span>
-                                Trial period
-                            </span>
-
-                            <strong>
-                                14 days
-                            </strong>
-
+                            <span>Subscription period ends</span>
+                            <strong><%= school.subscription?.periodEnd ? new Date(school.subscription.periodEnd).toLocaleDateString("en-NG") : "Not set" %></strong>
                         </div>
-
-                        <div class="progress-track">
-                            <div class="progress-fill"></div>
-                        </div>
-
+                        <a href="/admin/subscription">Manage subscription and billing →</a>
                     </div>
 
                 </section>
