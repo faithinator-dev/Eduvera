@@ -54,4 +54,4 @@ app.use("/", payrollRoutes);
 app.use("/", analyticsRoutes);
 app.use("/", admissionsRoutes);
 app.use((req, res) => res.status(404).send("Page not found"));
-app.listen(PORT, () => console.log(\`Eduvera running on http://localhost:\${PORT}\`));
+app.listen(PORT, () => console.log("Eduvera running on http://localhost:" + PORT));
