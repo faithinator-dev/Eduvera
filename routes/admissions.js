@@ -10,7 +10,7 @@ const { protect, requireRole } = require("../middleware/auth");
 const router = express.Router();
 const clean = (value) => String(value ?? "").trim();
 const emailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-const makeTrackingCode = () => "EDU-" + crypto.randomBytes(5).toString("hex").toUpperCase();
+const makeTrackingCode = () => "EDU-" + crypto.randomBytes(16).toString("hex").toUpperCase();
 
 const loadSchool = async (req, res, next) => {
   try {
@@ -48,7 +48,9 @@ router.post("/admissions/apply", async (req, res) => {
     const sessions = await AcademicSession.find({ school: schoolId, status: { $in: ["active", "planned"] } }).select("name").sort({ startDate: 1 }).lean();
     const formData = req.body;
     const required = ["firstName", "lastName", "dateOfBirth", "gender", "guardianName", "guardianPhone", "guardianEmail", "academicSession"];
-    if (required.some((key) => !clean(formData[key])) || !emailValid(clean(formData.guardianEmail))) {
+    const birthDate = new Date(clean(formData.dateOfBirth) + "T00:00:00.000Z");
+    const validBirthDate = !Number.isNaN(birthDate.getTime()) && birthDate.toISOString().slice(0, 10) === clean(formData.dateOfBirth) && birthDate <= new Date();
+    if (required.some((key) => !clean(formData[key])) || !validBirthDate || !emailValid(clean(formData.guardianEmail))) {
       return res.status(400).render("admissions/apply", { title: "Apply to " + school.name, school, sessions, error: "Complete all required fields and enter a valid guardian email address.", formData });
     }
     const session = await AcademicSession.findOne({ school: schoolId, name: clean(formData.academicSession), status: { $in: ["active", "planned"] } }).select("_id name").lean();
@@ -80,7 +82,7 @@ router.post("/admissions/track", async (req, res) => {
   const trackingCode = clean(req.body.trackingCode).toUpperCase();
   const guardianEmail = clean(req.body.guardianEmail).toLowerCase();
   try {
-    const application = await AdmissionApplication.findOne({ trackingCode, guardianEmail }).select("firstName lastName status academicSession requestedClass decisionNote createdAt updatedAt").lean();
+    const application = await AdmissionApplication.findOne({ trackingCode, guardianEmail }).select("firstName lastName status academicSession requestedClass decisionNote admissionNumber createdAt updatedAt").lean();
     if (!application) return res.status(404).render("admissions/track", { title: "Track application", result: null, error: "No application matched those details. Check the tracking code and guardian email.", trackingCode, guardianEmail });
     return res.render("admissions/track", { title: "Track application", result: application, error: null, trackingCode, guardianEmail });
   } catch (error) {
