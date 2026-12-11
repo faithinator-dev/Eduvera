@@ -118,3 +118,19 @@ The earlier codebase placed school settings, academic administration and hostel 
 - **Employee areas:** /teacher/payslips and /staff/payslips
 
 **Implementation boundaries:** no bank transfers or payment gateway, automated PAYE/pension/statutory calculations, payroll tax advice, salary advances, loan deductions, attendance-linked deductions, bulk bank-file export or automatic payslip email delivery. Schools must validate applicable employment and payroll obligations with qualified professionals.
+
+
+### Phase 19 — Advanced School Analytics & Reporting
+
+- Adds a consolidated, school-admin-only analytics centre at `/admin/analytics`.
+- School overview includes active students, active classes, active teachers and non-teaching staff.
+- Attendance summaries show saved present, absent, late and excused records plus an attendance rate that excludes excused records from its denominator.
+- Academic summaries use published examinations only and show average percentage, unique students assessed, result-record count and grade distribution.
+- Fee summaries report non-cancelled invoices, billed value, recorded collections, outstanding balances and payment methods.
+- Payroll summaries use recorded payroll-run snapshots and distinguish gross, net and payments marked as paid.
+- Staff leave counts include requests overlapping the selected reporting period.
+- Reports support date-range and academic-session filters. CSV export uses the same school-scoped report calculations and protects spreadsheet cells from formula injection.
+- **Admin area:** `/admin/analytics`
+- **CSV export:** `/admin/analytics/export.csv`
+
+**Reporting definitions and boundaries:** academic result averages use published assessment records whose result update timestamps fall inside the selected period. Fee invoice totals use non-cancelled invoices created during the period; payment collections use payment dates. Payroll totals use payroll runs created during the period. Attendance uses saved student-level registers. Staff leave counts are based on requests overlapping the period. The dashboard is an operational summary, not an audited financial statement; no cross-school comparisons or automated decisions are made.
