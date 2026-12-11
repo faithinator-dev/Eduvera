@@ -133,22 +133,20 @@
 
     <p class="nav-label">SYSTEM</p>
 
-    <a href="#" class="nav-item">
-      <span class="nav-icon">⚙</span>
-      <span>Settings</span>
+    <a href="/admin/subscription" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'subscription' ? 'active' : '' %>">
+      <span class="nav-icon">₦</span>
+      <span>Subscription & Billing</span>
     </a>
   </nav>
 
   <div class="sidebar-bottom">
-    <div class="trial-card">
-      <div class="trial-icon">✦</div>
-
+    <a href="/admin/subscription" class="trial-card">
+      <div class="trial-icon">₦</div>
       <div>
-        <strong> Free trial </strong>
-
-        <span> Explore Eduvera </span>
+        <strong>Subscription</strong>
+        <span>Manage your paid plan</span>
       </div>
-    </div>
+    </a>
 
     <form action="/logout" method="POST">
       <button type="submit" class="logout-button">
