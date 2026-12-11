@@ -134,3 +134,18 @@ The earlier codebase placed school settings, academic administration and hostel 
 - **CSV export:** `/admin/analytics/export.csv`
 
 **Reporting definitions and boundaries:** academic result averages use published assessment records whose result update timestamps fall inside the selected period. Fee invoice totals use non-cancelled invoices created during the period; payment collections use payment dates. Payroll totals use payroll runs created during the period. Attendance uses saved student-level registers. Staff leave counts are based on requests overlapping the period. The dashboard is an operational summary, not an audited financial statement; no cross-school comparisons or automated decisions are made.
+
+
+### Phase 20 — Student Admissions & Enrolment Management
+
+- Public school-specific application form at `/admissions/apply?school=<school-id>` collects applicant identity, date of birth, requested class/session and parent/guardian contact information.
+- Each application receives a random tracking code. Guardians can check status at `/admissions/track` using the code and guardian email.
+- School administrators review applications in `/admin/admissions`, move pending applications into review, and approve or reject them.
+- Rejection requires a reason; reviewer and decision timestamps are retained.
+- Approval creates a school-scoped active Student record with a generated admission number and guardian contact details. Optional class placement is restricted to an active class in the requested academic session and checks configured capacity.
+- Student creation remains administrator-controlled. Portal accounts are not silently created; administrators use the existing portal-provisioning controls after admission.
+- **Admin area:** `/admin/admissions`
+- **Public application:** `/admissions/apply?school=<school-id>`
+- **Application tracking:** `/admissions/track`
+
+**Implementation boundaries:** no document uploads, application fees/payment gateway, automated email/SMS, entrance examination scheduling, automatic class assignment or portal account creation during approval. Schools share their application URL with prospective families.
