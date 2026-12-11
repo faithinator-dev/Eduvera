@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 
 const School = require("../models/School");
+const AcademicSession = require("../models/AcademicSession");
 const Student = require("../models/Student");
 const User = require("../models/User");
 const ClassModel = require("../models/Class");
@@ -59,7 +60,7 @@ const buildReport = async (schoolId, fromKey, toKey, selectedSession) => {
     ClassModel.countDocuments({ school: schoolId, status: "active", ...(selectedSession ? { academicSession: selectedSession } : {}) }),
     User.countDocuments({ school: schoolId, role: "teacher", isActive: true }),
     User.countDocuments({ school: schoolId, role: "staff", isActive: true }),
-    FeeInvoice.distinct("academicSession", { school: schoolId }),
+    AcademicSession.find({ school: schoolId }).select("name").sort({ name: -1 }).lean(),
     AttendanceRecord.aggregate([
       { $match: { school: schoolObjectId, date: dateRange, ...(selectedSession ? { academicSession: selectedSession } : {}) } },
       { $group: { _id: "$status", count: { $sum: 1 } } }
@@ -113,7 +114,7 @@ const buildReport = async (schoolId, fromKey, toKey, selectedSession) => {
   leaveRows.forEach((row) => { if (Object.prototype.hasOwnProperty.call(leave, row._id)) leave[row._id] = row.count; });
   const feeCollectionRate = fees.billed > 0 ? round((fees.collected / fees.billed) * 100) : 0;
   return {
-    studentCount, classCount, teacherCount, staffCount, sessions: sessions.filter(Boolean).sort().reverse(),
+    studentCount, classCount, teacherCount, staffCount, sessions: sessions.map((item) => item.name),
     attendance, attendanceRate, attendanceDenominator, academic: { ...academic, average: round(academic.average) },
     gradeRows, fees: { ...fees, collectionRate: feeCollectionRate }, paymentRows,
     payroll: { ...payroll, gross: round(payroll.gross), net: round(payroll.net), paid: round(payroll.paid) },
@@ -128,7 +129,7 @@ router.get(["/admin/analytics", "/admin/analytics/export.csv"], protect, require
     const fromKey = isDateKey(req.query.from) ? req.query.from : defaultFrom;
     const toKey = isDateKey(req.query.to) ? req.query.to : today;
     if (fromKey > toKey) return res.status(400).send("The report start date must be on or before the end date.");
-    const sessionOptions = await FeeInvoice.distinct("academicSession", { school: req.user.school });
+    const sessionOptions = (await AcademicSession.find({ school: req.user.school }).select("name").sort({ name: -1 }).lean()).map((item) => item.name);
     const selectedSession = clean(req.query.session);
     if (selectedSession && !sessionOptions.includes(selectedSession)) return res.status(400).send("Choose a valid academic session.");
     const report = await buildReport(req.user.school, fromKey, toKey, selectedSession);
