@@ -278,14 +278,6 @@ router.post("/register-school", async (req, res) => {
     }
 
     /* =================================================
-               TRIAL
-            ================================================= */
-
-    const trialEndsAt = new Date();
-
-    trialEndsAt.setDate(trialEndsAt.getDate() + 14);
-
-    /* =================================================
                CREATE SCHOOL
             ================================================= */
 
@@ -307,12 +299,9 @@ router.post("/register-school", async (req, res) => {
       status: "active",
 
       subscription: {
-        plan: "starter",
-
-        status: "trial",
+        plan: null,
+        status: "pending"
       },
-
-      trialEndsAt,
     });
 
     try {
@@ -348,7 +337,7 @@ router.post("/register-school", async (req, res) => {
 
       setAuthCookie(res, token);
 
-      return res.redirect("/admin/dashboard");
+      return res.redirect("/admin/subscription");
     } catch (userError) {
       /*
        * If the admin account fails,
