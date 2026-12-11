@@ -50,12 +50,12 @@ const addPeriod = (from, interval) => {
   return date;
 };
 
-const paystackRequest = async (endpoint, body) => {
+const paystackRequest = async (endpoint, body, method = "POST") => {
   if (!process.env.PAYSTACK_SECRET_KEY) throw new Error("Paystack is not configured. Add PAYSTACK_SECRET_KEY to the server environment.");
   const response = await fetch("https://api.paystack.co" + endpoint, {
-    method: "POST",
+    method,
     headers: { Authorization: "Bearer " + process.env.PAYSTACK_SECRET_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify(body)
+    ...(method === "GET" ? {} : { body: JSON.stringify(body || {}) })
   });
   const result = await response.json();
   if (!response.ok || !result.status) throw new Error(result.message || "Payment provider request failed.");
@@ -212,11 +212,11 @@ router.post("/admin/subscription/custom-request", protect, requireRole("school_a
   }
 });
 
-router.get("/billing/paystack/callback", protect, async (req, res) => {
+router.get("/billing/paystack/callback", protect, requireRole("school_admin"), async (req, res) => {
   try {
     const reference = clean(req.query.reference || req.query.trxref, 120);
     if (!reference) return res.redirect("/admin/subscription?error=Payment%20reference%20was%20not%20provided.");
-    const data = await paystackRequest("/transaction/verify/" + encodeURIComponent(reference), {});
+    const data = await paystackRequest("/transaction/verify/" + encodeURIComponent(reference), null, "GET");
     if (data.status !== "success" || data.currency !== "NGN") {
       return res.redirect("/admin/subscription?error=Payment%20could%20not%20be%20verified.");
     }
