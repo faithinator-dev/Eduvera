@@ -11,8 +11,8 @@ const schoolSchema = new mongoose.Schema({
   logo: { type: String, default: "" },
   status: { type: String, enum: ["active", "suspended", "pending"], default: "active" },
   subscription: {
-    plan: { type: String, enum: ["starter", "growth", "professional", "custom"], default: null },
-    status: { type: String, enum: ["pending", "active", "expired", "cancelled"], default: "pending" },
+    plan: { type: String, enum: ["starter", "growth", "professional", "custom", "enterprise"], default: null },
+    status: { type: String, enum: ["pending", "active", "expired", "cancelled", "trial"], default: "pending" },
     billingInterval: { type: String, enum: ["monthly", "annual"], default: null },
     periodStart: { type: Date, default: null },
     periodEnd: { type: Date, default: null },
