@@ -23,6 +23,7 @@ const libraryRoutes = require("./routes/library");
 const digitalLibraryRoutes = require("./routes/digitalLibrary");
 const hrRoutes = require("./routes/hr");
 const payrollRoutes = require("./routes/payroll");
+const analyticsRoutes = require("./routes/analytics");
 
 const app = express();
 
@@ -87,6 +88,8 @@ app.use("/", digitalLibraryRoutes);
 app.use("/", hrRoutes);
 
 app.use("/", payrollRoutes);
+
+app.use("/", analyticsRoutes);
 
 app.use((req, res) => {
   res.status(404).send("Page not found");
