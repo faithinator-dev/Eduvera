@@ -309,3 +309,12 @@ eduvera/
 - Employees can create and view only their own leave requests. They can cancel only requests that are still pending.
 - School administrators can view the school's HR directory and leave requests, create non-teaching employee accounts, and approve or reject pending requests. A rejection requires a reason.
 - Pending and approved leave date ranges cannot overlap for the same employee. HR data is not shared across schools.
+
+
+## Admissions relationships (Phase 20)
+
+- AdmissionApplication belongs to one school and stores applicant/guardian details, academic session, tracking code, status and review/decision audit data.
+- Public status lookup requires both the randomly generated tracking code and matching guardian email.
+- Only a school administrator can review or decide applications and create a Student record from an approved application.
+- Optional class placement must use an active class in the same academic session and respect configured class capacity.
+- Portal accounts are provisioned separately through the existing administrator-controlled workflow.

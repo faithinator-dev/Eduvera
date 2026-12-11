@@ -36,6 +36,11 @@
 
     <p class="nav-label">SCHOOL MANAGEMENT</p>
 
+    <a href="/admin/admissions" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'admissions' ? 'active' : '' %>">
+      <span class="nav-icon">✦</span>
+      <span>Admissions</span>
+    </a>
+
     <a href="/admin/students" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'students' ? 'active' : '' %>">
       <span class="nav-icon">♙</span>
       <span>Students</span>
