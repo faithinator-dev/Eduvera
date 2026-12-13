@@ -17,7 +17,7 @@ const FEATURES=[
 {id:"hr",name:"Staff HR & Leave Management",description:"Staff directory, employee profiles and leave requests/approvals.",monthlyNgn:3500},
 {id:"payroll",name:"Payroll & Payslips",description:"Salary structures, payroll runs, payment records and private payslips.",monthlyNgn:4000},
 {id:"analytics",name:"Advanced Analytics & Reports",description:"School-wide performance, attendance, finance and HR analytics.",monthlyNgn:3000},
-{id:"admissions",name:"Admissions & Enrolment",description:"Public applications, tracking, review and approved student enrolment.",monthlyNgn:4000}
+{id:"admissions",name:"Admissions & Enrolment",description:"Public applications, tracking, review and approved student enrolment.",monthlyNgn:2500}
 ];
 const STARTER=["dashboard","students","classes","teachers","attendance","timetable","exams","finance","portals","school-operations","hostel"];
 const GROWTH=[...STARTER,"communications","transport","library","digital-library","hr"];
