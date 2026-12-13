@@ -1,56 +1,21 @@
-const jwt = require("jsonwebtoken");
-const User = require("../models/User");
-const School = require("../models/School");
-
-const protect = async (req, res, next) => {
-  try {
-    const token = req.cookies.ed_token;
-    if (!token) return res.redirect("/login");
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const userId = decoded.userId || decoded.id || decoded._id;
-    if (!userId) {
-      res.clearCookie("ed_token");
-      return res.redirect("/login");
-    }
-    const user = await User.findById(userId).select("-password");
-    if (!user) {
-      console.error("AUTH USER NOT FOUND:", userId);
-      res.clearCookie("ed_token");
-      return res.redirect("/login");
-    }
-    if (!user.isActive) {
-      res.clearCookie("ed_token");
-      return res.status(403).send("Your account has been deactivated.");
-    }
-    req.user = user;
-    req.auth = decoded;
-
-    const billingRoute = req.path.startsWith("/admin/subscription") || req.path === "/billing/paystack/callback";
-    if (!billingRoute) {
-      const school = await School.findById(user.school).select("subscription status");
-      if (!school) return res.status(404).send("School account not found.");
-      const subscription = school.subscription || {};
-      const active = subscription.status === "active" && subscription.periodEnd && new Date(subscription.periodEnd) > new Date();
-      if (!active) {
-        if (subscription.status === "active" && subscription.periodEnd && new Date(subscription.periodEnd) <= new Date()) {
-          school.subscription.status = "expired";
-          await school.save();
-        }
-        return res.redirect("/admin/subscription");
-      }
-    }
-    return next();
-  } catch (error) {
-    console.error("AUTH ERROR:", error.message);
-    res.clearCookie("ed_token");
-    return res.redirect("/login");
-  }
+const jwt=require("jsonwebtoken");
+const User=require("../models/User");
+const School=require("../models/School");
+const {PLAN_FEATURES,normalizeFeatureIds}=require("../config/subscriptionFeatures");
+const featureForPath=path=>{
+ const routes=[["/teacher/payslips","payroll"],["/staff/payslips","payroll"],["/admin/payroll","payroll"],["/admin/analytics","analytics"],["/admin/admissions","admissions"],["/admissions","admissions"],["/admin/library/digital","digital-library"],["/student/library","digital-library"],["/parent/library","digital-library"],["/admin/library","library"],["/admin/transport","transport"],["/transport","transport"],["/admin/hr","hr"],["/staff","hr"],["/communications","communications"],["/admin/operations","school-operations"],["/hostel","hostel"],["/admin/students","students"],["/students","students"],["/admin/classes","classes"],["/admin/subjects","classes"],["/admin/teachers","teachers"],["/teacher","teachers"],["/attendance","attendance"],["/timetable","timetable"],["/examinations","exams"],["/results","exams"],["/finance","finance"],["/fees","finance"],["/student","portals"],["/parent","portals"]];
+ const hit=routes.find(([prefix])=>path===prefix||path.startsWith(prefix+"/"));return hit?hit[1]:null;
 };
-
-const requireRole = (...roles) => (req, res, next) => {
-  if (!req.user) return res.redirect("/login");
-  if (!roles.includes(req.user.role)) return res.status(403).send("Access denied.");
-  next();
-};
-
-module.exports = { protect, requireRole };
+const protect=async(req,res,next)=>{try{
+ const token=req.cookies.ed_token;if(!token)return res.redirect("/login");const decoded=jwt.verify(token,process.env.JWT_SECRET),id=decoded.userId||decoded.id||decoded._id;if(!id){res.clearCookie("ed_token");return res.redirect("/login");}
+ const user=await User.findById(id).select("-password");if(!user){res.clearCookie("ed_token");return res.redirect("/login");}if(!user.isActive){res.clearCookie("ed_token");return res.status(403).send("Your account has been deactivated.");}
+ req.user=user;req.auth=decoded;
+ const billing=req.path.startsWith("/admin/subscription")||req.path==="/billing/paystack/callback";
+ if(!billing){const school=await School.findById(user.school).select("subscription status");if(!school)return res.status(404).send("School account not found.");const sub=school.subscription||{},active=sub.status==="active"&&sub.periodEnd&&new Date(sub.periodEnd)>new Date();
+ if(!active){if(sub.status==="active"&&sub.periodEnd&&new Date(sub.periodEnd)<=new Date()){school.subscription.status="expired";await school.save();}return res.redirect("/admin/subscription");}
+ const required=featureForPath(req.path);if(required){const enabled=sub.plan==="custom"?normalizeFeatureIds(sub.featureIds):(PLAN_FEATURES[sub.plan]||[]);if(!enabled.includes(required)){if(user.role==="school_admin")return res.redirect("/admin/subscription?locked="+encodeURIComponent(required));return res.status(403).send("This module is not included in your school's current Eduvera subscription. Please contact your school administrator.");}}
+ }
+ return next();
+ }catch(e){console.error("AUTH ERROR:",e.message);res.clearCookie("ed_token");return res.redirect("/login");}};
+const requireRole=(...roles)=>(req,res,next)=>{if(!req.user)return res.redirect("/login");if(!roles.includes(req.user.role))return res.status(403).send("Access denied.");next();};
+module.exports={protect,requireRole};
