@@ -7,6 +7,19 @@ const AcademicSession = require("../models/AcademicSession");
 const School = require("../models/School");
 const { protect, requireRole } = require("../middleware/auth");
 const { PLAN_FEATURES, normalizeFeatureIds } = require("../config/subscriptionFeatures");
+const { createRateLimiter } = require("../middleware/rateLimit");
+
+const admissionSubmissionRateLimit = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: "Too many application submissions from this connection. Please wait 15 minutes before trying again."
+});
+
+const admissionTrackingRateLimit = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: "Too many application lookups. Please wait 15 minutes before trying again."
+});
 
 const router = express.Router();
 const clean = (value) => String(value ?? "").trim();
@@ -47,7 +60,7 @@ router.get("/admissions/apply", async (req, res) => {
   }
 });
 
-router.post("/admissions/apply", async (req, res) => {
+router.post("/admissions/apply", admissionSubmissionRateLimit, async (req, res) => {
   let school;
   try {
     const schoolId = clean(req.body.school);
@@ -87,7 +100,7 @@ router.post("/admissions/apply", async (req, res) => {
 });
 
 router.get("/admissions/track", (req, res) => res.render("admissions/track", { title: "Track application", result: null, error: null, trackingCode: "", guardianEmail: "" }));
-router.post("/admissions/track", async (req, res) => {
+router.post("/admissions/track", admissionTrackingRateLimit, async (req, res) => {
   const trackingCode = clean(req.body.trackingCode).toUpperCase();
   const guardianEmail = clean(req.body.guardianEmail).toLowerCase();
   try {
