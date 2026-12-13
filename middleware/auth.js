@@ -10,8 +10,11 @@ const protect=async(req,res,next)=>{try{
  const token=req.cookies.ed_token;if(!token)return res.redirect("/login");const decoded=jwt.verify(token,process.env.JWT_SECRET),id=decoded.userId||decoded.id||decoded._id;if(!id){res.clearCookie("ed_token");return res.redirect("/login");}
  const user=await User.findById(id).select("-password");if(!user){res.clearCookie("ed_token");return res.redirect("/login");}if(!user.isActive){res.clearCookie("ed_token");return res.status(403).send("Your account has been deactivated.");}
  req.user=user;req.auth=decoded;
+ // Keep billing available to school administrators so suspended schools can resolve account or payment issues.
  const billing=req.path.startsWith("/admin/subscription")||req.path==="/billing/paystack/callback";
- if(!billing){const school=await School.findById(user.school).select("subscription status");if(!school)return res.status(404).send("School account not found.");const sub=school.subscription||{},active=sub.status==="active"&&sub.periodEnd&&new Date(sub.periodEnd)>new Date();
+ if(!billing){const school=await School.findById(user.school).select("subscription status");if(!school)return res.status(404).send("School account not found.");
+ if(school.status==="suspended")return res.status(403).send("This school account is suspended. Contact Eduvera support for assistance.");
+ const sub=school.subscription||{},active=sub.status==="active"&&sub.periodEnd&&new Date(sub.periodEnd)>new Date();
  if(!active){if(sub.status==="active"&&sub.periodEnd&&new Date(sub.periodEnd)<=new Date()){school.subscription.status="expired";await school.save();}return res.redirect("/admin/subscription");}
  const required=featureForPath(String(req.originalUrl||req.path).split("?")[0]);if(required){const enabled=sub.plan==="custom"?normalizeFeatureIds(sub.featureIds):(PLAN_FEATURES[sub.plan]||[]);if(!enabled.includes(required)){if(user.role==="school_admin")return res.redirect("/admin/subscription?locked="+encodeURIComponent(required));return res.status(403).send("This module is not included in your school's current Eduvera subscription. Please contact your school administrator.");}}
  }
