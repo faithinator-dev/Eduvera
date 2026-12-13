@@ -167,3 +167,13 @@ The earlier codebase placed school settings, academic administration and hostel 
 **Configuration:** set PAYSTACK_SECRET_KEY, APP_URL, and the six EDUVERA_PLAN_<PLAN>_<MONTHLY|ANNUAL>_NGN price variables. The Paystack dashboard webhook URL must point to /billing/paystack/webhook. No card or bank credentials are stored by Eduvera.
 
 **Implementation boundaries:** subscriptions currently renew manually; automatic recurring charges, proration, refunds, tax invoices, platform-owner quote management and plan-specific feature/seat enforcement are not included. Custom requests are recorded for follow-up; a platform-level sales console and custom-plan activation workflow remain future work.
+
+## Phase 22 — Feature Plans & Custom Subscription Pricing
+
+- Published a complete Eduvera module catalogue and Starter/Growth/Professional feature matrix.
+- Added fixed plan prices: Starter ₦10,000/month or ₦120,000/year; Growth ₦25,000/month or ₦300,000/year; Professional ₦50,000/month or ₦600,000/year.
+- Added a Custom plan builder with live module selection and server-calculated monthly/annual checkout totals. Selecting all modules totals ₦50,000/month or ₦600,000/year.
+- Added payment allocation records that distribute each verified payment proportionally across the included modules, with exact reconciliation after rounding.
+- Enforced module entitlements in protected routes and public admission application forms.
+- Added Node.js built-in tests for module catalogues, custom pricing, single selections, plan progression and allocation reconciliation.
+- Paystack live/test checkout, webhook delivery and full browser/MongoDB integration tests remain to be completed locally.
