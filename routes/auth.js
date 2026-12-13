@@ -11,6 +11,8 @@ const loginRateLimit = createRateLimiter({
   message: "Too many sign-in attempts. Please wait 15 minutes before trying again."
 });
 
+const LOGIN_FAILURE_MESSAGE = "Invalid email or password.";
+
 const registrationRateLimit = createRateLimiter({
   windowMs: 60 * 60 * 1000,
   max: 5,
@@ -404,7 +406,7 @@ router.post("/login", loginRateLimit, async (req, res) => {
       });
     }
 
-    console.log("LOGIN ATTEMPT:", email);
+    // Never write login identifiers or credentials to application logs.
 
     /*
      * User.password is select:false,
@@ -416,43 +418,34 @@ router.post("/login", loginRateLimit, async (req, res) => {
       .select("+password");
 
     if (matchingUsers.length > 1) {
-      return res.status(409).render("auth/login", {
+      return res.status(401).render("auth/login", {
         title: "Sign In — Eduvera",
-        error: "This email is linked to more than one school account. Contact your school administrator to use a unique sign-in email.",
+        error: LOGIN_FAILURE_MESSAGE,
       });
     }
 
     const user = matchingUsers[0];
 
     if (!user) {
-      console.log("LOGIN USER NOT FOUND:", email);
-
       return res.status(401).render("auth/login", {
         title: "Sign In — Eduvera",
-
-        error: "User account not found.",
+        error: LOGIN_FAILURE_MESSAGE,
       });
     }
 
-    console.log("LOGIN USER FOUND:", user._id.toString());
-
     if (!user.isActive) {
-      return res.status(403).render("auth/login", {
+      return res.status(401).render("auth/login", {
         title: "Sign In — Eduvera",
-
-        error: "Your account has been deactivated.",
+        error: LOGIN_FAILURE_MESSAGE,
       });
     }
 
     const passwordMatch = await user.comparePassword(password);
 
     if (!passwordMatch) {
-      console.log("LOGIN PASSWORD FAILED:", email);
-
       return res.status(401).render("auth/login", {
         title: "Sign In — Eduvera",
-
-        error: "Incorrect password.",
+        error: LOGIN_FAILURE_MESSAGE,
       });
     }
 
@@ -466,7 +459,7 @@ router.post("/login", loginRateLimit, async (req, res) => {
 
     setAuthCookie(res, token);
 
-    console.log("LOGIN SUCCESS:", email);
+    console.info("AUTH_LOGIN_SUCCESS");
 
     switch (user.role) {
       case "school_admin":
@@ -488,7 +481,7 @@ router.post("/login", loginRateLimit, async (req, res) => {
         return res.redirect("/");
     }
   } catch (error) {
-    console.error("LOGIN ERROR:", error);
+    console.error("AUTH_LOGIN_ERROR:", error?.name || "Error");
 
     return res.status(500).render("auth/login", {
       title: "Sign In — Eduvera",
