@@ -2,7 +2,7 @@
 
 ## Fixed plan prices
 
-Configure these exact amounts in the server environment (NGN, not kobo):
+These exact amounts are the built-in defaults. You can also set or override them in the server environment (NGN, not kobo):
 
 ```env
 EDUVERA_PLAN_STARTER_MONTHLY_NGN=10000
