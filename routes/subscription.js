@@ -3,7 +3,6 @@ const crypto=require("crypto");
 const mongoose=require("mongoose");
 const School=require("../models/School");
 const SubscriptionPayment=require("../models/SubscriptionPayment");
-const SubscriptionRequest=require("../models/SubscriptionRequest");
 const {protect,requireRole}=require("../middleware/auth");
 const {FEATURES,PLAN_FEATURES,normalizeFeatureIds,calculateCustomMonthlyNgn,allocateNgn}=require("../config/subscriptionFeatures");
 const router=express.Router();
@@ -34,10 +33,10 @@ async function activate(data){
  await school.save();return{applied:true};
 }
 router.get("/admin/subscription",protect,requireRole("school_admin"),loadSchool,async(req,res)=>{try{
- const [payments,requests]=await Promise.all([SubscriptionPayment.find({school:req.school._id}).sort({createdAt:-1}).limit(20).lean(),SubscriptionRequest.find({school:req.school._id}).sort({createdAt:-1}).limit(5).lean()]);
+ const payments=await SubscriptionPayment.find({school:req.school._id}).sort({createdAt:-1}).limit(20).lean();
  const plans=Object.entries(PLAN_DETAILS).map(([key,v])=>({key,...v,featureIds:planFeatures(key),monthlyKobo:key==="custom"?null:price(key,"monthly"),annualKobo:key==="custom"?null:price(key,"annual"),monthlyLabel:key==="custom"?"Calculated from modules":price(key,"monthly")?money(price(key,"monthly")/100):"Not configured",annualLabel:key==="custom"?"12 × monthly total":price(key,"annual")?money(price(key,"annual")/100):"Not configured",available:key==="custom"||Boolean(price(key,"monthly")&&price(key,"annual"))}));
  const activeFeatureIds=req.school.subscription?.plan==="custom"?normalizeFeatureIds(req.school.subscription.featureIds):planFeatures(req.school.subscription?.plan);
- res.render("admin/subscription/index",{title:"Subscription & Billing — Eduvera",user:req.user,school:req.school,plans,features:FEATURES,activeFeatureIds,payments,requests,notice:clean(req.query.notice,180),error:clean(req.query.error,240),queryLocked:Boolean(req.query.locked),paystackReady:Boolean(process.env.PAYSTACK_SECRET_KEY)});
+ res.render("admin/subscription/index",{title:"Subscription & Billing — Eduvera",user:req.user,school:req.school,plans,features:FEATURES,activeFeatureIds,payments,notice:clean(req.query.notice,180),error:clean(req.query.error,240),queryLocked:Boolean(req.query.locked),paystackReady:Boolean(process.env.PAYSTACK_SECRET_KEY)});
  }catch(e){console.error(e);res.status(500).send("Unable to load subscription and billing.");}});
 router.post("/admin/subscription/checkout",protect,requireRole("school_admin"),loadSchool,async(req,res)=>{try{
  const plan=clean(req.body.plan,30),period=clean(req.body.interval,20),rawIds=Array.isArray(req.body.featureIds)?req.body.featureIds:(req.body.featureIds==null?[]:[req.body.featureIds]),ids=selectedFor(plan,rawIds);
@@ -49,11 +48,6 @@ router.post("/admin/subscription/checkout",protect,requireRole("school_admin"),l
  const data=await paystack("/transaction/initialize",{email:req.user.email,amount,currency:"NGN",reference,callback_url:base+"/billing/paystack/callback",metadata:{schoolId:req.school._id.toString(),plan,interval:period,featureIds:ids,custom_fields:[{display_name:"School",variable_name:"school_name",value:req.school.name}]}});
  res.redirect(data.authorization_url);
  }catch(e){console.error(e);res.redirect("/admin/subscription?error="+encodeURIComponent(e.message||"Unable to start payment."));}});
-router.post("/admin/subscription/custom-request",protect,requireRole("school_admin"),loadSchool,async(req,res)=>{try{
- const contactName=clean(req.body.contactName,120),contactEmail=clean(req.body.contactEmail,160).toLowerCase(),phone=clean(req.body.phone,40),studentCount=req.body.studentCount===""?null:Number(req.body.studentCount),requirements=clean(req.body.requirements,2000);
- if(!contactName||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)||(studentCount!==null&&(!Number.isInteger(studentCount)||studentCount<0||studentCount>100000)))return res.redirect("/admin/subscription?error=Enter%20valid%20contact%20details.");
- await SubscriptionRequest.create({school:req.school._id,requestedBy:req.user._id,contactName,contactEmail,phone,studentCount,requirements});res.redirect("/admin/subscription?notice=Your%20custom%20plan%20request%20has%20been%20recorded.");
- }catch(e){console.error(e);res.redirect("/admin/subscription?error=Unable%20to%20record%20your%20request.");}});
 router.get("/billing/paystack/callback",protect,requireRole("school_admin"),async(req,res)=>{try{
  const ref=clean(req.query.reference||req.query.trxref,120);if(!ref)return res.redirect("/admin/subscription?error=Payment%20reference%20missing.");
  const data=await paystack("/transaction/verify/"+encodeURIComponent(ref),null,"GET");if(data.status!=="success"||data.currency!=="NGN")return res.redirect("/admin/subscription?error=Payment%20could%20not%20be%20verified.");
