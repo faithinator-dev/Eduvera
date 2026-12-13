@@ -24,7 +24,7 @@ const GROWTH=[...STARTER,"communications","transport","library","digital-library
 const PROFESSIONAL=FEATURES.map(x=>x.id);
 const PLAN_FEATURES={starter:STARTER,growth:GROWTH,professional:PROFESSIONAL,custom:[]};
 const featureMap=()=>new Map(FEATURES.map(x=>[x.id,x]));
-const normalizeFeatureIds=values=>[...new Set((Array.isArray(values)?values:[]).map(x=>String(x||"").trim()).filter(id=>featureMap().has(id)))];
+const normalizeFeatureIds=values=>[...new Set((Array.isArray(values)?values:(values==null?[]:[values])).map(x=>String(x||"").trim()).filter(id=>featureMap().has(id)))];
 const calculateCustomMonthlyNgn=ids=>normalizeFeatureIds(ids).reduce((sum,id)=>sum+featureMap().get(id).monthlyNgn,0);
 const allocateNgn=(totalNgn,ids)=>{
  const chosen=normalizeFeatureIds(ids).map(id=>featureMap().get(id)),weight=chosen.reduce((s,x)=>s+x.monthlyNgn,0);if(!weight||!totalNgn)return[];
