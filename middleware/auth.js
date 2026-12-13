@@ -1,7 +1,7 @@
 const jwt=require("jsonwebtoken");
 const User=require("../models/User");
 const School=require("../models/School");
-const {PLAN_FEATURES,normalizeFeatureIds}=require("../config/subscriptionFeatures");
+const {FEATURES,PLAN_FEATURES,normalizeFeatureIds}=require("../config/subscriptionFeatures");
 const featureForPath=path=>{
  const routes=[["/teacher/payslips","payroll"],["/staff/payslips","payroll"],["/admin/payroll","payroll"],["/teacher/leave","hr"],["/staff/leave","hr"],["/teacher/attendance","attendance"],["/admin/attendance","attendance"],["/teacher/timetable","timetable"],["/admin/timetable","timetable"],["/teacher/examinations","exams"],["/admin/examinations","exams"],["/admin/grading-scale","exams"],["/admin/finance","finance"],["/admin/communications","communications"],["/admin/operations/hostels","hostel"],["/admin/operations","school-operations"],["/operations/hostels","hostel"],["/operations","school-operations"],["/library","library"],["/admin/analytics","analytics"],["/admin/admissions","admissions"],["/admissions","admissions"],["/admin/library/digital","digital-library"],["/student/library","digital-library"],["/parent/library","digital-library"],["/admin/library","library"],["/admin/transport","transport"],["/transport","transport"],["/admin/hr","hr"],["/staff","hr"],["/communications","communications"],["/hostel","hostel"],["/admin/students","students"],["/students","students"],["/admin/classes","classes"],["/admin/subjects","classes"],["/admin/teachers","teachers"],["/teacher","teachers"],["/attendance","attendance"],["/timetable","timetable"],["/examinations","exams"],["/results","exams"],["/finance","finance"],["/fees","finance"],["/student","portals"],["/parent","portals"]];
  const hit=routes.find(([prefix])=>path===prefix||path.startsWith(prefix+"/"));return hit?hit[1]:null;
@@ -16,7 +16,12 @@ const protect=async(req,res,next)=>{try{
  if(school.status==="suspended")return res.status(403).send("This school account is suspended. Contact Eduvera support for assistance.");
  const sub=school.subscription||{},active=sub.status==="active"&&sub.periodEnd&&new Date(sub.periodEnd)>new Date();
  if(!active){if(sub.status==="active"&&sub.periodEnd&&new Date(sub.periodEnd)<=new Date()){school.subscription.status="expired";await school.save();}return res.redirect("/admin/subscription");}
- const required=featureForPath(String(req.originalUrl||req.path).split("?")[0]);if(required){const enabled=sub.plan==="custom"?normalizeFeatureIds(sub.featureIds):(PLAN_FEATURES[sub.plan]||[]);if(!enabled.includes(required)){if(user.role==="school_admin")return res.redirect("/admin/subscription?locked="+encodeURIComponent(required));return res.status(403).send("This module is not included in your school's current Eduvera subscription. Please contact your school administrator.");}}
+ const required=featureForPath(String(req.originalUrl||req.path).split("?")[0]);if(required){const enabled=sub.plan==="custom"?normalizeFeatureIds(sub.featureIds):(PLAN_FEATURES[sub.plan]||[]);if(!enabled.includes(required)){
+ const feature=FEATURES.find(item=>item.id===required);
+ const featureName=feature?.name||"This module";
+ if(user.role==="school_admin")return res.redirect("/admin/subscription?locked="+encodeURIComponent(required));
+ return res.status(403).send("Your school has not subscribed to "+featureName+". Please contact your school administrator to request access.");
+}}
  }
  return next();
  }catch(e){console.error("AUTH ERROR:",e.message);res.clearCookie("ed_token");return res.redirect("/login");}};
