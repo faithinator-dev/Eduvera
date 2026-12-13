@@ -13,7 +13,7 @@ const protect=async(req,res,next)=>{try{
  const billing=req.path.startsWith("/admin/subscription")||req.path==="/billing/paystack/callback";
  if(!billing){const school=await School.findById(user.school).select("subscription status");if(!school)return res.status(404).send("School account not found.");const sub=school.subscription||{},active=sub.status==="active"&&sub.periodEnd&&new Date(sub.periodEnd)>new Date();
  if(!active){if(sub.status==="active"&&sub.periodEnd&&new Date(sub.periodEnd)<=new Date()){school.subscription.status="expired";await school.save();}return res.redirect("/admin/subscription");}
- const required=featureForPath(req.path);if(required){const enabled=sub.plan==="custom"?normalizeFeatureIds(sub.featureIds):(PLAN_FEATURES[sub.plan]||[]);if(!enabled.includes(required)){if(user.role==="school_admin")return res.redirect("/admin/subscription?locked="+encodeURIComponent(required));return res.status(403).send("This module is not included in your school's current Eduvera subscription. Please contact your school administrator.");}}
+ const required=featureForPath(String(req.originalUrl||req.path).split("?")[0]);if(required){const enabled=sub.plan==="custom"?normalizeFeatureIds(sub.featureIds):(PLAN_FEATURES[sub.plan]||[]);if(!enabled.includes(required)){if(user.role==="school_admin")return res.redirect("/admin/subscription?locked="+encodeURIComponent(required));return res.status(403).send("This module is not included in your school's current Eduvera subscription. Please contact your school administrator.");}}
  }
  return next();
  }catch(e){console.error("AUTH ERROR:",e.message);res.clearCookie("ed_token");return res.redirect("/login");}};
