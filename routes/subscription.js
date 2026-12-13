@@ -21,9 +21,9 @@ const loadSchool=async(req,res,next)=>{try{req.school=await School.findById(req.
 async function activate(data){
  const reference=clean(data.reference,120);if(!reference||data.status!=="success"||data.currency!=="NGN")return{applied:false,reason:"Payment is not successful."};
  if(await SubscriptionPayment.findOne({reference}))return{applied:false,duplicate:true};
- const m=data.metadata||{},schoolId=clean(m.schoolId,64),plan=clean(m.plan,30),period=clean(m.interval,20),ids=selectedFor(plan,m.featureIds);
+ const m=data.metadata||{},schoolId=clean(m.schoolId,64),plan=clean(m.plan,30),period=clean(m.interval,20),rawIds=Array.isArray(m.featureIds)?m.featureIds:(m.featureIds==null?[]:[m.featureIds]),ids=selectedFor(plan,rawIds);
  if(!mongoose.isValidObjectId(schoolId)||!["starter","growth","professional","custom"].includes(plan)||!["monthly","annual"].includes(period))return{applied:false,reason:"Payment metadata is invalid."};
- if(plan==="custom"&&(!ids.length||ids.length!==normalizeFeatureIds(m.featureIds).length))return{applied:false,reason:"Custom plan features are invalid."};
+ if(plan==="custom"&&(!ids.length||ids.length!==rawIds.length))return{applied:false,reason:"Custom plan features are invalid."};
  const expected=amountFor(plan,period,ids);if(!expected||Number(data.amount)!==expected)return{applied:false,reason:"Payment amount does not match the selected plan."};
  const school=await School.findById(schoolId);if(!school)return{applied:false,reason:"School account was not found."};
  const now=new Date(),oldEnd=school.subscription?.status==="active"&&school.subscription.periodEnd&&new Date(school.subscription.periodEnd)>now?new Date(school.subscription.periodEnd):now,end=addPeriod(oldEnd,period),split=allocations(plan,period,Number(data.amount),ids);
@@ -36,12 +36,12 @@ router.get("/admin/subscription",protect,requireRole("school_admin"),loadSchool,
  const [payments,requests]=await Promise.all([SubscriptionPayment.find({school:req.school._id}).sort({createdAt:-1}).limit(20).lean(),SubscriptionRequest.find({school:req.school._id}).sort({createdAt:-1}).limit(5).lean()]);
  const plans=Object.entries(PLAN_DETAILS).map(([key,v])=>({key,...v,featureIds:planFeatures(key),monthlyKobo:key==="custom"?null:price(key,"monthly"),annualKobo:key==="custom"?null:price(key,"annual"),monthlyLabel:key==="custom"?"Calculated from modules":price(key,"monthly")?money(price(key,"monthly")/100):"Not configured",annualLabel:key==="custom"?"12 × monthly total":price(key,"annual")?money(price(key,"annual")/100):"Not configured",available:key==="custom"||Boolean(price(key,"monthly")&&price(key,"annual"))}));
  const activeFeatureIds=req.school.subscription?.plan==="custom"?normalizeFeatureIds(req.school.subscription.featureIds):planFeatures(req.school.subscription?.plan);
- res.render("admin/subscription/index",{title:"Subscription & Billing — Eduvera",user:req.user,school:req.school,plans,features:FEATURES,activeFeatureIds,payments,requests,notice:clean(req.query.notice,180),error:clean(req.query.error,240),paystackReady:Boolean(process.env.PAYSTACK_SECRET_KEY)});
+ res.render("admin/subscription/index",{title:"Subscription & Billing — Eduvera",user:req.user,school:req.school,plans,features:FEATURES,activeFeatureIds,payments,requests,notice:clean(req.query.notice,180),error:clean(req.query.error,240),queryLocked:Boolean(req.query.locked),paystackReady:Boolean(process.env.PAYSTACK_SECRET_KEY)});
  }catch(e){console.error(e);res.status(500).send("Unable to load subscription and billing.");}});
 router.post("/admin/subscription/checkout",protect,requireRole("school_admin"),loadSchool,async(req,res)=>{try{
- const plan=clean(req.body.plan,30),period=clean(req.body.interval,20),ids=selectedFor(plan,req.body.featureIds);
+ const plan=clean(req.body.plan,30),period=clean(req.body.interval,20),rawIds=Array.isArray(req.body.featureIds)?req.body.featureIds:(req.body.featureIds==null?[]:[req.body.featureIds]),ids=selectedFor(plan,rawIds);
  if(!["starter","growth","professional","custom"].includes(plan)||!["monthly","annual"].includes(period))return res.redirect("/admin/subscription?error=Choose%20a%20valid%20plan%20and%20billing%20period.");
- if(plan==="custom"&&(!ids.length||ids.length!==normalizeFeatureIds(req.body.featureIds).length))return res.redirect("/admin/subscription?error=Select%20at%20least%20one%20valid%20module.");
+ if(plan==="custom"&&(!ids.length||ids.length!==rawIds.length))return res.redirect("/admin/subscription?error=Select%20at%20least%20one%20valid%20module.");
  const amount=amountFor(plan,period,ids);if(!amount)return res.redirect("/admin/subscription?error=This%20plan%20price%20has%20not%20been%20configured.");
  if(!process.env.PAYSTACK_SECRET_KEY)return res.redirect("/admin/subscription?error=Online%20payments%20are%20not%20configured.");
  const reference="EDV-"+req.school._id+"-"+crypto.randomBytes(12).toString("hex"),base=clean(process.env.APP_URL||req.protocol+"://"+req.get("host"),240).replace(/\/$/,"");
