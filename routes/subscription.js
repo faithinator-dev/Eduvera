@@ -9,7 +9,8 @@ const {FEATURES,PLAN_FEATURES,normalizeFeatureIds,calculateCustomMonthlyNgn,allo
 const router=express.Router();
 const PLAN_DETAILS={starter:{name:"Starter",description:"Essential school administration for smaller schools."},growth:{name:"Growth",description:"More operational tools for growing schools."},professional:{name:"Professional",description:"The complete Eduvera feature suite."},custom:{name:"Custom",description:"Choose only the modules your school needs."}};
 const clean=(v,max=160)=>String(v??"").trim().slice(0,max);
-const DEFAULT_PRICES_NGN={starter:{monthly:10000,annual:120000},growth:{monthly:25000,annual:300000},professional:{monthly:50000,annual:600000}};\nconst price=(plan,period)=>{const key="EDUVERA_PLAN_"+plan.toUpperCase()+"_"+period.toUpperCase()+"_NGN",raw=process.env[key],n=raw===undefined||String(raw).trim()===""?DEFAULT_PRICES_NGN[plan]?.[period]:Number(raw);return Number.isFinite(n)&&n>0?Math.round(n*100):null;};
+const DEFAULT_PRICES_NGN={starter:{monthly:10000,annual:120000},growth:{monthly:25000,annual:300000},professional:{monthly:50000,annual:600000}};
+const price=(plan,period)=>{const key="EDUVERA_PLAN_"+plan.toUpperCase()+"_"+period.toUpperCase()+"_NGN",raw=process.env[key],n=raw===undefined||String(raw).trim()===""?DEFAULT_PRICES_NGN[plan]?.[period]:Number(raw);return Number.isFinite(n)&&n>0?Math.round(n*100):null;};
 const money=n=>"₦"+Number(n||0).toLocaleString("en-NG");
 const planFeatures=p=>PLAN_FEATURES[p]||[];
 const selectedFor=(p,ids)=>p==="custom"?normalizeFeatureIds(ids):planFeatures(p);
