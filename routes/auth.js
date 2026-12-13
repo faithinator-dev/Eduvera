@@ -3,6 +3,19 @@ const jwt = require("jsonwebtoken");
 
 const User = require("../models/User");
 const School = require("../models/School");
+const { createRateLimiter } = require("../middleware/rateLimit");
+
+const loginRateLimit = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: "Too many sign-in attempts. Please wait 15 minutes before trying again."
+});
+
+const registrationRateLimit = createRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: "Too many school registration attempts. Please try again in an hour."
+});
 
 const router = express.Router();
 
@@ -84,7 +97,7 @@ router.get("/register-school", (req, res) => {
    REGISTER SCHOOL
 ========================================================= */
 
-router.post("/register-school", async (req, res) => {
+router.post("/register-school", registrationRateLimit, async (req, res) => {
   try {
     /*
      * Support multiple possible field names.
@@ -369,7 +382,7 @@ router.post("/register-school", async (req, res) => {
    LOGIN
 ========================================================= */
 
-router.post("/login", async (req, res) => {
+router.post("/login", loginRateLimit, async (req, res) => {
   try {
     const email = value(
       req.body.email,
