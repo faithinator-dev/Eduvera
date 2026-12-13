@@ -5,7 +5,7 @@ const User = require("../models/User");
 const School = require("../models/School");
 const { protect } = require("../middleware/auth");
 
-async function runProtect(school) {
+async function runProtect(school, path = "/admin/dashboard") {
   const originalVerify = jwt.verify;
   const originalUserFindById = User.findById;
   const originalSchoolFindById = School.findById;
@@ -45,8 +45,8 @@ async function runProtect(school) {
     await protect(
       {
         cookies: { ed_token: "test-token" },
-        path: "/admin/dashboard",
-        originalUrl: "/admin/dashboard",
+        path,
+        originalUrl: path,
       },
       res,
       () => { nextCalled = true; }
@@ -84,6 +84,16 @@ test("active school with an active subscription can continue", async () => {
       plan: "professional"
     }
   });
+
+  assert.equal(result.nextCalled, true);
+  assert.equal(result.statusCode, null);
+});
+
+test("suspended school administrators can still reach subscription billing", async () => {
+  const result = await runProtect(
+    { status: "suspended", subscription: { status: "active" } },
+    "/admin/subscription"
+  );
 
   assert.equal(result.nextCalled, true);
   assert.equal(result.statusCode, null);
