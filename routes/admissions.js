@@ -6,11 +6,18 @@ const ClassModel = require("../models/Class");
 const AcademicSession = require("../models/AcademicSession");
 const School = require("../models/School");
 const { protect, requireRole } = require("../middleware/auth");
+const { PLAN_FEATURES, normalizeFeatureIds } = require("../config/subscriptionFeatures");
 
 const router = express.Router();
 const clean = (value) => String(value ?? "").trim();
 const emailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const makeTrackingCode = () => "EDU-" + crypto.randomBytes(16).toString("hex").toUpperCase();
+const admissionsEnabled = school => {
+  const sub = school?.subscription || {};
+  if (sub.status !== "active" || !sub.periodEnd || new Date(sub.periodEnd) <= new Date()) return false;
+  const features = sub.plan === "custom" ? normalizeFeatureIds(sub.featureIds) : (PLAN_FEATURES[sub.plan] || []);
+  return features.includes("admissions");
+};
 
 const loadSchool = async (req, res, next) => {
   try {
@@ -29,8 +36,9 @@ router.get("/admissions/apply", async (req, res) => {
   try {
     const schoolId = clean(req.query.school);
     if (!schoolId) return res.status(400).send("The school application link is incomplete.");
-    const school = await School.findById(schoolId).select("name");
+    const school = await School.findById(schoolId).select("name subscription");
     if (!school) return res.status(404).send("School not found.");
+    if (!admissionsEnabled(school)) return res.status(403).send("This school is not currently accepting applications through Eduvera.");
     const sessions = await AcademicSession.find({ school: schoolId, status: { $in: ["active", "planned"] } }).select("name").sort({ startDate: 1 }).lean();
     return res.render("admissions/apply", { title: "Apply to " + school.name, school, sessions, error: null, formData: {} });
   } catch (error) {
@@ -43,8 +51,9 @@ router.post("/admissions/apply", async (req, res) => {
   let school;
   try {
     const schoolId = clean(req.body.school);
-    school = await School.findById(schoolId).select("name");
+    school = await School.findById(schoolId).select("name subscription");
     if (!school) return res.status(404).send("School not found.");
+    if (!admissionsEnabled(school)) return res.status(403).send("This school is not currently accepting applications through Eduvera.");
     const sessions = await AcademicSession.find({ school: schoolId, status: { $in: ["active", "planned"] } }).select("name").sort({ startDate: 1 }).lean();
     const formData = req.body;
     const required = ["firstName", "lastName", "dateOfBirth", "gender", "guardianName", "guardianPhone", "guardianEmail", "academicSession"];
