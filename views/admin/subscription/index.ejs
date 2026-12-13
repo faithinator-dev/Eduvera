@@ -25,8 +25,8 @@
 (function(){
  const form=document.getElementById("custom-plan-form");if(!form)return;
  const checks=[...form.querySelectorAll('input[name="featureIds"]')],count=document.getElementById("custom-count"),monthly=document.getElementById("custom-monthly"),annual=document.getElementById("custom-annual"),interval=document.getElementById("custom-interval"),button=document.getElementById("custom-checkout-button");
- const fmt=n=>"₦"+Math.round(n).toLocaleString("en-NG");
- function update(){const selected=checks.filter(x=>x.checked),sum=selected.reduce((n,x)=>n+Number(x.dataset.price||0),0);count.textContent=selected.length;monthly.textContent=fmt(sum);annual.textContent=fmt(sum*12);button.disabled=button.disabled&&<%= paystackReady?"false":"true" %> || selected.length===0;}
+ const fmt=n=>"₦"+Math.round(n).toLocaleString("en-NG");const paymentReady=<%= paystackReady ? "true" : "false" %>;
+ function update(){const selected=checks.filter(x=>x.checked),sum=selected.reduce((n,x)=>n+Number(x.dataset.price||0),0);count.textContent=selected.length;monthly.textContent=fmt(sum);annual.textContent=fmt(sum*12);button.disabled=!paymentReady || selected.length===0;}
  checks.forEach(x=>x.addEventListener("change",update));interval.addEventListener("change",update);form.addEventListener("submit",e=>{if(!checks.some(x=>x.checked)){e.preventDefault();alert("Select at least one module for your Custom plan.");}});update();
 })();
 </script></body></html>
