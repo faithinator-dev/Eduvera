@@ -1,16 +1,11 @@
 const mongoose = require("mongoose");
 
 const connectDB = async () => {
-  try {
-    const connection = await mongoose.connect(process.env.MONGODB_URI);
-
-    console.log(`MongoDB connected: ${connection.connection.host}`);
-  } catch (error) {
-    console.error("MongoDB connection failed:");
-    console.error(error.message);
-
-    process.exit(1);
-  }
+  // Let startup orchestration decide whether the application can listen.
+  // Never terminate the process from inside this reusable connection module.
+  const connection = await mongoose.connect(process.env.MONGODB_URI);
+  console.info("MongoDB connection established.");
+  return connection;
 };
 
 module.exports = connectDB;
