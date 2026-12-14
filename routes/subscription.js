@@ -17,7 +17,7 @@ const amountFor=(p,period,ids)=>p==="custom"?(calculateCustomMonthlyNgn(ids)*100
 const allocations=(p,period,amount,ids)=>allocateNgn(Math.round(amount/100),selectedFor(p,ids)).map(x=>({featureId:x.featureId,featureName:x.featureName,amount:x.amountNgn*100}));
 const addPeriod=(from,period)=>{const d=new Date(from);if(period==="annual")d.setFullYear(d.getFullYear()+1);else d.setMonth(d.getMonth()+1);return d;};
 const paystack=async(endpoint,body,method="POST")=>{if(!process.env.PAYSTACK_SECRET_KEY)throw new Error("Paystack is not configured. Add PAYSTACK_SECRET_KEY to the server environment.");const r=await fetch("https://api.paystack.co"+endpoint,{method,headers:{Authorization:"Bearer "+process.env.PAYSTACK_SECRET_KEY,"Content-Type":"application/json"},...(method==="GET"?{}:{body:JSON.stringify(body||{})})});const j=await r.json();if(!r.ok||!j.status)throw new Error(j.message||"Payment provider request failed.");return j.data;};
-const loadSchool=async(req,res,next)=>{try{req.school=await School.findById(req.user.school);if(!req.school)return res.status(404).send("School account not found.");next();}catch(e){console.error(e);res.status(500).send("Unable to load subscription details.");}};
+const loadSchool=async(req,res,next)=>{try{req.school=await School.findById(req.user.school);if(!req.school)return res.status(404).send("School account not found.");next();}catch(e){console.error("SUBSCRIPTION_ERROR:", e?.name || "Error");res.status(500).send("Unable to load subscription details.");}};
 async function activate(data){
  const reference=clean(data.reference,120);if(!reference||data.status!=="success"||data.currency!=="NGN")return{applied:false,reason:"Payment is not successful."};
  if(await SubscriptionPayment.findOne({reference}))return{applied:false,duplicate:true};
@@ -38,7 +38,7 @@ router.get("/admin/subscription",protect,requireRole("school_admin"),loadSchool,
  const activeFeatureIds=req.school.subscription?.plan==="custom"?normalizeFeatureIds(req.school.subscription.featureIds):planFeatures(req.school.subscription?.plan);
  const lockedFeature=FEATURES.find(feature=>feature.id===clean(req.query.locked,80))||null;
  res.render("admin/subscription/index",{title:"Subscription & Billing — Eduvera",user:req.user,school:req.school,plans,features:FEATURES,activeFeatureIds,payments,notice:clean(req.query.notice,180),error:clean(req.query.error,240),queryLocked:Boolean(req.query.locked),lockedFeature,paystackReady:Boolean(process.env.PAYSTACK_SECRET_KEY)});
- }catch(e){console.error(e);res.status(500).send("Unable to load subscription and billing.");}});
+ }catch(e){console.error("SUBSCRIPTION_ERROR:", e?.name || "Error");res.status(500).send("Unable to load subscription and billing.");}});
 router.post("/admin/subscription/checkout",protect,requireRole("school_admin"),loadSchool,async(req,res)=>{try{
  const plan=clean(req.body.plan,30),period=clean(req.body.interval,20),rawIds=Array.isArray(req.body.featureIds)?req.body.featureIds:(req.body.featureIds==null?[]:[req.body.featureIds]),ids=selectedFor(plan,rawIds);
  if(!["starter","growth","professional","custom"].includes(plan)||!["monthly","annual"].includes(period))return res.redirect("/admin/subscription?error=Choose%20a%20valid%20plan%20and%20billing%20period.");
@@ -48,13 +48,13 @@ router.post("/admin/subscription/checkout",protect,requireRole("school_admin"),l
  const reference="EDV-"+req.school._id+"-"+crypto.randomBytes(12).toString("hex"),base=clean(process.env.APP_URL||req.protocol+"://"+req.get("host"),240).replace(/\/$/,"");
  const data=await paystack("/transaction/initialize",{email:req.user.email,amount,currency:"NGN",reference,callback_url:base+"/billing/paystack/callback",metadata:{schoolId:req.school._id.toString(),plan,interval:period,featureIds:ids,custom_fields:[{display_name:"School",variable_name:"school_name",value:req.school.name}]}});
  res.redirect(data.authorization_url);
- }catch(e){console.error(e);res.redirect("/admin/subscription?error="+encodeURIComponent(e.message||"Unable to start payment."));}});
+ }catch(e){console.error("SUBSCRIPTION_ERROR:", e?.name || "Error");res.redirect("/admin/subscription?error="+encodeURIComponent("Unable to start payment. Please try again."));}});
 router.get("/billing/paystack/callback",protect,requireRole("school_admin"),async(req,res)=>{try{
  const ref=clean(req.query.reference||req.query.trxref,120);if(!ref)return res.redirect("/admin/subscription?error=Payment%20reference%20missing.");
  const data=await paystack("/transaction/verify/"+encodeURIComponent(ref),null,"GET");if(data.status!=="success"||data.currency!=="NGN")return res.redirect("/admin/subscription?error=Payment%20could%20not%20be%20verified.");
  if(String(data.metadata?.schoolId||"")!==String(req.user.school))return res.status(403).send("This payment does not belong to your school.");
  const result=await activate(data);if(!result.applied&&!result.duplicate)return res.redirect("/admin/subscription?error="+encodeURIComponent(result.reason||"Payment could not be applied."));
  res.redirect("/admin/dashboard?subscription=active");
- }catch(e){console.error(e);res.redirect("/admin/subscription?error="+encodeURIComponent(e.message||"Payment verification failed."));}});
-router.post("/billing/paystack/webhook",async(req,res)=>{try{const sig=req.get("x-paystack-signature");if(!sig||!req.rawBody||!process.env.PAYSTACK_SECRET_KEY)return res.sendStatus(400);const expected=crypto.createHmac("sha512",process.env.PAYSTACK_SECRET_KEY).update(req.rawBody).digest("hex"),a=Buffer.from(sig,"hex"),b=Buffer.from(expected,"hex");if(a.length!==b.length||!crypto.timingSafeEqual(a,b))return res.sendStatus(401);if(req.body?.event==="charge.success")await activate(req.body.data||{});res.sendStatus(200);}catch(e){console.error(e);res.sendStatus(500);}});
+ }catch(e){console.error("SUBSCRIPTION_ERROR:", e?.name || "Error");res.redirect("/admin/subscription?error="+encodeURIComponent("Payment verification failed. Please try again."));}});
+router.post("/billing/paystack/webhook",async(req,res)=>{try{const sig=req.get("x-paystack-signature");if(!sig||!req.rawBody||!process.env.PAYSTACK_SECRET_KEY)return res.sendStatus(400);const expected=crypto.createHmac("sha512",process.env.PAYSTACK_SECRET_KEY).update(req.rawBody).digest("hex"),a=Buffer.from(sig,"hex"),b=Buffer.from(expected,"hex");if(a.length!==b.length||!crypto.timingSafeEqual(a,b))return res.sendStatus(401);if(req.body?.event==="charge.success")await activate(req.body.data||{});res.sendStatus(200);}catch(e){console.error("SUBSCRIPTION_ERROR:", e?.name || "Error");res.sendStatus(500);}});
 module.exports=router;
