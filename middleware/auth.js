@@ -1,3 +1,4 @@
+const { clearAuthCookie } = require("../config/cookies");
 const jwt=require("jsonwebtoken");
 const User=require("../models/User");
 const School=require("../models/School");
@@ -7,8 +8,8 @@ const featureForPath=path=>{
  const hit=routes.find(([prefix])=>path===prefix||path.startsWith(prefix+"/"));return hit?hit[1]:null;
 };
 const protect=async(req,res,next)=>{try{
- const token=req.cookies.ed_token;if(!token)return res.redirect("/login");const decoded=jwt.verify(token,process.env.JWT_SECRET),id=decoded.userId||decoded.id||decoded._id;if(!id){res.clearCookie("ed_token");return res.redirect("/login");}
- const user=await User.findById(id).select("-password");if(!user){res.clearCookie("ed_token");return res.redirect("/login");}if(!user.isActive){res.clearCookie("ed_token");return res.status(403).send("Your account has been deactivated.");}
+ const token=req.cookies.ed_token;if(!token)return res.redirect("/login");const decoded=jwt.verify(token,process.env.JWT_SECRET),id=decoded.userId||decoded.id||decoded._id;if(!id){clearAuthCookie(res);return res.redirect("/login");}
+ const user=await User.findById(id).select("-password");if(!user){clearAuthCookie(res);return res.redirect("/login");}if(!user.isActive){clearAuthCookie(res);return res.status(403).send("Your account has been deactivated.");}
  req.user=user;req.auth=decoded;
  // Keep billing available to school administrators so suspended schools can resolve account or payment issues.
  const billing=req.path.startsWith("/admin/subscription")||req.path==="/billing/paystack/callback";
@@ -24,6 +25,6 @@ const protect=async(req,res,next)=>{try{
 }}
  }
  return next();
- }catch(e){console.error("AUTH ERROR:",e.message);res.clearCookie("ed_token");return res.redirect("/login");}};
+ }catch(e){console.error("AUTH_ERROR:",e?.name || "Error");clearAuthCookie(res);return res.redirect("/login");}};
 const requireRole=(...roles)=>(req,res,next)=>{if(!req.user)return res.redirect("/login");if(!roles.includes(req.user.role))return res.status(403).send("Access denied.");next();};
 module.exports={protect,requireRole};
