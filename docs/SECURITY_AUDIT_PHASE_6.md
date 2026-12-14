@@ -41,7 +41,7 @@ The CSRF cookie retains its existing independent settings and token behavior.
 
 Added centralized 404 and Express error middleware. Unexpected server errors return a generic message rather than internal exception details. Error logs record the error class, not request bodies, database messages, connection strings, or stacks.
 
-School registration now returns a generic failure message for unexpected errors; duplicate-key errors retain a safe user-facing message. Authentication cleanup logs no longer include exception messages.
+School registration now returns a generic failure message for unexpected errors; duplicate-key errors retain a safe user-facing message. Subscription and Paystack route failures no longer expose provider exception messages in redirects or logs. Authentication cleanup logs no longer include exception messages.
 
 ### SEC-009 — Database readiness before listening
 
