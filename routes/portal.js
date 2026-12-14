@@ -16,6 +16,7 @@ const TransportAllocation = require("../models/TransportAllocation");
 const LibraryLoan = require("../models/LibraryLoan");
 
 const { protect, requireRole } = require("../middleware/auth");
+const { filterParentLinksToSchool } = require("../utils/portalAccess");
 
 const router = express.Router();
 
@@ -87,8 +88,7 @@ const resolvePortalStudent = async (req, requestedStudentId = "") => {
     .sort({ createdAt: 1 })
     .lean();
 
-  const children = links
-    .filter((link) => link.student)
+  const children = filterParentLinksToSchool(links, req.user.school)
     .map((link) => ({
       linkId: link._id,
       relationship: link.relationship,
