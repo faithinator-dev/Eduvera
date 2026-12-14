@@ -3,14 +3,14 @@ const path = require("path");
 const cookieParser = require("cookie-parser");
 require("dotenv").config();
 const connectDB = require("./config/db");
+const { csrfProtection } = require("./middleware/csrf");
 const authRoutes = require("./routes/auth");
 const subscriptionRoutes = require("./routes/subscription");
 const adminRoutes = require("./routes/admin");
 const studentRoutes = require("./routes/students");
 const classRoutes = require("./routes/classes");
 const subjectRoutes = require("./routes/subjects");
-const teacherRoutes = require("./routes/teachers");
-const teacherPortalRoutes = require("./routes/teacher");
+const teacherRoutes = require("./routes/teacher");
 const attendanceRoutes = require("./routes/attendance");
 const timetableRoutes = require("./routes/timetable");
 const examinationRoutes = require("./routes/examinations");
@@ -24,16 +24,23 @@ const hrRoutes = require("./routes/hr");
 const payrollRoutes = require("./routes/payroll");
 const analyticsRoutes = require("./routes/analytics");
 const admissionsRoutes = require("./routes/admissions");
+
 const app = express();
 const PORT = process.env.PORT || 3000;
+
 connectDB();
+
 app.use(express.json({ verify: (req, res, buffer) => { req.rawBody = Buffer.from(buffer); } }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
+app.use(csrfProtection());
+
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
+
 app.get("/", (req, res) => res.render("index", { title: "Eduvera — Modern School Management" }));
+
 app.use("/", authRoutes);
 app.use("/", subscriptionRoutes);
 app.use("/admin", adminRoutes);
@@ -41,7 +48,7 @@ app.use("/admin", studentRoutes);
 app.use("/admin", classRoutes);
 app.use("/admin", subjectRoutes);
 app.use("/admin", teacherRoutes);
-app.use("/teacher", teacherPortalRoutes);
+app.use("/teacher", teacherRoutes);
 app.use("/", attendanceRoutes);
 app.use("/", timetableRoutes);
 app.use("/", examinationRoutes);
@@ -55,5 +62,7 @@ app.use("/", hrRoutes);
 app.use("/", payrollRoutes);
 app.use("/", analyticsRoutes);
 app.use("/", admissionsRoutes);
+
 app.use((req, res) => res.status(404).send("Page not found"));
+
 app.listen(PORT, () => console.log("Eduvera running on http://localhost:" + PORT));
