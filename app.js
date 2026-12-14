@@ -15,8 +15,12 @@ if (environmentCheck.errors.length) {
 environmentCheck.warnings.forEach((message) => {
   console.warn("Eduvera configuration warning: " + message);
 });
+
 const connectDB = require("./config/db");
+const { startServer } = require("./config/startup");
 const { csrfProtection } = require("./middleware/csrf");
+const { securityHeaders } = require("./middleware/securityHeaders");
+const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 const authRoutes = require("./routes/auth");
 const subscriptionRoutes = require("./routes/subscription");
 const adminRoutes = require("./routes/admin");
@@ -42,7 +46,8 @@ const admissionsRoutes = require("./routes/admissions");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-connectDB();
+app.disable("x-powered-by");
+app.use(securityHeaders());
 
 app.use(express.json({ verify: (req, res, buffer) => { req.rawBody = Buffer.from(buffer); } }));
 app.use(express.urlencoded({ extended: true }));
@@ -77,6 +82,16 @@ app.use("/", payrollRoutes);
 app.use("/", analyticsRoutes);
 app.use("/", admissionsRoutes);
 
-app.use((req, res) => res.status(404).send("Page not found"));
+app.use(notFoundHandler);
+app.use(errorHandler);
 
-app.listen(PORT, () => console.log("Eduvera running on http://localhost:" + PORT));
+if (require.main === module) {
+  startServer({
+    connect: connectDB,
+    listen: () => app.listen(PORT, () => console.log("Eduvera listening on configured port.")),
+  }).catch(() => {
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { app };
