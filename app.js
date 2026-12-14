@@ -2,6 +2,19 @@ const express = require("express");
 const path = require("path");
 const cookieParser = require("cookie-parser");
 require("dotenv").config();
+
+const { validateEnvironment } = require("./config/env");
+const environmentCheck = validateEnvironment(process.env);
+
+if (environmentCheck.errors.length) {
+  console.error("Eduvera startup configuration is invalid:");
+  environmentCheck.errors.forEach((message) => console.error("- " + message));
+  process.exit(1);
+}
+
+environmentCheck.warnings.forEach((message) => {
+  console.warn("Eduvera configuration warning: " + message);
+});
 const connectDB = require("./config/db");
 const { csrfProtection } = require("./middleware/csrf");
 const authRoutes = require("./routes/auth");
