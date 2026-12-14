@@ -4,6 +4,7 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const School = require("../models/School");
 const { createRateLimiter } = require("../middleware/rateLimit");
+const { authCookieOptions, clearAuthCookie } = require("../config/cookies");
 
 const loginRateLimit = createRateLimiter({
   windowMs: 15 * 60 * 1000,
@@ -58,15 +59,7 @@ const createToken = (user) => {
 };
 
 const setAuthCookie = (res, token) => {
-  res.cookie("ed_token", token, {
-    httpOnly: true,
-
-    secure: process.env.NODE_ENV === "production",
-
-    sameSite: "lax",
-
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  });
+  res.cookie("ed_token", token, authCookieOptions());
 };
 
 /* =========================================================
@@ -365,7 +358,7 @@ router.post("/register-school", registrationRateLimit, async (req, res) => {
       throw userError;
     }
   } catch (error) {
-    console.error("REGISTER ERROR:", error);
+    console.error("REGISTER_ERROR:", error?.name || "Error");
 
     return res.status(500).render("auth/register-school", {
       title: "Register Your School — Eduvera",
@@ -373,7 +366,7 @@ router.post("/register-school", registrationRateLimit, async (req, res) => {
       error:
         error.code === 11000
           ? "Some of these details already exist."
-          : error.message,
+          : "Unable to register the school right now. Please try again.",
 
       formData: req.body,
     });
@@ -496,7 +489,7 @@ router.post("/login", loginRateLimit, async (req, res) => {
 ========================================================= */
 
 router.post("/logout", (req, res) => {
-  res.clearCookie("ed_token");
+  clearAuthCookie(res);
 
   res.redirect("/login");
 });
