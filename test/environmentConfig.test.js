@@ -35,6 +35,11 @@ test("invalid port values are rejected", () => {
   assert.ok(result.errors.some(message => message.includes("PORT must be an integer")));
 });
 
+test("invalid MongoDB server-selection timeout is rejected", () => {
+  const result = validateEnvironment({ ...validBase, MONGODB_SERVER_SELECTION_TIMEOUT_MS: "100" });
+  assert.ok(result.errors.some(message => message.includes("MONGODB_SERVER_SELECTION_TIMEOUT_MS")));
+});
+
 test("production requires a valid HTTPS canonical APP_URL", () => {
   const missing = validateEnvironment({ ...validBase, NODE_ENV: "production" });
   const insecure = validateEnvironment({

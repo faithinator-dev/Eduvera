@@ -1,9 +1,9 @@
 const mongoose = require("mongoose");
 
 const connectDB = async () => {
-  // Let startup orchestration decide whether the application can listen.
-  // Never terminate the process from inside this reusable connection module.
-  const connection = await mongoose.connect(process.env.MONGODB_URI);
+  const connection = await mongoose.connect(process.env.MONGODB_URI, {
+    serverSelectionTimeoutMS: Number(process.env.MONGODB_SERVER_SELECTION_TIMEOUT_MS || 10000),
+  });
   console.info("MongoDB connection established.");
   return connection;
 };

@@ -38,6 +38,13 @@ function validateEnvironment(env = process.env) {
     }
   }
 
+  if (env.MONGODB_SERVER_SELECTION_TIMEOUT_MS !== undefined && String(env.MONGODB_SERVER_SELECTION_TIMEOUT_MS).trim() !== "") {
+    const timeout = Number(env.MONGODB_SERVER_SELECTION_TIMEOUT_MS);
+    if (!Number.isInteger(timeout) || timeout < 1000 || timeout > 120000) {
+      errors.push("MONGODB_SERVER_SELECTION_TIMEOUT_MS must be an integer between 1000 and 120000.");
+    }
+  }
+
   if (env.APP_URL) {
     try {
       const appUrl = new URL(env.APP_URL);

@@ -1,6 +1,7 @@
 const express = require("express");
 const path = require("path");
 const cookieParser = require("cookie-parser");
+const mongoose = require("mongoose");
 require("dotenv").config();
 
 const { validateEnvironment } = require("./config/env");
@@ -45,6 +46,8 @@ const admissionsRoutes = require("./routes/admissions");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+let httpServer;
+let shuttingDown = false;
 
 app.disable("x-powered-by");
 app.use(securityHeaders());
@@ -58,7 +61,18 @@ app.use(csrfProtection());
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
-app.get("/", (req, res) => res.render("index", { title: "Eduvera — Modern School Management" }));
+app.get("/", (req, res) => {
+  const canonicalUrl = process.env.APP_URL
+    ? String(process.env.APP_URL).replace(/\/$/, "")
+    : "http://localhost:" + PORT;
+
+  res.render("index", {
+    title: "Eduvera — School Management for Modern Education",
+    canonicalUrl,
+  });
+});
+app.get("/privacy", (req, res) => res.render("privacy", { title: "Privacy Policy — Eduvera" }));
+app.get("/terms", (req, res) => res.render("terms", { title: "Terms of Service — Eduvera" }));
 
 app.use("/", authRoutes);
 app.use("/", subscriptionRoutes);
@@ -88,10 +102,38 @@ app.use(errorHandler);
 if (require.main === module) {
   startServer({
     connect: connectDB,
-    listen: () => app.listen(PORT, () => console.log("Eduvera listening on configured port.")),
+    listen: () => {
+      httpServer = app.listen(PORT, () => console.log("Eduvera listening on configured port."));
+      return httpServer;
+    },
   }).catch(() => {
     process.exitCode = 1;
   });
+}
+
+const shutdown = async (signal) => {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.info("SHUTDOWN_STARTED:", signal);
+
+  const closeHttp = httpServer
+    ? new Promise((resolve) => httpServer.close(() => resolve()))
+    : Promise.resolve();
+
+  await Promise.all([
+    closeHttp,
+    mongoose.disconnect().catch((error) => {
+      console.error("DATABASE_SHUTDOWN_FAILED:", error?.name || "Error");
+    }),
+  ]);
+
+  console.info("SHUTDOWN_COMPLETE");
+  process.exit(0);
+};
+
+if (require.main === module) {
+  process.once("SIGINT", () => shutdown("SIGINT"));
+  process.once("SIGTERM", () => shutdown("SIGTERM"));
 }
 
 module.exports = { app };

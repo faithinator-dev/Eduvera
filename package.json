@@ -4,6 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "db:check": "node config/dbDiagnostics.js",
     "test": "node --test"
   },
   "keywords": [],
