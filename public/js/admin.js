@@ -40,3 +40,22 @@ window.addEventListener("resize", () => {
     closeSidebar();
   }
 });
+
+
+// Account menu: close on outside click or Escape.
+const adminProfileMenu = document.getElementById("adminProfileMenu");
+
+if (adminProfileMenu) {
+  document.addEventListener("click", (event) => {
+    if (!adminProfileMenu.contains(event.target)) {
+      adminProfileMenu.removeAttribute("open");
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && adminProfileMenu.open) {
+      adminProfileMenu.removeAttribute("open");
+      adminProfileMenu.querySelector("summary")?.focus();
+    }
+  });
+}
