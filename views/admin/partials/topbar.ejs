@@ -1,59 +1,67 @@
 <header class="topbar">
-
     <div class="topbar-left">
-
-        <button class="menu-button" id="menuButton">
+        <button class="menu-button" id="menuButton" type="button" aria-label="Open navigation">
             ☰
         </button>
-
         <div class="page-heading">
-
-            <span>
-                Administration
-            </span>
-
+            <span>Administration</span>
             <h1><%= typeof pageTitle !== "undefined" ? pageTitle : "Dashboard" %></h1>
-
         </div>
-
     </div>
 
-
     <div class="topbar-right">
-
-        <button class="icon-button" title="Notifications">
-            ♢
-            <span class="notification-dot"></span>
-        </button>
-
+        <a class="icon-button notification-link"
+           href="/admin/communications"
+           aria-label="Open notifications and messages"
+           title="Notifications and messages">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"
+                      fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </a>
 
         <div class="topbar-divider"></div>
 
-
-        <div class="admin-profile">
-
-            <div class="admin-avatar">
-                <%= user.firstName.charAt(0).toUpperCase() %>
-            </div>
-
-            <div class="admin-info">
-
-                <strong>
-                    <%= user.firstName %> <%= user.lastName %>
-                </strong>
-
-                <span>
-                    Administrator
+        <details class="admin-profile-menu" id="adminProfileMenu">
+            <summary class="admin-profile" aria-label="Open account menu">
+                <span class="admin-avatar">
+                    <%= user.firstName.charAt(0).toUpperCase() %>
                 </span>
+                <span class="admin-info">
+                    <strong><%= user.firstName %> <%= user.lastName %></strong>
+                    <span>Administrator</span>
+                </span>
+                <span class="profile-arrow" aria-hidden="true">▾</span>
+            </summary>
 
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-heading">
+                    <strong><%= user.firstName %> <%= user.lastName %></strong>
+                    <span><%= user.email %></span>
+                    <small>School administrator</small>
+                </div>
+
+                <a href="/admin/communications">
+                    <span aria-hidden="true">♧</span>
+                    Communications & notifications
+                </a>
+                <a href="/admin/operations#settings">
+                    <span aria-hidden="true">⚙</span>
+                    School settings
+                </a>
+                <a href="/admin/subscription">
+                    <span aria-hidden="true">₦</span>
+                    Subscription & billing
+                </a>
+
+                <form action="/logout" method="POST">
+                    <button type="submit" class="profile-logout">
+                        <span aria-hidden="true">↪</span>
+                        Sign out
+                    </button>
+                </form>
             </div>
-
-            <span class="profile-arrow">
-                ▾
-            </span>
-
-        </div>
-
+        </details>
     </div>
-
 </header>
