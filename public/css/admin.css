@@ -1233,3 +1233,109 @@ a {
     }
 
 }
+
+/* =========================================
+   TOPBAR INTERACTIONS
+========================================= */
+.notification-link {
+    display: inline-grid;
+    place-items: center;
+    text-decoration: none;
+}
+.notification-link svg {
+    width: 17px;
+    height: 17px;
+}
+.notification-link:hover {
+    color: var(--text);
+    background: var(--surface-soft);
+    border-color: #d0d5dd;
+}
+.admin-profile-menu {
+    position: relative;
+}
+.admin-profile-menu > summary {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+.admin-profile-menu > summary::-webkit-details-marker {
+    display: none;
+}
+.admin-profile-menu > summary:focus-visible {
+    outline: 3px solid #3978ff;
+    outline-offset: 4px;
+    border-radius: 9px;
+}
+.admin-profile-menu[open] .profile-arrow {
+    transform: rotate(180deg);
+}
+.profile-arrow {
+    transition: transform 160ms ease;
+}
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: 0;
+    z-index: 120;
+    width: min(300px, calc(100vw - 28px));
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface);
+    box-shadow: 0 18px 48px rgba(16, 24, 40, 0.16);
+}
+.profile-dropdown-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 6px;
+}
+.profile-dropdown-heading strong {
+    font-size: 13px;
+}
+.profile-dropdown-heading span,
+.profile-dropdown-heading small {
+    color: var(--text-soft);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+.profile-dropdown > a,
+.profile-logout {
+    width: 100%;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-size: 12px;
+    text-align: left;
+    text-decoration: none;
+}
+.profile-dropdown > a:hover {
+    background: var(--surface-soft);
+}
+.profile-dropdown form {
+    border-top: 1px solid var(--border);
+    margin-top: 6px;
+    padding-top: 6px;
+}
+.profile-logout {
+    cursor: pointer;
+    color: #b42318;
+}
+.profile-logout:hover {
+    background: #fef3f2;
+}
+@media (max-width: 650px) {
+    .profile-dropdown {
+        right: -2px;
+        top: calc(100% + 12px);
+    }
+}
