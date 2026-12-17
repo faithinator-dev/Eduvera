@@ -85,7 +85,7 @@ router.post(
         _id: req.user._id,
         school: req.user.school,
         role: "school_admin",
-      }).select("+password");
+      }).select("firstName lastName email phone role school");
       if (!user) return res.status(404).send("Administrator account not found.");
 
       user.firstName = firstName;
