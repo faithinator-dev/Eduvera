@@ -9,7 +9,7 @@ const FEATURES=[
 {id:"finance",name:"Fees & School Finance",description:"Fee structures, invoices, payments, receipts and finance reports.",monthlyNgn:4000},
 {id:"portals",name:"Student & Parent Portals",description:"Dedicated portals for students and guardians, including child switching.",monthlyNgn:2500},
 {id:"communications",name:"Communications & Notifications",description:"Announcements, inbox, direct messages and in-app notifications.",monthlyNgn:2000},
-{id:"school-operations",name:"School Settings & Academic Operations",description:"Academic sessions, terms, calendar, promotion workflows and school settings.",monthlyNgn:2500},
+{id:"school-operations",name:"School Settings & Academic Operations",description:"Academic sessions, terms, calendar, promotion workflows, Senate approvals, session closure and school settings.",monthlyNgn:2500},
 {id:"hostel",name:"Hostel Management",description:"Hostels, rooms, bed allocations and boarding records.",monthlyNgn:2000},
 {id:"transport",name:"Transport & School Buses",description:"Bus registry, routes, stops, student allocations and route capacity.",monthlyNgn:2500},
 {id:"library",name:"Library Management",description:"Book catalogue, physical copies, loans, returns and fines.",monthlyNgn:3000},
