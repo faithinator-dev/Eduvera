@@ -99,7 +99,14 @@ router.post("/operations/sessions/:id/activate", protect, requireRole("school_ad
     const session = await AcademicSession.findOne({ _id: req.params.id, school: req.user.school });
     if (!session) return fail(res, "Session not found.", 404);
     if (session.status === "completed") return fail(res, "A completed session cannot be reactivated. Create a new session instead.");
-    await AcademicSession.updateMany({ school: req.user.school, status: "active", _id: { $ne: session._id } }, { $set: { status: "completed", completedAt: new Date() } });
+    const otherActiveSession = await AcademicSession.findOne({
+      school: req.user.school,
+      status: "active",
+      _id: { $ne: session._id },
+    }).select("name");
+    if (otherActiveSession) {
+      return fail(res, "Close " + otherActiveSession.name + " through Senate before activating another academic session.", 409);
+    }
     session.status = "active";
     session.activatedAt = new Date();
     await session.save();
@@ -113,6 +120,7 @@ router.post("/operations/terms", protect, requireRole("school_admin"), loadSchoo
   try {
     const { sessionId, name } = req.body;
     const session = validId(sessionId) ? await AcademicSession.findOne({ _id: sessionId, school: req.user.school }) : null;
+    if (session?.status === "completed") return fail(res, "You cannot add a term to a session that Senate has closed.", 409);
     const startDate = dateValue(req.body.startDate), endDate = dateValue(req.body.endDate), resumptionDate = dateValue(req.body.resumptionDate);
     if (!session || !["First Term", "Second Term", "Third Term"].includes(name) || !startDate || !endDate || Number.isNaN(+startDate) || Number.isNaN(+endDate) || (resumptionDate && Number.isNaN(+resumptionDate)) || endDate <= startDate) return fail(res, "Choose a valid session and term with valid dates.");
     if (startDate < session.startDate || endDate > session.endDate) return fail(res, "Term dates must fall inside the selected academic session.");
