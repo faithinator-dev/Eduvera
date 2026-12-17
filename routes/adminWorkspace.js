@@ -151,7 +151,7 @@ router.get(
         });
       }
 
-      const schoolId = new mongoose.Types.ObjectId(req.user.school);
+      const schoolId = new mongoose.Types.ObjectId(String(req.user.school));
       const [
         classes,
         currentStudents,
