@@ -1748,3 +1748,10 @@ a {
         grid-template-columns: 1fr;
     }
 }
+
+.history-readonly-note {
+    display: block;
+    margin-top: 7px;
+    color: var(--text-muted);
+    font-size: 10px;
+}
