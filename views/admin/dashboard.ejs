@@ -59,17 +59,21 @@
                 </div>
 
 
-                <div class="session-card">
+                <a href="/admin/history" class="session-card session-card-link" aria-label="Explore academic history and previous school sessions">
 
                     <span>
                         Academic Session
                     </span>
 
                     <strong>
-                        <%= school.academicSession?.name || "2026/2027" %>
+                        <%= school.academicSession?.name || "Not set" %>
                     </strong>
 
-                </div>
+                    <small>
+                        Explore previous sessions →
+                    </small>
+
+                </a>
 
             </div>
 
