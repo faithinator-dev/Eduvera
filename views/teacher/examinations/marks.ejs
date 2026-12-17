@@ -21,7 +21,12 @@
     <section class="dashboard-content teacher-dashboard-content exam-content">
       <a class="exam-back-link" href="/teacher/examinations">← My assessments</a>
       <div class="exam-heading"><div><p class="eyebrow"><%= exam.term %> · <%= exam.academicSession %></p><h2><%= examSubject.subject.name %></h2><p><%= exam.name %> · <%= exam.class.name %><%= exam.class.section ? " " + exam.class.section : "" %></p></div><span class="exam-status <%= exam.status %>"><%= exam.status %></span></div>
-      <% if (saved) { %><div class="exam-alert success">Marks saved successfully.</div><% } %><% if (error) { %><div class="exam-alert error"><%= error %></div><% } %>
+      <% if (saved) { %><div class="exam-alert success">Marks saved successfully.</div><% } %>
+      <% if (submitted) { %><div class="exam-alert success">Your subject results have been submitted to Senate for moderation.</div><% } %>
+      <% if (error) { %><div class="exam-alert error"><%= error %></div><% } %>
+      <% if (examSubject.senateResultsStatus === "pending") { %><div class="exam-alert info">Your results are with Senate. Editing is locked while they are under review.</div><% } %>
+      <% if (examSubject.senateResultsStatus === "approved") { %><div class="exam-alert success">Senate has approved these subject results. They will become visible to students only after the examination is published.</div><% } %>
+      <% if (examSubject.senateResultsStatus === "rejected") { %><div class="exam-alert error">Senate returned these results: <%= examSubject.senateResultsReviewNote || "Please contact the administrator to reopen mark entry for corrections." %></div><% } %>
       <div class="exam-mark-summary"><div><span>CA maximum</span><strong><%= examSubject.caMax %></strong></div><div><span>Exam maximum</span><strong><%= examSubject.examMax %></strong></div><div><span>Total maximum</span><strong><%= examSubject.caMax + examSubject.examMax %></strong></div><div><span>Pass mark</span><strong><%= examSubject.passMark %>%</strong></div><div><span>Students marked</span><strong><%= results.length %> / <%= students.length %></strong></div></div>
       <% if (!canEdit) { %><div class="exam-alert info">This examination is locked for editing. You can review your submitted marks.</div><% } %>
       <% if (!students.length) { %><div class="exam-empty"><h3>No active students in this class</h3><p>Contact your administrator if the class roster is empty.</p></div><% } else { %>
@@ -33,6 +38,12 @@
             <% }) %>
           </tbody></table></div>
           <% if (canEdit) { %><div class="exam-correction-field"><label for="correctionReason">Correction reason <span>(required when changing previously saved marks)</span></label><textarea id="correctionReason" name="correctionReason" rows="2" maxlength="500" placeholder="Explain the correction to previously saved marks."><%= correctionReason || '' %></textarea><small>Every correction retains the previous score, new score, user, time and reason.</small></div><div class="exam-form-footer"><span>Blank pairs do not erase marks already saved.</span><button class="exam-button" type="submit">Save marks</button></div><% } %>
+        </form>
+      <% } %>
+      <% if (canSubmitResults) { %>
+        <form method="POST" action="/teacher/examinations/<%= exam._id %>/subjects/<%= examSubject._id %>/submit-results" class="senate-teacher-submit">
+          <div><strong>Ready for Senate moderation</strong><p>All <%= students.length %> active students have saved marks for this subject. Submit the complete subject result for review.</p></div>
+          <button class="exam-button" type="submit">Submit results to Senate</button>
         </form>
       <% } %>
     </section>
