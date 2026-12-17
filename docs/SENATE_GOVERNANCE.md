@@ -11,6 +11,7 @@ The Senate workspace is available to school administrators at `/admin/senate`. I
 3. Senate records an approval or returns it with a required reason.
 4. Only an approved examination can be opened for teacher mark entry.
 5. Subject allocations are locked once the examination has been opened or submitted for Senate approval.
+6. A legacy examination that was already open when this workflow is introduced must first be closed, then submitted to Senate for retrospective examination approval before its results can be submitted or released.
 
 This workflow approves the examination configuration and its subject allocations. The current examination module does not store confidential question-paper uploads, so this is not yet a question-paper moderation system.
 
@@ -37,7 +38,7 @@ An active academic session can be closed only when:
 - Every examination in the session is published.
 - Each new examination has Senate approval for both its setup and results.
 
-Legacy published examinations created before Senate metadata existed remain valid for closure. Closing a session requires a formal closure resolution and records who closed it, when it was closed, and the resolution note.
+Legacy published examinations created before Senate metadata existed remain valid for closure. Closing a session requires a formal closure resolution and records who closed it, when it was closed, and the resolution note. The school's current-session pointer is cleared so new records do not continue defaulting to the closed session.
 
 After session closure, the session cannot be reactivated. A new session cannot be activated while another session remains active; the current session must first be formally closed through Senate.
 
