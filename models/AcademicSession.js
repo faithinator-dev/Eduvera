@@ -7,6 +7,8 @@ const academicSessionSchema = new mongoose.Schema({
   status: { type: String, enum: ["planned", "active", "completed"], default: "planned", index: true },
   activatedAt: { type: Date, default: null },
   completedAt: { type: Date, default: null },
+  completedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+  closureNote: { type: String, trim: true, maxlength: 1000, default: "" },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true }
 }, { timestamps: true });
 academicSessionSchema.index({ school: 1, name: 1 }, { unique: true });
