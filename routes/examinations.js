@@ -1018,6 +1018,7 @@ router.get(
       }
       return await renderMarkSheet(req, res, exam, examSubject, {
         saved: req.query.saved === "1",
+        submitted: req.query.submitted === "1",
       });
     } catch (error) {
       console.error("TEACHER MARK SHEET ERROR:", error);
