@@ -57,6 +57,17 @@ const examinationSubjectSchema = new mongoose.Schema(
       max: 100,
       default: 50,
     },
+    senateResultsStatus: {
+      type: String,
+      enum: ["not_submitted", "pending", "approved", "rejected"],
+      default: "not_submitted",
+      index: true,
+    },
+    senateResultsSubmittedAt: { type: Date, default: null },
+    senateResultsSubmittedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    senateResultsReviewedAt: { type: Date, default: null },
+    senateResultsReviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    senateResultsReviewNote: { type: String, trim: true, maxlength: 1000, default: "" },
   },
   { timestamps: true },
 );
