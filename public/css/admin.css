@@ -2215,3 +2215,70 @@ a {
         width: 100%;
     }
 }
+
+
+.senate-teacher-submit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 16px;
+    padding: 17px 18px;
+    border: 1px solid #b2ddff;
+    border-radius: 12px;
+    background: #eff8ff;
+}
+.senate-teacher-submit strong {
+    color: #1849a9;
+    font-size: 13px;
+}
+.senate-teacher-submit p {
+    margin-top: 4px;
+    color: #175cd3;
+    font-size: 11px;
+    line-height: 1.55;
+}
+.senate-submit-exam-form,
+.senate-reopen-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.senate-submit-exam-form label {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--text-soft);
+    font-size: 10px;
+    font-weight: 700;
+}
+.senate-submit-exam-form input,
+.senate-reopen-form input {
+    min-width: min(280px, 100%);
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    font-size: 11px;
+}
+.senate-approval-copy {
+    color: #027a48;
+    font-size: 11px;
+}
+@media (max-width: 650px) {
+    .senate-teacher-submit {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .senate-teacher-submit .exam-button {
+        width: 100%;
+    }
+    .senate-submit-exam-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
