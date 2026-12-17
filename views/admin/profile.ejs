@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("partials/sidebar", { activePage: "" }) %>
+  <main class="main-content">
+    <%- include("partials/topbar", { pageTitle: "My Profile" }) %>
+    <section class="dashboard-content">
+      <div class="page-top">
+        <div>
+          <p class="eyebrow">ACCOUNT</p>
+          <h2>My profile</h2>
+          <p class="welcome-text">Manage the personal information used for your Eduvera administrator account.</p>
+        </div>
+      </div>
+
+      <% if (saved) { %>
+        <div class="profile-alert profile-alert-success" role="status">Your profile has been saved.</div>
+      <% } %>
+      <% if (error) { %>
+        <div class="profile-alert profile-alert-error" role="alert"><%= error %></div>
+      <% } %>
+
+      <div class="profile-page-grid">
+        <section class="panel profile-edit-panel">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">PERSONAL DETAILS</span>
+              <h3>Account information</h3>
+            </div>
+          </div>
+
+          <form action="/admin/profile" method="POST" class="profile-form">
+            <label>
+              First name
+              <input type="text" name="firstName" value="<%= user.firstName || '' %>" maxlength="80" autocomplete="given-name" required>
+            </label>
+            <label>
+              Last name
+              <input type="text" name="lastName" value="<%= user.lastName || '' %>" maxlength="80" autocomplete="family-name" required>
+            </label>
+            <label class="profile-form-wide">
+              Email address
+              <input type="email" name="email" value="<%= user.email || '' %>" maxlength="254" autocomplete="email" required>
+              <small>Used when signing in. It must be unique within your school.</small>
+            </label>
+            <label class="profile-form-wide">
+              Phone number
+              <input type="tel" name="phone" value="<%= user.phone || '' %>" maxlength="30" autocomplete="tel">
+            </label>
+            <div class="profile-form-actions profile-form-wide">
+              <button class="operation-btn" type="submit">Save profile changes</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel profile-security-panel">
+          <span class="panel-kicker">SECURITY</span>
+          <h3>Password and access</h3>
+          <p>Your password is never displayed here. Use the secure password form to change it.</p>
+          <a class="profile-secondary-link" href="/account/password">Change password →</a>
+          <div class="profile-readonly">
+            <span>Account role</span>
+            <strong>School administrator</strong>
+          </div>
+          <div class="profile-readonly">
+            <span>School</span>
+            <strong><%= school.name %></strong>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>
