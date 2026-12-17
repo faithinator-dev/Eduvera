@@ -391,7 +391,7 @@ router.post(
         examination: req.params.id,
         school: req.user.school,
         teacher: req.user._id,
-      });
+      }).populate("subject", "name");
       if (!exam || !examSubject) return fail(res, "This subject is not assigned to your account.", 404);
       if (exam.status !== "closed") {
         return fail(res, "The administrator must close mark entry before results can be submitted to Senate.", 409);
@@ -426,7 +426,7 @@ router.post(
         roles: ["school_admin"],
         title: "Teacher results awaiting Senate review",
         body: exam.name + " — a teacher submitted " + progress.entered +
-          " student result(s) for " + examSubject.subject + ".",
+          " student result(s) for " + (examSubject.subject?.name || "a subject") + ".",
         link: "/admin/senate",
       });
 
@@ -439,7 +439,8 @@ router.post(
         metadata: {
           examinationId: exam._id,
           examinationName: exam.name,
-          subjectId: examSubject.subject,
+          subjectId: examSubject.subject?._id || examSubject.subject,
+          subjectName: examSubject.subject?.name || "",
           entered: progress.entered,
           expected: progress.expected,
         },
