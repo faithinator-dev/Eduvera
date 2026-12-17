@@ -46,7 +46,7 @@ Browsing the historical academic archive is separate from closing a session and 
 
 ## Audit register
 
-Senate actions are stored in `SenateDecision`, scoped to the school and linked to the acting user and target record. The register records examination submissions/decisions, subject-result submissions/decisions, bulk approvals, reopened result reviews, term closure and session closure.
+Senate actions are stored in `SenateDecision`, scoped to the school and linked to the acting user and target record. The register records examination submissions/decisions, subject-result submissions/decisions, bulk approvals, reopened result reviews, term closure and session closure. In-app notifications alert assigned teachers when an examination or result decision is recorded, and alert school administrators when teachers submit results for review. Notifications are supplemental; the persisted Senate decision and approval status remain the source of truth.
 
 ## Authority model and planned extensions
 
