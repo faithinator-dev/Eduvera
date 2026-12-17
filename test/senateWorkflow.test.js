@@ -25,6 +25,10 @@ test("all subject results must be approved before the examination result status 
     { senateResultsStatus: "rejected" },
   ]), "rejected");
   assert.equal(getResultsReviewStatus([
+    { senateResultsStatus: "pending" },
+    { senateResultsStatus: "rejected" },
+  ]), "pending");
+  assert.equal(getResultsReviewStatus([
     { senateResultsStatus: "approved" },
     { senateResultsStatus: "approved" },
   ]), "approved");
