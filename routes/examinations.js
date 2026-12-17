@@ -169,7 +169,7 @@ const renderMarkSheet = async (req, res, exam, examSubject, options = {}) => {
   const canSubmitResults = isTeacher &&
     exam.status === "closed" &&
     hasCompleteMarks &&
-    (examSubject.senateResultsStatus || "not_submitted") === "not_submitted";
+    ["not_submitted", "rejected"].includes(examSubject.senateResultsStatus || "not_submitted");
   const view = isTeacher
     ? "teacher/examinations/marks"
     : "admin/examinations/marks";
