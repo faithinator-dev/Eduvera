@@ -23,6 +23,7 @@ const senateDecisionSchema = new mongoose.Schema(
         "results_approved",
         "results_rejected",
         "results_bulk_approved",
+        "results_reopened",
         "term_closed",
         "session_closed",
       ],
