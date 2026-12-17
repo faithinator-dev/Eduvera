@@ -4,8 +4,9 @@ const getResultsReviewStatus = (subjects = []) => {
   if (!subjects.length) return "not_submitted";
   const statuses = subjects.map((item) => item.senateResultsStatus || "not_submitted");
   if (statuses.every((status) => status === "approved")) return "approved";
+  if (statuses.includes("pending")) return "pending";
   if (statuses.includes("rejected")) return "rejected";
-  if (statuses.some((status) => status === "pending" || status === "approved")) return "pending";
+  if (statuses.includes("approved")) return "pending";
   return "not_submitted";
 };
 
