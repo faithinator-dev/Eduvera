@@ -609,6 +609,11 @@ router.post(
       session.closureNote = note;
       await session.save();
 
+      // Clear the school's current-session pointer so new records cannot
+      // accidentally default to a session that has been formally closed.
+      req.school.academicSession = null;
+      await req.school.save();
+
       await recordDecision(req, {
         action: "session_closed",
         targetType: "academic_session",
