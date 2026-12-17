@@ -182,14 +182,28 @@ const loadStudentData = async (school, student) => {
       Examination.find({
         school: school._id,
         status: "published",
-        ...(classId
-          ? {
-              $or: [
-                { studentRoster: student._id },
-                { class: classId, academicSession: session },
-              ],
-            }
-          : { studentRoster: student._id }),
+        $and: [
+          {
+            $or: [
+              { senateExamStatus: "approved" },
+              { senateExamStatus: { $exists: false } },
+            ],
+          },
+          {
+            $or: [
+              { senateResultsStatus: "approved" },
+              { senateResultsStatus: { $exists: false } },
+            ],
+          },
+          classId
+            ? {
+                $or: [
+                  { studentRoster: student._id },
+                  { class: classId, academicSession: session },
+                ],
+              }
+            : { studentRoster: student._id },
+        ],
       })
         .sort({ publishedAt: -1, createdAt: -1 })
         .limit(60)
