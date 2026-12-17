@@ -217,8 +217,8 @@ router.post(
         school: req.user.school,
       });
       if (!exam) return fail(res, "Examination not found.", 404);
-      if (exam.status !== "draft") {
-        return fail(res, "Only a draft examination can be submitted for Senate approval.", 409);
+      if (!["draft", "closed"].includes(exam.status)) {
+        return fail(res, "A new examination must be in draft, or a legacy examination must be closed, before Senate review.", 409);
       }
       if (["pending", "approved"].includes(exam.senateExamStatus)) {
         return fail(res, "This examination has already been submitted or approved.", 409);
@@ -341,6 +341,9 @@ router.post(
       if (exam.status !== "closed") {
         return fail(res, "The administrator must close mark entry before results can be submitted to Senate.", 409);
       }
+      if (exam.senateExamStatus !== "approved") {
+        return fail(res, "Senate must approve the examination setup before subject results can be submitted.", 409);
+      }
       if (["pending", "approved"].includes(examSubject.senateResultsStatus)) {
         return fail(res, "These results have already been submitted or approved.", 409);
       }
@@ -404,6 +407,7 @@ router.post(
       });
       if (!exam) return fail(res, "Examination not found.", 404);
       if (exam.status !== "closed") return fail(res, "Mark entry must remain closed during Senate results review.", 409);
+      if (exam.senateExamStatus !== "approved") return fail(res, "The examination itself has not received Senate approval.", 409);
       if (examSubject.senateResultsStatus !== "pending") {
         return fail(res, "This result submission is not waiting for Senate review.", 409);
       }
@@ -466,6 +470,7 @@ router.post(
       });
       if (!exam) return fail(res, "Examination not found.", 404);
       if (exam.status !== "closed") return fail(res, "Close mark entry before approving results.", 409);
+      if (exam.senateExamStatus !== "approved") return fail(res, "The examination itself has not received Senate approval.", 409);
 
       const subjects = await ExaminationSubject.find({
         school: req.user.school,
