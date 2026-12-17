@@ -540,11 +540,15 @@ router.post(
       term.completionNote = note;
       await term.save();
 
+      const parentSession = await AcademicSession.findOne({
+        _id: term.session,
+        school: req.user.school,
+      }).select("name");
       await recordDecision(req, {
         action: "term_closed",
         targetType: "academic_term",
         targetId: term._id,
-        sessionName: String(term.session),
+        sessionName: parentSession?.name || "",
         note,
         metadata: { term: term.name },
       });
