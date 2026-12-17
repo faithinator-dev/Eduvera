@@ -586,23 +586,9 @@ router.post(
       ]);
       const blockers = getSessionClosureBlockers({ terms, examinations });
       if (blockers.length) {
-        return res.status(409).render("admin/senate/index", {
-          title: "Senate & Academic Board — Eduvera",
-          user: req.user,
-          school: req.school,
-          examSubmissions: [],
-          pendingResults: [],
-          sessionRows: [{
-            ...session.toObject(),
-            terms,
-            examinations,
-            blockers,
-            canClose: false,
-          }],
-          decisions: [],
-          counts: { pendingExams: 0, pendingResults: 0, activeSessions: 1, recentDecisions: 0 },
-          notice: "Session cannot close yet: " + blockers.join(" "),
-        });
+        return res.redirect("/admin/senate?notice=" + encodeURIComponent(
+          "Session cannot close yet. Review the closure checklist and resolve: " + blockers.join(" "),
+        ));
       }
 
       const note = clean(req.body.note).slice(0, 1000);
