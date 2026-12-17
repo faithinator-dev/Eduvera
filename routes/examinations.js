@@ -8,6 +8,7 @@ const ClassSubject = require("../models/ClassSubject");
 const Examination = require("../models/Examination");
 const ExaminationSubject = require("../models/ExaminationSubject");
 const AssessmentResult = require("../models/AssessmentResult");
+const SenateDecision = require("../models/SenateDecision");
 
 const { protect, requireRole } = require("../middleware/auth");
 
@@ -681,25 +682,25 @@ router.post(
         exam.status = "open";
       } else if (action === "open" && exam.status === "closed") {
         if (!["not_submitted", "rejected"].includes(exam.senateResultsStatus || "not_submitted")) {
-          return res.status(409).send("Only results that have not been submitted or have been returned by Senate can be reopened for correction.");
+          return res.status(409).send("Results that are pending or approved by Senate cannot be reopened.");
         }
-        await ExaminationSubject.updateMany(
-          { school: req.user.school, examination: exam._id },
-          { $set: {
-            senateResultsStatus: "not_submitted",
-            senateResultsSubmittedAt: null,
-            senateResultsSubmittedBy: null,
-            senateResultsReviewedAt: null,
-            senateResultsReviewedBy: null,
-            senateResultsReviewNote: "",
-          } },
-        );
-        exam.senateResultsStatus = "not_submitted";
-        exam.senateResultsSubmittedAt = null;
-        exam.senateResultsReviewedAt = null;
-        exam.senateResultsReviewedBy = null;
-        exam.senateResultsReviewNote = "";
+        const reopenNote = clean(req.body.note).slice(0, 1000);
+        if (exam.senateResultsStatus === "rejected" && reopenNote.length < 5) {
+          return res.status(400).send("A reason of at least five characters is required when reopening returned results.");
+        }
         exam.status = "open";
+        if (exam.senateResultsStatus === "rejected") {
+          await SenateDecision.create({
+            school: req.user.school,
+            actor: req.user._id,
+            action: "results_reopened",
+            targetType: "examination",
+            targetId: exam._id,
+            sessionName: exam.academicSession,
+            note: reopenNote,
+            metadata: { examinationName: exam.name },
+          });
+        }
       } else if (action === "close" && exam.status === "open") {
         exam.status = "closed";
       } else if (action === "publish" && exam.status === "closed") {
