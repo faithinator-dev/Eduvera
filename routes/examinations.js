@@ -168,6 +168,7 @@ const renderMarkSheet = async (req, res, exam, examSubject, options = {}) => {
     students.every((student) => Boolean(resultMap[student._id.toString()]));
   const canSubmitResults = isTeacher &&
     exam.status === "closed" &&
+    exam.senateExamStatus === "approved" &&
     hasCompleteMarks &&
     ["not_submitted", "rejected"].includes(examSubject.senateResultsStatus || "not_submitted");
   const view = isTeacher
