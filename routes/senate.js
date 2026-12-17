@@ -159,6 +159,25 @@ router.get(
         });
       }
 
+      const resultGroupMap = new Map();
+      for (const item of pendingResults) {
+        const examId = item.examination._id.toString();
+        if (!resultGroupMap.has(examId)) {
+          const allSubjects = await ExaminationSubject.find({
+            school: req.user.school,
+            examination: item.examination._id,
+          }).select("senateResultsStatus").lean();
+          resultGroupMap.set(examId, {
+            exam: item.examination,
+            subjects: [],
+            canBulkApprove: allSubjects.length > 0 &&
+              allSubjects.every((subject) => ["pending", "approved"].includes(subject.senateResultsStatus)),
+          });
+        }
+        resultGroupMap.get(examId).subjects.push(item);
+      }
+      const resultGroups = [...resultGroupMap.values()];
+
       const counts = {
         pendingExams: examSubmissions.length,
         pendingResults: pendingResults.length,
@@ -172,6 +191,7 @@ router.get(
         school: req.school,
         examSubmissions,
         pendingResults,
+        resultGroups,
         sessionRows,
         decisions,
         counts,
