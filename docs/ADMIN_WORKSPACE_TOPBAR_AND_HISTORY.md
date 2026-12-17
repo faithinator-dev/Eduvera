@@ -8,7 +8,7 @@
 - The sidebar brand row and page topbar share the same 76px header height.
 
 ## Administrator profile
-The administrator can update first name, last name, email address and phone number. Email is normalized to lowercase and must be unique within the school. Passwords are not displayed or modified on this page; password changes use the existing secure password route.
+The administrator can update first name, last name, email address and phone number. Email is normalized to lowercase and must be globally unique across Eduvera because sign-in resolves accounts by email. Passwords are not displayed or modified on this page; password changes use the existing secure password route.
 
 ## Academic history explorer
 The dashboard academic-session card and sidebar Academic History item open /admin/history. Administrators can select a saved AcademicSession belonging to their school and inspect:
