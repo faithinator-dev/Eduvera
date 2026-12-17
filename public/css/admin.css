@@ -1755,3 +1755,463 @@ a {
     color: var(--text-muted);
     font-size: 10px;
 }
+
+
+/* =========================================
+   SENATE & ACADEMIC BOARD
+========================================= */
+.senate-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.senate-page-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+}
+.senate-page-heading h2 {
+    margin: 0 0 7px;
+    font-size: 28px;
+    letter-spacing: -0.8px;
+}
+.senate-page-heading .welcome-text {
+    max-width: 740px;
+}
+.senate-authority-note {
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-soft);
+    background: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.senate-notice {
+    padding: 12px 15px;
+    border: 1px solid #abefc6;
+    border-radius: 10px;
+    color: #027a48;
+    background: #ecfdf3;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.senate-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+.senate-stat-grid article {
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+}
+.senate-stat-grid span,
+.senate-stat-grid small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 10px;
+}
+.senate-stat-grid strong {
+    display: block;
+    margin: 7px 0 4px;
+    font-size: 27px;
+    letter-spacing: -0.8px;
+}
+.senate-section {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    scroll-margin-top: 96px;
+}
+.senate-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+.senate-section-heading h3 {
+    margin: 5px 0 4px;
+    font-size: 18px;
+    letter-spacing: -0.3px;
+}
+.senate-section-heading p {
+    color: var(--text-soft);
+    font-size: 11px;
+    line-height: 1.55;
+}
+.senate-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.senate-review-card,
+.senate-results-group,
+.senate-session-card {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+}
+.senate-review-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+.senate-review-main {
+    min-width: 0;
+}
+.senate-card-title-row,
+.senate-results-heading,
+.senate-session-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+.senate-card-title-row h4,
+.senate-results-heading h4,
+.senate-session-heading h4 {
+    margin: 0 0 5px;
+    font-size: 14px;
+}
+.senate-review-main p,
+.senate-results-heading p,
+.senate-session-heading p {
+    margin: 0 0 6px;
+    color: var(--text-soft);
+    font-size: 11px;
+}
+.senate-review-main small,
+.senate-results-heading small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 10px;
+}
+.senate-inline-link {
+    display: inline-flex;
+    margin-top: 10px;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 750;
+}
+.senate-status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 23px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f2f4f7;
+    color: #475467;
+    font-size: 9px;
+    font-weight: 750;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+.senate-status.pending {
+    background: #fffaeb;
+    color: #b54708;
+}
+.senate-status.approved {
+    background: #ecfdf3;
+    color: #027a48;
+}
+.senate-review-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 180px;
+}
+.senate-review-actions form {
+    display: flex;
+    gap: 6px;
+}
+.senate-reject-form {
+    align-items: center;
+}
+.senate-reject-form input,
+.senate-term-close-form input,
+.senate-close-session-form input {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 8px 10px;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 10px;
+}
+.senate-button {
+    min-height: 36px;
+    flex: 0 0 auto;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 750;
+    cursor: pointer;
+}
+.senate-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.senate-button.primary {
+    background: var(--dark);
+    color: #fff;
+}
+.senate-button.primary:hover:not(:disabled) {
+    background: #253044;
+}
+.senate-button.secondary {
+    border-color: var(--border);
+    background: #fff;
+    color: var(--text);
+}
+.senate-button.secondary:hover:not(:disabled) {
+    background: var(--surface-soft);
+}
+.senate-button.danger {
+    background: #fef3f2;
+    color: #b42318;
+}
+.senate-button.danger:hover:not(:disabled) {
+    background: #fee4e2;
+}
+.senate-results-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.senate-results-heading {
+    align-items: center;
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--border);
+}
+.senate-results-heading .senate-button {
+    white-space: nowrap;
+}
+.senate-hint {
+    max-width: 210px;
+    color: var(--text-muted);
+    font-size: 10px;
+    text-align: right;
+}
+.senate-subject-list {
+    display: flex;
+    flex-direction: column;
+}
+.senate-subject-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 13px 0;
+    border-bottom: 1px solid #f0f1f3;
+}
+.senate-subject-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+.senate-subject-row > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.senate-subject-row strong {
+    font-size: 12px;
+}
+.senate-subject-row span,
+.senate-subject-row small {
+    color: var(--text-muted);
+    font-size: 10px;
+}
+.senate-subject-row .senate-inline-link {
+    margin-top: 2px;
+}
+.senate-subject-row .senate-review-actions {
+    min-width: 280px;
+    flex-direction: row;
+    justify-content: flex-end;
+}
+.senate-session-card {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.senate-closure-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+.senate-closure-columns > div {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+.senate-closure-columns > div > strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+}
+.senate-check-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-top: 1px solid #f0f1f3;
+}
+.senate-check-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.senate-check-row > div span {
+    font-size: 10px;
+    font-weight: 700;
+}
+.senate-check-row small,
+.senate-muted {
+    color: var(--text-muted);
+    font-size: 9px;
+}
+.senate-check {
+    color: #027a48;
+    font-size: 9px;
+    font-weight: 750;
+}
+.senate-term-close-form {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.senate-term-close-form input {
+    max-width: 190px;
+}
+.senate-blockers {
+    padding: 13px 15px;
+    border: 1px solid #fedf89;
+    border-radius: 10px;
+    background: #fffaeb;
+    color: #93370d;
+    font-size: 10px;
+}
+.senate-blockers strong {
+    display: block;
+    margin-bottom: 6px;
+}
+.senate-blockers ul {
+    margin: 0;
+    padding-left: 17px;
+}
+.senate-blockers li {
+    margin: 4px 0;
+    line-height: 1.5;
+}
+.senate-close-session-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+.senate-close-session-form label {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--text-soft);
+    font-size: 10px;
+    font-weight: 700;
+}
+.senate-empty {
+    padding: 18px;
+    border: 1px dashed #d0d5dd;
+    border-radius: 11px;
+    background: #fff;
+    color: var(--text-soft);
+    font-size: 11px;
+}
+.senate-decision-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+}
+.senate-decision-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 10px;
+}
+.senate-decision-table th,
+.senate-decision-table td {
+    padding: 11px 13px;
+    border-bottom: 1px solid #f0f1f3;
+    vertical-align: top;
+}
+.senate-decision-table th {
+    color: var(--text-muted);
+    background: #fcfcfd;
+    font-weight: 750;
+    white-space: nowrap;
+}
+.senate-decision-table td {
+    color: var(--text-soft);
+}
+.senate-decision-table td strong {
+    color: var(--text);
+    text-transform: capitalize;
+}
+@media (max-width: 1000px) {
+    .senate-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .senate-review-card,
+    .senate-subject-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .senate-review-actions,
+    .senate-subject-row .senate-review-actions {
+        width: 100%;
+        min-width: 0;
+        flex-direction: row;
+        justify-content: flex-start;
+    }
+}
+@media (max-width: 700px) {
+    .senate-page-heading,
+    .senate-results-heading,
+    .senate-close-session-form {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .senate-authority-note {
+        white-space: normal;
+    }
+    .senate-closure-columns {
+        grid-template-columns: 1fr;
+    }
+    .senate-reject-form {
+        width: 100%;
+    }
+    .senate-reject-form input {
+        flex: 1;
+    }
+    .senate-term-close-form {
+        flex-wrap: wrap;
+    }
+    .senate-close-session-form > .senate-button {
+        width: 100%;
+    }
+}
