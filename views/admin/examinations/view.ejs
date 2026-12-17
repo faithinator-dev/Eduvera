@@ -40,15 +40,20 @@
           <p class="exam-workflow-warning">Submitted to Senate on <%= exam.senateExamSubmittedAt ? new Date(exam.senateExamSubmittedAt).toLocaleString("en-NG") : "—" %>. Mark entry remains locked until a decision is recorded.</p>
         <% } else if (exam.senateExamStatus === "approved") { %>
           <p class="senate-approval-copy">Approved by Senate on <%= exam.senateExamReviewedAt ? new Date(exam.senateExamReviewedAt).toLocaleString("en-NG") : "—" %>. The administrator may now open mark entry.</p>
-        <% } else { %>
+        <% } else if (exam.status === "draft" || exam.status === "closed") { %>
           <% if (exam.senateExamStatus === "rejected") { %>
             <div class="exam-alert error">Senate returned this examination: <%= exam.senateExamReviewNote || "Review the setup and make the required changes." %></div>
+          <% } %>
+          <% if (exam.status === "closed" && exam.senateExamStatus !== "approved") { %>
+            <p class="exam-workflow-warning">This is a closed examination created before the Senate approval workflow or closed before approval. Senate must review it before its results can be released.</p>
           <% } %>
           <form method="POST" action="/admin/senate/examinations/<%= exam._id %>/submit" class="senate-submit-exam-form">
             <label>Submission note (optional)<input type="text" name="note" maxlength="1000" placeholder="Context for the Senate reviewers"></label>
             <button class="exam-button" type="submit" <%= !examSubjects.length ? "disabled" : "" %>>Submit examination to Senate</button>
           </form>
           <% if (!examSubjects.length) { %><p class="exam-workflow-warning">Add at least one subject and assigned teacher before submitting.</p><% } %>
+        <% } else if (exam.status === "open" && exam.senateExamStatus !== "approved") { %>
+          <p class="exam-workflow-warning">This examination was already open before Senate approval was enabled. Close mark entry first, then submit the closed examination for Senate review.</p>
         <% } %>
       </section>
 
