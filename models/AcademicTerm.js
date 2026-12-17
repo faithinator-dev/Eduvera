@@ -7,6 +7,9 @@ const academicTermSchema = new mongoose.Schema({
   endDate: { type: Date, required: true },
   resumptionDate: { type: Date, default: null },
   status: { type: String, enum: ["planned", "active", "completed"], default: "planned", index: true },
+  completedAt: { type: Date, default: null },
+  completedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+  completionNote: { type: String, trim: true, maxlength: 1000, default: "" },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true }
 }, { timestamps: true });
 academicTermSchema.index({ school: 1, session: 1, name: 1 }, { unique: true });
