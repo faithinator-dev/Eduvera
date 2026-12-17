@@ -25,6 +25,7 @@ const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 const authRoutes = require("./routes/auth");
 const subscriptionRoutes = require("./routes/subscription");
 const adminRoutes = require("./routes/admin");
+const adminWorkspaceRoutes = require("./routes/adminWorkspace");
 const studentRoutes = require("./routes/students");
 const classRoutes = require("./routes/classes");
 const subjectRoutes = require("./routes/subjects");
@@ -77,6 +78,7 @@ app.get("/terms", (req, res) => res.render("terms", { title: "Terms of Service â
 app.use("/", authRoutes);
 app.use("/", subscriptionRoutes);
 app.use("/admin", adminRoutes);
+app.use("/admin", adminWorkspaceRoutes);
 app.use("/admin", studentRoutes);
 app.use("/admin", classRoutes);
 app.use("/admin", subjectRoutes);
