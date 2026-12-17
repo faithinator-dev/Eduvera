@@ -33,6 +33,7 @@
             <span class="panel-kicker">TIME SELECTOR</span>
             <h3>Viewing <%= selectedSession.name %></h3>
             <p><%= new Date(selectedSession.startDate).toLocaleDateString("en-NG") %> – <%= new Date(selectedSession.endDate).toLocaleDateString("en-NG") %></p>
+            <small class="history-readonly-note">Archive view only. This does not change the school's active session.</small>
           </div>
           <form action="/admin/history" method="GET" class="history-picker-form">
             <label for="historySession">Travel to session</label>
