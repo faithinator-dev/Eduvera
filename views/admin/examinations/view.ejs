@@ -110,7 +110,11 @@
             <form method="POST" action="/admin/examinations/<%= exam._id %>/status" onsubmit="return confirm('Close this examination? Teachers will no longer be able to edit marks.')"><input type="hidden" name="action" value="close"><button class="exam-button secondary" type="submit">Close mark entry</button></form>
           <% } else if (exam.status === "closed") { %>
             <% if (["not_submitted","rejected"].includes(exam.senateResultsStatus || "not_submitted")) { %>
-              <form method="POST" action="/admin/examinations/<%= exam._id %>/status" onsubmit="return confirm('Reopen mark entry? Any prior Senate approvals for subject results will be reset and must be resubmitted.')"><input type="hidden" name="action" value="open"><button class="exam-button secondary" type="submit">Reopen for mark completion / corrections</button></form>
+              <form method="POST" action="/admin/examinations/<%= exam._id %>/status" class="senate-reopen-form" onsubmit="return confirm('Reopen mark entry? Previously approved subjects remain approved; returned results can be corrected and resubmitted.')">
+                <input type="hidden" name="action" value="open">
+                <% if (exam.senateResultsStatus === "rejected") { %><input type="text" name="note" minlength="5" maxlength="1000" placeholder="Reason for reopening returned results" aria-label="Reason for reopening results" required><% } %>
+                <button class="exam-button secondary" type="submit">Reopen for mark completion / corrections</button>
+              </form>
             <% } else if (exam.senateResultsStatus === "pending") { %>
               <span class="exam-published-note">Waiting for Senate result moderation.</span>
             <% } %>
