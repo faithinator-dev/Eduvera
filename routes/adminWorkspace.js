@@ -72,8 +72,9 @@ router.post(
         return renderError("One or more profile fields are too long.");
       }
 
+      // Login resolves accounts by email across the platform, so profile
+      // email addresses must remain globally unique as well.
       const duplicate = await User.findOne({
-        school: req.user.school,
         email,
         _id: { $ne: req.user._id },
       }).select("_id");
