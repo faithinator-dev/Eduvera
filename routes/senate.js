@@ -627,8 +627,38 @@ router.post(
       if (!term) return fail(res, "Academic term not found.", 404);
       if (term.status === "completed") return fail(res, "This term is already completed.", 409);
       const note = clean(req.body.note).slice(0, 1000);
-      if (term.status === "planned" && note.length < 5) {
-        return fail(res, "Explain why this planned term is being marked completed without activation.");
+      if (note.length < 5) {
+        return fail(res, "A Senate resolution of at least five characters is required to complete a term.");
+      }
+
+      const parentSession = await AcademicSession.findOne({
+        _id: term.session,
+        school: req.user.school,
+      }).select("name");
+      if (!parentSession) return fail(res, "The academic session for this term could not be found.", 404);
+
+      const termExaminations = await Examination.find({
+        school: req.user.school,
+        academicSession: parentSession.name,
+        term: term.name,
+      }).select("name status senateExamStatus senateResultsStatus").lean();
+
+      const incompleteExaminations = termExaminations.filter((exam) => {
+        const legacyPublished = exam.status === "published" &&
+          exam.senateExamStatus === undefined &&
+          exam.senateResultsStatus === undefined;
+        return !legacyPublished && (
+          exam.status !== "published" ||
+          exam.senateExamStatus !== "approved" ||
+          exam.senateResultsStatus !== "approved"
+        );
+      });
+      if (incompleteExaminations.length) {
+        return fail(
+          res,
+          "This term cannot be completed until its examinations are published with Senate approval. First incomplete examination: " + incompleteExaminations[0].name,
+          409,
+        );
       }
 
       term.status = "completed";
@@ -637,10 +667,6 @@ router.post(
       term.completionNote = note;
       await term.save();
 
-      const parentSession = await AcademicSession.findOne({
-        _id: term.session,
-        school: req.user.school,
-      }).select("name");
       await recordDecision(req, {
         action: "term_closed",
         targetType: "academic_term",
