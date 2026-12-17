@@ -30,7 +30,7 @@ The student/parent portal query exposes new published examinations only after bo
 
 ## Academic term and session closure
 
-Senate can mark a term completed. Completing a planned (never activated) term requires a note explaining why it is being closed.
+Senate can mark a term completed only after all examinations associated with that term are published with both Senate approvals (or are previously published legacy examinations with no Senate metadata). Every term closure requires a written Senate resolution.
 
 An active academic session can be closed only when:
 - At least one academic term exists.
