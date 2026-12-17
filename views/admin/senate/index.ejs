@@ -140,7 +140,7 @@
                     <div><span><%= term.name %></span><small><%= term.status %></small></div>
                     <% if (term.status !== "completed") { %>
                       <form method="POST" action="/admin/senate/terms/<%= term._id %>/close" class="senate-term-close-form">
-                        <% if (term.status === "planned") { %><input type="text" name="note" minlength="5" maxlength="1000" placeholder="Why was this term skipped?" required aria-label="Reason for completing planned term"><% } %>
+                        <input type="text" name="note" minlength="5" maxlength="1000" placeholder="Senate closure resolution" required aria-label="Senate term closure resolution">
                         <button class="senate-button secondary" type="submit">Mark completed</button>
                       </form>
                     <% else { %><span class="senate-check">Completed</span><% } %>
