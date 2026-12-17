@@ -9,6 +9,8 @@ const ExaminationSubject = require("../models/ExaminationSubject");
 const Student = require("../models/Student");
 const AssessmentResult = require("../models/AssessmentResult");
 const SenateDecision = require("../models/SenateDecision");
+const Notification = require("../models/Notification");
+const User = require("../models/User");
 
 const { protect, requireRole } = require("../middleware/auth");
 const {
@@ -38,6 +40,44 @@ const recordDecision = async (req, values) => SenateDecision.create({
   actor: req.user._id,
   ...values,
 });
+
+const sendInAppNotifications = async (req, recipientIds, {
+  roles,
+  title,
+  body,
+  link,
+}) => {
+  const uniqueIds = [...new Set(
+    recipientIds.filter(Boolean).map((id) => id.toString()),
+  )];
+  if (!uniqueIds.length) return;
+
+  try {
+    const recipients = await User.find({
+      _id: { $in: uniqueIds },
+      school: req.user.school,
+      role: { $in: roles },
+      isActive: true,
+    }).select("_id").lean();
+
+    if (!recipients.length) return;
+    await Notification.insertMany(
+      recipients.map((recipient) => ({
+        school: req.user.school,
+        recipient: recipient._id,
+        sender: req.user._id,
+        type: "system",
+        title,
+        body,
+        link,
+      })),
+      { ordered: false },
+    );
+  } catch (error) {
+    // Notification delivery is non-critical; a failed alert must not undo a recorded Senate decision.
+    console.error("SENATE NOTIFICATION ERROR:", error?.name || "Error");
+  }
+};
 
 const getSubjectCompleteness = async (schoolId, exam, examSubject) => {
   const students = await Student.find({
