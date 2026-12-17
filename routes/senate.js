@@ -338,6 +338,21 @@ router.post(
       exam.senateExamReviewNote = note;
       await exam.save();
 
+      const assignedTeacherIds = await ExaminationSubject.distinct("teacher", {
+        school: req.user.school,
+        examination: exam._id,
+      });
+      await sendInAppNotifications(req, assignedTeacherIds, {
+        roles: ["teacher"],
+        title: action === "approve"
+          ? "Examination approved by Senate"
+          : "Examination returned by Senate",
+        body: action === "approve"
+          ? exam.name + " has been approved. Your school administrator can now open mark entry."
+          : exam.name + " was returned for changes. Review the examination with your school administrator. " + note,
+        link: "/teacher/examinations",
+      });
+
       await recordDecision(req, {
         action: action === "approve" ? "exam_approved" : "exam_rejected",
         targetType: "examination",
@@ -402,6 +417,19 @@ router.post(
       await examSubject.save();
 
       await syncExamResultsStatus(req.user.school, exam);
+      const adminIds = await User.distinct("_id", {
+        school: req.user.school,
+        role: "school_admin",
+        isActive: true,
+      });
+      await sendInAppNotifications(req, adminIds, {
+        roles: ["school_admin"],
+        title: "Teacher results awaiting Senate review",
+        body: exam.name + " — a teacher submitted " + progress.entered +
+          " student result(s) for " + examSubject.subject + ".",
+        link: "/admin/senate",
+      });
+
       await recordDecision(req, {
         action: "results_submitted",
         targetType: "examination_subject",
@@ -470,6 +498,20 @@ router.post(
       examSubject.senateResultsReviewNote = note;
       await examSubject.save();
       await syncExamResultsStatus(req.user.school, exam);
+
+      await sendInAppNotifications(req, [examSubject.teacher], {
+        roles: ["teacher"],
+        title: action === "approve"
+          ? "Subject results approved by Senate"
+          : "Subject results returned by Senate",
+        body: action === "approve"
+          ? (examSubject.subject?.name || "Your subject") + " results for " + exam.name +
+            " have been approved. Students will see them after the examination is published."
+          : (examSubject.subject?.name || "Your subject") + " results for " + exam.name +
+            " were returned. " + note + " Contact your administrator to reopen mark entry.",
+        link: "/teacher/examinations/" + exam._id +
+          "/subjects/" + examSubject._id + "/marks",
+      });
 
       await recordDecision(req, {
         action: action === "approve" ? "results_approved" : "results_rejected",
@@ -551,6 +593,15 @@ router.post(
       exam.senateResultsReviewedBy = req.user._id;
       exam.senateResultsReviewNote = clean(req.body.note).slice(0, 1000);
       await exam.save();
+
+      const teacherIds = subjects.map((item) => item.teacher);
+      await sendInAppNotifications(req, teacherIds, {
+        roles: ["teacher"],
+        title: "Examination subject results approved",
+        body: "All submitted subject results for " + exam.name +
+          " have been approved. Students will see them after the examination is published.",
+        link: "/teacher/examinations",
+      });
 
       return res.redirect("/admin/senate?notice=" + encodeURIComponent("All submitted subject results for " + exam.name + " have been approved."));
     } catch (error) {
