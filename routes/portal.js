@@ -17,6 +17,7 @@ const LibraryLoan = require("../models/LibraryLoan");
 
 const { protect, requireRole } = require("../middleware/auth");
 const { filterParentLinksToSchool } = require("../utils/portalAccess");
+const { studentVisibleSenateFilter } = require("../utils/senateVisibility");
 
 const router = express.Router();
 
@@ -182,14 +183,17 @@ const loadStudentData = async (school, student) => {
       Examination.find({
         school: school._id,
         status: "published",
-        ...(classId
-          ? {
-              $or: [
-                { studentRoster: student._id },
-                { class: classId, academicSession: session },
-              ],
-            }
-          : { studentRoster: student._id }),
+        $and: [
+          studentVisibleSenateFilter(),
+          classId
+            ? {
+                $or: [
+                  { studentRoster: student._id },
+                  { class: classId, academicSession: session },
+                ],
+              }
+            : { studentRoster: student._id },
+        ],
       })
         .sort({ publishedAt: -1, createdAt: -1 })
         .limit(60)

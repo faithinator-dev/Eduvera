@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { user, school, activePage: "senate" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { user, pageTitle: "Senate & Academic Board" }) %>
+    <section class="dashboard-content senate-content">
+      <div class="senate-page-heading">
+        <div>
+          <p class="eyebrow">ACADEMIC GOVERNANCE</p>
+          <h2>Senate & Academic Board</h2>
+          <p class="welcome-text">Review examination plans, approve teacher-submitted results and formally close academic sessions.</p>
+        </div>
+        <span class="senate-authority-note">School administrator workspace</span>
+      </div>
+
+      <% if (notice) { %>
+        <div class="senate-notice" role="status"><%= notice %></div>
+      <% } %>
+
+      <div class="senate-stat-grid">
+        <article><span>Exams awaiting approval</span><strong><%= counts.pendingExams %></strong><small>Exam setup decisions</small></article>
+        <article><span>Subject results awaiting approval</span><strong><%= counts.pendingResults %></strong><small>Teacher submissions</small></article>
+        <article><span>Active academic sessions</span><strong><%= counts.activeSessions %></strong><small>Closure oversight</small></article>
+        <article><span>Recent decisions</span><strong><%= counts.recentDecisions %></strong><small>Audit history entries</small></article>
+      </div>
+
+      <section class="senate-section" id="exam-approval">
+        <div class="senate-section-heading">
+          <div><span class="panel-kicker">01 · EXAMINATION CONTROL</span><h3>Examination approvals</h3><p>Examinations must be approved here before administrators can open them for teacher mark entry.</p></div>
+        </div>
+        <% if (!examSubmissions.length) { %>
+          <div class="senate-empty">No examination papers are waiting for Senate review.</div>
+        <% } else { %>
+          <div class="senate-card-list">
+            <% examSubmissions.forEach(exam => { %>
+              <article class="senate-review-card">
+                <div class="senate-review-main">
+                  <div class="senate-card-title-row"><h4><%= exam.name %></h4><span class="senate-status pending">Awaiting decision</span></div>
+                  <p><%= exam.class ? exam.class.name + (exam.class.section ? " " + exam.class.section : "") : "Class unavailable" %> · <%= exam.term %> · <%= exam.academicSession %></p>
+                  <small>Submitted by <%= exam.senateExamSubmittedBy ? exam.senateExamSubmittedBy.firstName + " " + exam.senateExamSubmittedBy.lastName : "School administrator" %> · <%= exam.senateExamSubmittedAt ? new Date(exam.senateExamSubmittedAt).toLocaleString("en-NG") : "" %></small>
+                  <a class="senate-inline-link" href="/admin/examinations/<%= exam._id %>">Review examination configuration →</a>
+                </div>
+                <div class="senate-review-actions">
+                  <form method="POST" action="/admin/senate/examinations/<%= exam._id %>/decision">
+                    <input type="hidden" name="action" value="approve">
+                    <button class="senate-button primary" type="submit">Approve exam</button>
+                  </form>
+                  <form method="POST" action="/admin/senate/examinations/<%= exam._id %>/decision" class="senate-reject-form">
+                    <input type="hidden" name="action" value="reject">
+                    <input type="text" name="note" maxlength="1000" minlength="5" placeholder="Reason for return" aria-label="Reason for returning examination" required>
+                    <button class="senate-button danger" type="submit">Return</button>
+                  </form>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="senate-section" id="result-approval">
+        <div class="senate-section-heading">
+          <div><span class="panel-kicker">02 · RESULTS MODERATION</span><h3>Teacher result submissions</h3><p>Approve submitted subject results individually, or approve all submitted subjects for an examination after reviewing them.</p></div>
+        </div>
+        <% if (!resultGroups.length) { %>
+          <div class="senate-empty">No teacher result submissions are waiting for review.</div>
+        <% } else { %>
+          <div class="senate-card-list">
+            <% resultGroups.forEach(group => { %>
+              <article class="senate-results-group">
+                <div class="senate-results-heading">
+                  <div>
+                    <h4><%= group.exam.name %></h4>
+                    <p><%= group.exam.class ? group.exam.class.name + (group.exam.class.section ? " " + group.exam.class.section : "") : "Class unavailable" %> · <%= group.exam.term %> · <%= group.exam.academicSession %></p>
+                    <small><%= group.subjects.length %> subject submission(s) awaiting Senate</small>
+                  </div>
+                  <% if (group.canBulkApprove) { %>
+                    <form method="POST" action="/admin/senate/examinations/<%= group.exam._id %>/results/approve-all" onsubmit="return confirm('Approve every submitted subject result for this examination? Review each subject below first.')">
+                      <button class="senate-button primary" type="submit">Approve all submitted subjects</button>
+                    </form>
+                  <% } else { %>
+                    <span class="senate-hint">Bulk approval unavailable until every subject has been submitted.</span>
+                  <% } %>
+                </div>
+                <div class="senate-subject-list">
+                  <% group.subjects.forEach(item => { %>
+                    <div class="senate-subject-row">
+                      <div>
+                        <strong><%= item.subject?.name || "Subject unavailable" %></strong>
+                        <span>Teacher: <%= item.teacher ? item.teacher.firstName + " " + item.teacher.lastName : "Unassigned" %></span>
+                        <small><%= item.progress.entered %> / <%= item.progress.expected %> students marked · Submitted <%= item.senateResultsSubmittedAt ? new Date(item.senateResultsSubmittedAt).toLocaleString("en-NG") : "" %></small>
+                        <a class="senate-inline-link" href="/admin/examinations/<%= group.exam._id %>/subjects/<%= item._id %>/marks">Inspect subject mark sheet →</a>
+                      </div>
+                      <div class="senate-review-actions">
+                        <form method="POST" action="/admin/senate/results/<%= item._id %>/decision">
+                          <input type="hidden" name="action" value="approve">
+                          <button class="senate-button primary" type="submit" <%= !item.progress.complete ? "disabled" : "" %>>Approve</button>
+                        </form>
+                        <form method="POST" action="/admin/senate/results/<%= item._id %>/decision" class="senate-reject-form">
+                          <input type="hidden" name="action" value="reject">
+                          <input type="text" name="note" minlength="5" maxlength="1000" placeholder="Correction reason" aria-label="Reason for returning results" required>
+                          <button class="senate-button danger" type="submit">Return</button>
+                        </form>
+                      </div>
+                    </div>
+                  <% }) %>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="senate-section" id="session-closure">
+        <div class="senate-section-heading">
+          <div><span class="panel-kicker">03 · ACADEMIC CALENDAR</span><h3>Session closure</h3><p>Close a session only after every term is completed and every examination has been published with the required approvals.</p></div>
+        </div>
+        <% if (!sessionRows.length) { %>
+          <div class="senate-empty">There are no active academic sessions to close.</div>
+        <% } %>
+        <% sessionRows.forEach(session => { %>
+          <article class="senate-session-card">
+            <div class="senate-session-heading">
+              <div><h4><%= session.name %></h4><p><%= new Date(session.startDate).toLocaleDateString("en-NG") %> – <%= new Date(session.endDate).toLocaleDateString("en-NG") %></p></div>
+              <span class="senate-status <%= session.canClose ? "approved" : "pending" %>"><%= session.canClose ? "Ready to close" : "Action required" %></span>
+            </div>
+            <div class="senate-closure-columns">
+              <div>
+                <strong>Academic terms</strong>
+                <% if (!session.terms.length) { %><p class="senate-muted">No terms have been configured.</p><% } %>
+                <% session.terms.forEach(term => { %>
+                  <div class="senate-check-row">
+                    <div><span><%= term.name %></span><small><%= term.status %></small></div>
+                    <% if (term.status !== "completed") { %>
+                      <form method="POST" action="/admin/senate/terms/<%= term._id %>/close" class="senate-term-close-form">
+                        <input type="text" name="note" minlength="5" maxlength="1000" placeholder="Senate closure resolution" required aria-label="Senate term closure resolution">
+                        <button class="senate-button secondary" type="submit">Mark completed</button>
+                      </form>
+                    <% else { %><span class="senate-check">Completed</span><% } %>
+                  </div>
+                <% }) %>
+              </div>
+              <div>
+                <strong>Examinations</strong>
+                <% if (!session.examinations.length) { %><p class="senate-muted">No examinations were recorded for this session.</p><% } %>
+                <% session.examinations.forEach(exam => { %>
+                  <div class="senate-check-row">
+                    <div><span><%= exam.name %></span><small><%= exam.term %> · <%= exam.status %></small></div>
+                    <span class="senate-status <%= exam.status === "published" && (exam.senateExamStatus === "approved" || exam.senateExamStatus === undefined) && (exam.senateResultsStatus === "approved" || exam.senateResultsStatus === undefined) ? "approved" : "pending" %>"><%= exam.status === "published" ? "Published" : "Incomplete" %></span>
+                  </div>
+                <% }) %>
+              </div>
+            </div>
+            <% if (session.blockers.length) { %>
+              <div class="senate-blockers"><strong>Still required</strong><ul><% session.blockers.forEach(item => { %><li><%= item %></li><% }) %></ul></div>
+            <% } %>
+            <form method="POST" action="/admin/senate/sessions/<%= session._id %>/close" class="senate-close-session-form" onsubmit="return confirm('Formally close <%= session.name %>? It will become a read-only historical session.')">
+              <label>Senate closure resolution<input type="text" name="note" minlength="5" maxlength="1000" placeholder="Record the formal closure resolution" required></label>
+              <button class="senate-button primary" type="submit" <%= !session.canClose ? "disabled" : "" %>>Close academic session</button>
+            </form>
+          </article>
+        <% }) %>
+      </section>
+
+      <section class="senate-section" id="decision-log">
+        <div class="senate-section-heading">
+          <div><span class="panel-kicker">04 · GOVERNANCE RECORD</span><h3>Senate decision register</h3><p>Recent approval, rejection, submission and closure actions recorded for this school.</p></div>
+        </div>
+        <% if (!decisions.length) { %>
+          <div class="senate-empty">No Senate decisions have been recorded yet.</div>
+        <% } else { %>
+          <div class="senate-decision-table-wrap">
+            <table class="senate-decision-table">
+              <thead><tr><th>Decision</th><th>Academic session</th><th>Recorded by</th><th>Resolution / note</th><th>Date</th></tr></thead>
+              <tbody>
+                <% decisions.forEach(item => { %>
+                  <tr>
+                    <td><strong><%= item.action.replaceAll("_", " ") %></strong></td>
+                    <td><%= item.sessionName || "—" %></td>
+                    <td><%= item.actor ? item.actor.firstName + " " + item.actor.lastName : "Administrator" %></td>
+                    <td><%= item.note || "—" %></td>
+                    <td><%= new Date(item.createdAt).toLocaleString("en-NG") %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

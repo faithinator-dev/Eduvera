@@ -34,6 +34,11 @@
       <span>Dashboard</span>
     </a>
 
+    <a href="/admin/history" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'history' ? 'active' : '' %>">
+      <span class="nav-icon">↶</span>
+      <span>Academic History</span>
+    </a>
+
     <p class="nav-label">SCHOOL MANAGEMENT</p>
 
     <a href="/admin/admissions" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'admissions' ? 'active' : '' %>">
@@ -83,6 +88,13 @@
     <a href="/admin/examinations" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'examinations' ? 'active' : '' %>">
       <span class="nav-icon">▤</span>
       <span>Examinations & Results</span>
+    </a>
+
+    <p class="nav-label">ACADEMIC GOVERNANCE</p>
+
+    <a href="/admin/senate" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'senate' ? 'active' : '' %>">
+      <span class="nav-icon">⚖</span>
+      <span>Senate & Academic Board</span>
     </a>
 
     <a href="/admin/communications" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'communications' ? 'active' : '' %>">

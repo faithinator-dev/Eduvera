@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <%- include("../partials/sidebar", { activePage: "history" }) %>
+  <main class="main-content">
+    <%- include("../partials/topbar", { pageTitle: "Academic History" }) %>
+    <section class="dashboard-content history-content">
+      <div class="history-heading">
+        <div>
+          <p class="eyebrow">SCHOOL ARCHIVE</p>
+          <h2>Academic time travel</h2>
+          <p class="welcome-text">Explore the school as it was in a previous academic session.</p>
+        </div>
+        <a class="history-back-link" href="/admin/dashboard">← Return to current dashboard</a>
+      </div>
+
+      <% if (!selectedSession) { %>
+        <section class="panel history-empty">
+          <h3>No academic sessions have been created yet.</h3>
+          <p>Create sessions in School Settings & Academic Calendar before using the history explorer.</p>
+          <a class="operation-btn" href="/admin/operations#sessions">Set up academic sessions</a>
+        </section>
+      <% } else { %>
+        <section class="panel history-session-picker">
+          <div>
+            <span class="panel-kicker">TIME SELECTOR</span>
+            <h3>Viewing <%= selectedSession.name %></h3>
+            <p><%= new Date(selectedSession.startDate).toLocaleDateString("en-NG") %> – <%= new Date(selectedSession.endDate).toLocaleDateString("en-NG") %></p>
+            <small class="history-readonly-note">Archive view only. This does not change the school's active session.</small>
+          </div>
+          <form action="/admin/history" method="GET" class="history-picker-form">
+            <label for="historySession">Travel to session</label>
+            <select id="historySession" name="sessionId" required>
+              <% sessions.forEach(session => { %>
+                <option value="<%= session._id %>" <%= String(session._id) === String(selectedSession._id) ? "selected" : "" %>>
+                  <%= session.name %> · <%= session.status %>
+                </option>
+              <% }) %>
+            </select>
+            <button class="operation-btn" type="submit">Open session</button>
+          </form>
+        </section>
+
+        <div class="history-stat-grid">
+          <article class="history-stat"><span>Class groups</span><strong><%= classGroups.length %></strong></article>
+          <article class="history-stat"><span>Reconstructed classmates</span><strong><%= historicalStudentCount %></strong></article>
+          <article class="history-stat"><span>Attendance records</span><strong><%= attendanceSummary.total %></strong></article>
+          <article class="history-stat"><span>Examinations</span><strong><%= examinations.length %></strong></article>
+        </div>
+
+        <nav class="history-section-nav" aria-label="Historical session sections">
+          <a href="#classmates">Classes & classmates</a>
+          <a href="#attendance">Attendance</a>
+          <a href="#examinations">Examinations</a>
+        </nav>
+
+        <section class="panel history-panel" id="classmates">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">CLASS ROSTERS</span>
+              <h3>Who studied together in <%= selectedSession.name %>?</h3>
+            </div>
+          </div>
+          <p class="history-disclaimer">Class membership is reconstructed from saved student enrollment and promotion records. Student names and admission details come from their current student profiles; older profile values are not separately archived.</p>
+
+          <% if (!classGroups.length) { %>
+            <div class="history-empty-inline">
+              <strong>No class roster records found for this session.</strong>
+              <span>Roster history is available only where enrollment or promotion records were saved.</span>
+            </div>
+          <% } %>
+
+          <div class="history-class-grid">
+            <% classGroups.forEach(group => { %>
+              <article class="history-class-card">
+                <div class="history-class-heading">
+                  <h4><%= group.name %></h4>
+                  <span><%= group.students.length %> students</span>
+                </div>
+                <% if (!group.students.length) { %>
+                  <p class="history-no-data">No saved student membership for this class.</p>
+                <% } else { %>
+                  <div class="history-table-wrap">
+                    <table class="history-table">
+                      <thead><tr><th>Student</th><th>Admission no.</th><th>Record source</th></tr></thead>
+                      <tbody>
+                        <% group.students.forEach(student => { %>
+                          <tr>
+                            <td><strong><%= student.firstName %> <%= student.lastName %></strong></td>
+                            <td><%= student.admissionNumber || "—" %></td>
+                            <td><span class="history-source"><%= student.source === "promotion" ? "Promotion history" : "Enrollment record" %></span></td>
+                          </tr>
+                        <% }) %>
+                      </tbody>
+                    </table>
+                  </div>
+                <% } %>
+              </article>
+            <% }) %>
+          </div>
+        </section>
+
+        <section class="panel history-panel" id="attendance">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">SESSION RECORDS</span>
+              <h3>Attendance summary</h3>
+            </div>
+          </div>
+          <div class="history-attendance-grid">
+            <div><span>Present</span><strong><%= attendanceSummary.present %></strong></div>
+            <div><span>Absent</span><strong><%= attendanceSummary.absent %></strong></div>
+            <div><span>Late</span><strong><%= attendanceSummary.late %></strong></div>
+            <div><span>Excused</span><strong><%= attendanceSummary.excused %></strong></div>
+          </div>
+          <p class="history-note">These figures count attendance records stored against <%= selectedSession.name %>. They are not estimates.</p>
+        </section>
+
+        <section class="panel history-panel" id="examinations">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">SESSION RECORDS</span>
+              <h3>Examinations</h3>
+            </div>
+          </div>
+          <% if (!examinations.length) { %>
+            <div class="history-empty-inline">
+              <strong>No examinations saved for this session.</strong>
+              <span>When examinations are created for this session, they will appear here.</span>
+            </div>
+          <% } else { %>
+            <div class="history-table-wrap">
+              <table class="history-table">
+                <thead><tr><th>Examination</th><th>Class</th><th>Term</th><th>Type</th><th>Status</th></tr></thead>
+                <tbody>
+                  <% examinations.forEach(exam => { %>
+                    <tr>
+                      <td><strong><%= exam.name %></strong></td>
+                      <td><%= exam.class ? (exam.class.name + (exam.class.section ? " " + exam.class.section : "")) : "Class unavailable" %></td>
+                      <td><%= exam.term %></td>
+                      <td><%= String(exam.assessmentType || "terminal").replaceAll("_", " ") %></td>
+                      <td><span class="history-source"><%= exam.status %></span></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </section>
+      <% } %>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

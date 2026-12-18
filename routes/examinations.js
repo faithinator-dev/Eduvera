@@ -8,6 +8,7 @@ const ClassSubject = require("../models/ClassSubject");
 const Examination = require("../models/Examination");
 const ExaminationSubject = require("../models/ExaminationSubject");
 const AssessmentResult = require("../models/AssessmentResult");
+const SenateDecision = require("../models/SenateDecision");
 
 const { protect, requireRole } = require("../middleware/auth");
 
@@ -163,6 +164,13 @@ const renderMarkSheet = async (req, res, exam, examSubject, options = {}) => {
   );
 
   const isTeacher = req.user.role === "teacher";
+  const hasCompleteMarks = students.length > 0 &&
+    students.every((student) => Boolean(resultMap[student._id.toString()]));
+  const canSubmitResults = isTeacher &&
+    exam.status === "closed" &&
+    exam.senateExamStatus === "approved" &&
+    hasCompleteMarks &&
+    ["not_submitted", "rejected"].includes(examSubject.senateResultsStatus || "not_submitted");
   const view = isTeacher
     ? "teacher/examinations/marks"
     : "admin/examinations/marks";
@@ -176,7 +184,12 @@ const renderMarkSheet = async (req, res, exam, examSubject, options = {}) => {
     students,
     results,
     resultMap,
-    canEdit: exam.status === "open" && (req.user.role === "school_admin" || req.user.isActive),
+    canEdit: exam.status === "open" &&
+      (req.user.role === "school_admin" || req.user.isActive) &&
+      !["pending", "approved"].includes(examSubject.senateResultsStatus || "not_submitted"),
+    canSubmitResults,
+    hasCompleteMarks,
+    submitted: options.submitted === true,
     error: options.error || null,
     correctionReason: options.correctionReason || "",
     submittedScores: options.submittedScores || {},
@@ -546,8 +559,8 @@ router.post(
     try {
       const exam = await getExam(req.user.school, req.params.id);
       if (!exam) return res.status(404).send("Examination not found.");
-      if (!["draft", "open"].includes(exam.status)) {
-        return res.status(409).send("Subject allocations cannot be changed after an examination is closed.");
+      if (exam.status !== "draft" || ["pending", "approved"].includes(exam.senateExamStatus)) {
+        return res.status(409).send("Subject allocations are locked once the examination has been opened or sent for Senate review.");
       }
 
       const classSubjectId = clean(req.body.classSubjectId);
@@ -613,8 +626,8 @@ router.post(
     try {
       const exam = await getExam(req.user.school, req.params.id);
       if (!exam) return res.status(404).send("Examination not found.");
-      if (!["draft", "open"].includes(exam.status)) {
-        return res.status(409).send("Subjects cannot be removed after an examination is closed.");
+      if (exam.status !== "draft" || ["pending", "approved"].includes(exam.senateExamStatus)) {
+        return res.status(409).send("Subjects cannot be removed after the examination has been opened or sent for Senate review.");
       }
 
       const examSubject = await ExaminationSubject.findOne({
@@ -663,8 +676,32 @@ router.post(
         return res.status(409).send("Published examinations are locked. Create a formal correction process before changing published results.");
       }
 
-      if (action === "open" && ["draft", "closed"].includes(exam.status)) {
+      if (action === "open" && exam.status === "draft") {
+        if (exam.senateExamStatus !== "approved") {
+          return res.status(409).send("Senate must approve the examination before teachers can enter marks.");
+        }
         exam.status = "open";
+      } else if (action === "open" && exam.status === "closed") {
+        if (!["not_submitted", "rejected"].includes(exam.senateResultsStatus || "not_submitted")) {
+          return res.status(409).send("Results that are pending or approved by Senate cannot be reopened.");
+        }
+        const reopenNote = clean(req.body.note).slice(0, 1000);
+        if (exam.senateResultsStatus === "rejected" && reopenNote.length < 5) {
+          return res.status(400).send("A reason of at least five characters is required when reopening returned results.");
+        }
+        exam.status = "open";
+        if (exam.senateResultsStatus === "rejected") {
+          await SenateDecision.create({
+            school: req.user.school,
+            actor: req.user._id,
+            action: "results_reopened",
+            targetType: "examination",
+            targetId: exam._id,
+            sessionName: exam.academicSession,
+            note: reopenNote,
+            metadata: { examinationName: exam.name },
+          });
+        }
       } else if (action === "close" && exam.status === "open") {
         exam.status = "closed";
       } else if (action === "publish" && exam.status === "closed") {
@@ -711,6 +748,14 @@ router.post(
             " has " + incomplete[0].missing +
             " active student result(s) missing. Complete all marks before publishing.",
           );
+        }
+
+        if (exam.senateExamStatus !== "approved") {
+          return res.status(409).send("This examination has not received Senate approval.");
+        }
+        if (exam.senateResultsStatus !== "approved" ||
+            examSubjects.some((item) => item.senateResultsStatus !== "approved")) {
+          return res.status(409).send("Senate must approve every subject result before the examination can be published to students.");
         }
 
         exam.studentRoster = activeStudents.map((student) => student._id);
@@ -773,6 +818,9 @@ router.post(
 async function saveMarks(req, res, exam, examSubject) {
   if (exam.status !== "open") {
     return res.status(409).send("This examination is not open for mark entry.");
+  }
+  if (["pending", "approved"].includes(examSubject.senateResultsStatus)) {
+    return res.status(409).send("These marks have been submitted to or approved by Senate and are locked.");
   }
   if (!canManageExamSubject(req, examSubject)) {
     return res.status(403).send("You are not assigned to enter marks for this subject.");
@@ -972,6 +1020,7 @@ router.get(
       }
       return await renderMarkSheet(req, res, exam, examSubject, {
         saved: req.query.saved === "1",
+        submitted: req.query.submitted === "1",
       });
     } catch (error) {
       console.error("TEACHER MARK SHEET ERROR:", error);
