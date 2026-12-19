@@ -34,10 +34,10 @@
 
     <main class="main-content">
 
-        <%- include("../partials/topbar", { pageTitle: "Student Profile" }) %>
+        <%- include("../partials/topbar", { pageTitle: "Student Profile" }) %>\n        <div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print student profile</button></div>
 
 
-        <section class="dashboard-content">
+        <section class="dashboard-content" data-print-area data-print-school="<%= school.name %>">
 
 
             <a
@@ -416,7 +416,7 @@
 ></div>
 
 
-<script src="/js/admin.js"></script>
+<script src="/js/admin.js"></script>\n<script src="/js/print.js"></script>
 
 </body>
 
