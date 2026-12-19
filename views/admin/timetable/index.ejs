@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
   <link rel="stylesheet" href="/css/admin.css">
-  <link rel="stylesheet" href="/css/timetable.css">
+  <link rel="stylesheet" href="/css/timetable.css">\n  <link rel="stylesheet" href="/css/print.css">
 </head>
 <body>
 <div class="dashboard-layout">
   <%- include("../partials/sidebar", { user, school, activePage: "timetable" }) %>
   <main class="main-content">
     <%- include("../partials/topbar", { user, pageTitle: "Timetable" }) %>
-    <section class="dashboard-content timetable-content">
+    <section class="dashboard-content timetable-content" data-print-area data-print-school="<%= school.name %>">
       <div class="timetable-heading">
         <div><p class="eyebrow">ACADEMIC PLANNING</p><h2>Timetable management</h2><p>Build weekly class schedules using assigned subjects, teachers and school periods.</p></div>
         <div class="timetable-heading-actions">
@@ -111,6 +111,6 @@
   </main>
 </div>
 <div class="mobile-overlay" id="mobileOverlay"></div>
-<script src="/js/admin.js"></script>
+<script src="/js/admin.js"></script>\n<script src="/js/print.js"></script>
 </body>
 </html>
