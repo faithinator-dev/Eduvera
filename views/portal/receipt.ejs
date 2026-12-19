@@ -13,5 +13,6 @@
   <footer><p>This receipt confirms that the school recorded the payment shown above. Keep it for your records.</p><span>Received by: <%= payment.receivedBy ? payment.receivedBy.firstName + " " + payment.receivedBy.lastName : "School administrator" %></span></footer>
   <div class="portal-receipt-actions"><button type="button" data-print-button>Print receipt</button><a href="<%= returnUrl %><%= returnQuery %>">Back to fees</a></div>
 </main>
-<script src="/js/print.js"></script>\n</body>
+<script src="/js/print.js"></script>
+</body>
 </html>
