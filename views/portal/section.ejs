@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/portal.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/portal.css"><link rel="stylesheet" href="/css/print.css"></head>
 <body class="portal-page" data-portal-root="<%= rootPath %>" data-portal-section="<%= section %>">
 <div class="portal-layout">
   <aside class="portal-sidebar">
@@ -11,9 +11,10 @@
   </aside>
   <main class="portal-main">
     <header class="portal-topbar"><div><span><%= school.name %></span><h1><%= sectionTitle %></h1></div><a class="portal-back-link" href="<%= rootPath %>/dashboard<%= querySuffix %>">← Overview</a></header>
-    <section class="portal-content">
-      <% if (isParent && children.length > 1) { %><div class="portal-child-switcher"><span>Viewing records for</span><select id="childSwitcher" aria-label="Choose student"><% children.forEach(item => { %><option value="<%= item.student._id %>" <%= String(item.student._id) === String(student._id) ? "selected" : "" %>><%= [item.student.firstName,item.student.middleName,item.student.lastName].filter(Boolean).join(" ") %></option><% }) %></select></div><% } %>
+    <section class="portal-content" data-print-area data-print-school="<%= school.name %>">
+      <% if (isParent && children.length > 1) { %><div class="portal-child-switcher no-print"><span>Viewing records for</span><select id="childSwitcher" aria-label="Choose student"><% children.forEach(item => { %><option value="<%= item.student._id %>" <%= String(item.student._id) === String(student._id) ? "selected" : "" %>><%= [item.student.firstName,item.student.middleName,item.student.lastName].filter(Boolean).join(" ") %></option><% }) %></select></div><% } %>
       <div class="portal-page-heading"><div><p class="portal-eyebrow"><%= isParent ? "LINKED STUDENT" : "STUDENT RECORD" %></p><h2><%= [student.firstName, student.middleName, student.lastName].filter(Boolean).join(" ") %></h2><p><%= student.class ? student.class.name + (student.class.section ? " " + student.class.section : "") : "Class not assigned" %> · <%= data.session %></p></div><span class="portal-admission"><small>Admission number</small><strong><%= student.admissionNumber %></strong></span></div>
+      <div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print <%= sectionTitle %></button></div>
 
       <% if (section === "results") { %>
         <div class="portal-stats compact"><article><span>Published assessments</span><strong><%= data.resultGroups.length %></strong><small>Available to this student</small></article><article><span>Subjects marked</span><strong><%= data.resultGroups.reduce((n,g)=>n+g.results.length,0) %></strong><small>Across published exams</small></article></div>
@@ -45,5 +46,6 @@
   </main>
 </div>
 <script src="/js/portal.js"></script>
+<script src="/js/print.js"></script>
 </body>
 </html>
