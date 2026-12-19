@@ -1,0 +1,61 @@
+/* Shared Eduvera document printing */
+@page { size: A4; margin: 14mm; }
+@media print {
+  html, body { background:#fff !important; color:#111827 !important; min-width:0 !important; }
+  body.eduvera-printing * { visibility:hidden !important; }
+  body.eduvera-printing [data-print-area],
+  body.eduvera-printing [data-print-area] * { visibility:visible !important; }
+  body.eduvera-printing [data-print-area] {
+    position:absolute !important; inset:0 auto auto 0 !important; width:100% !important;
+    max-width:none !important; margin:0 !important; padding:0 !important;
+    border:0 !important; border-radius:0 !important; box-shadow:none !important;
+    background:#fff !important; overflow:visible !important;
+  }
+  body.eduvera-printing [data-print-area]::before {
+    content:attr(data-print-school);
+    display:block; margin:0 0 14pt; padding:0 0 8pt;
+    border-bottom:1.5pt solid #d6dce5; color:#111827;
+    font-size:15pt; font-weight:700; letter-spacing:.01em;
+  }
+  body.eduvera-printing .no-print,
+  body.eduvera-printing [data-print-button],
+  body.eduvera-printing .sidebar,
+  body.eduvera-printing .topbar,
+  body.eduvera-printing .portal-sidebar,
+  body.eduvera-printing .portal-topbar,
+  body.eduvera-printing .mobile-overlay,
+  body.eduvera-printing .attendance-back-link,
+  body.eduvera-printing .attendance-date-form,
+  body.eduvera-printing .attendance-toolbar,
+  body.eduvera-printing .attendance-correction,
+  body.eduvera-printing .attendance-form-footer,
+  body.eduvera-printing .attendance-filter,
+  body.eduvera-printing .timetable-filter,
+  body.eduvera-printing .timetable-heading-actions,
+  body.eduvera-printing .timetable-lesson-actions,
+  body.eduvera-printing .portal-child-switcher,
+  body.eduvera-printing .portal-back-link,
+  body.eduvera-printing .receipt-actions,
+  body.eduvera-printing .report-actions { display:none !important; }
+  body.eduvera-printing table { width:100% !important; border-collapse:collapse !important; }
+  body.eduvera-printing th, body.eduvera-printing td {
+    color:#111827 !important; background:#fff !important;
+    border:1px solid #d8dee8 !important; padding:6pt !important;
+    font-size:9pt !important; break-inside:avoid;
+  }
+  body.eduvera-printing tr, body.eduvera-printing article,
+  body.eduvera-printing .attendance-stat, body.eduvera-printing .portal-panel {
+    break-inside:avoid;
+  }
+  body.eduvera-printing select {
+    appearance:none !important; border:0 !important; background:transparent !important;
+    color:#111827 !important; padding:0 !important; font:inherit !important;
+  }
+  body.eduvera-printing a { color:inherit !important; text-decoration:none !important; }
+  body.eduvera-printing .attendance-panel,
+  body.eduvera-printing .portal-panel,
+  body.eduvera-printing .timetable-grid-panel,
+  body.eduvera-printing .profile-card {
+    box-shadow:none !important; break-inside:avoid;
+  }
+}
