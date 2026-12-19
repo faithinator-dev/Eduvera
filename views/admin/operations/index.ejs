@@ -38,7 +38,7 @@
               <p>Upload a JPG, PNG or WebP image. Eduvera optimizes it and stores it securely with your school data.</p>
               <div id="school-logo-upload-form" data-school-id="<%= school._id %>">
                 <label for="school-logo-file">Choose logo</label>
-                <input id="school-logo-file" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
+                <input id="school-logo-file" name="image" type="file" accept="image/jpeg,image/png,image/webp">
                 <button class="operation-btn" type="button" data-upload-logo>Upload logo</button>
                 <button class="operation-link" id="school-logo-remove" type="button" <%= school.logo ? '' : 'hidden' %>>Remove logo</button>
                 <p id="school-logo-status" role="status" aria-live="polite"></p>
