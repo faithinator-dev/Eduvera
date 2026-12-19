@@ -64,7 +64,7 @@ router.get("/operations", protect, requireRole("school_admin"), loadSchool, asyn
 
 router.post("/operations/settings", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
   try {
-    const { name, email, phone, address, state, country, logo, schoolDays } = req.body;
+    const { name, email, phone, address, state, country, schoolDays } = req.body;
     if (!clean(name) || !clean(email)) return fail(res, "School name and email are required.");
     req.school.name = clean(name);
     req.school.email = clean(email).toLowerCase();
@@ -72,7 +72,7 @@ router.post("/operations/settings", protect, requireRole("school_admin"), loadSc
     req.school.address = clean(address);
     req.school.state = clean(state);
     req.school.country = clean(country) || "Nigeria";
-    req.school.logo = clean(logo);
+    // The logo is managed through the authenticated image upload endpoint.
     const days = Array.isArray(schoolDays) ? schoolDays : schoolDays ? [schoolDays] : [];
     const allowedDays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
     req.school.timetableSettings = req.school.timetableSettings || {};
