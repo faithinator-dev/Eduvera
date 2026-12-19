@@ -11,6 +11,9 @@
     border:0 !important; border-radius:0 !important; box-shadow:none !important;
     background:#fff !important; overflow:visible !important;
   }
+  body.eduvera-printing [data-print-area].receipt-sheet::before,
+  body.eduvera-printing [data-print-area].portal-receipt::before,
+  body.eduvera-printing [data-print-area].report-card::before { display:none !important; }
   body.eduvera-printing [data-print-area]::before {
     content:attr(data-print-school);
     display:block; margin:0 0 14pt; padding:0 0 8pt;
