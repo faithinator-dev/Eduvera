@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
   <link rel="stylesheet" href="/css/portal.css">
+  <link rel="stylesheet" href="/css/print.css">
 </head>
 <body class="portal-page">
 <div class="portal-layout">
@@ -31,9 +32,10 @@
   </aside>
   <main class="portal-main">
     <header class="portal-topbar"><div><span><%= school.name %></span><h1><%= isParent ? "Parent portal" : "Student portal" %></h1></div><span class="portal-topbar-user"><%= user.firstName %> <%= user.lastName %></span></header>
-    <section class="portal-content">
+    <section class="portal-content" data-print-area data-print-school="<%= school.name %>">
+      <div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print student overview</button></div>
       <% if (isParent && children.length > 0) { %>
-        <section class="portal-children">
+        <section class="portal-children no-print">
           <div class="portal-section-heading"><div><span class="portal-eyebrow">LINKED STUDENTS</span><h2>Choose a child</h2></div><span class="portal-count"><%= children.length %> linked</span></div>
           <div class="portal-child-grid">
             <% children.forEach(item => { const child = item.student; %>
@@ -129,5 +131,6 @@
     </section>
   </main>
 </div>
+<script src="/js/print.js"></script>
 </body>
 </html>
