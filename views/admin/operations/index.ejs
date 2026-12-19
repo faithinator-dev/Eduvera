@@ -42,7 +42,7 @@
                 <button class="operation-btn" type="button" data-upload-logo>Upload logo</button>
                 <button class="operation-link" id="school-logo-remove" type="button" <%= school.logo ? '' : 'hidden' %>>Remove logo</button>
                 <p id="school-logo-status" role="status" aria-live="polite"></p>
-              </form>
+              </div>
             </div>
           </div>
           <fieldset class="span-two"><legend>School days</legend><div class="operations-checks"><% const days = school.timetableSettings?.schoolDays || []; %><% ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"].forEach(day => { %><label><input type="checkbox" name="schoolDays" value="<%= day %>" <%= days.includes(day) ? "checked" : "" %>><%= day.charAt(0).toUpperCase()+day.slice(1) %></label><% }) %></div></fieldset>
