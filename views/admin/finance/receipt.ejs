@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/finance.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/finance.css"><link rel="stylesheet" href="/css/print.css"></head>
 <body class="receipt-page">
-  <main class="receipt-sheet">
+  <main class="receipt-sheet" data-print-area data-print-school="<%= school.name %>">
     <header class="receipt-header">
       <div class="receipt-brand-mark">E</div>
       <div><p class="receipt-kicker">OFFICIAL PAYMENT RECEIPT</p><h1><%= school.name %></h1><p><%= school.address || "" %></p><p><%= school.phone || school.email %></p></div>
@@ -18,6 +18,6 @@
     <div class="receipt-balance-grid"><div><span>Invoice total</span><strong>₦<%= formatMoney(payment.invoiceTotal) %></strong></div><div><span>Total paid</span><strong>₦<%= formatMoney(payment.paidAfter) %></strong></div><div><span>Balance remaining</span><strong>₦<%= formatMoney(payment.balanceAfter) %></strong></div></div>
     <% if (payment.note) { %><p class="receipt-note"><strong>Note:</strong> <%= payment.note %></p><% } %>
     <footer class="receipt-footer"><div><span>Received by</span><strong><%= payment.receivedBy ? payment.receivedBy.firstName + " " + payment.receivedBy.lastName : "School administrator" %></strong></div><p>This receipt confirms that the school recorded the payment shown above. Keep it for your records.</p></footer>
-    <div class="receipt-actions"><button type="button" onclick="window.print()">Print receipt</button><a href="/admin/finance/invoices/<%= payment.invoice?._id || '' %>">Return to invoice</a></div>
+    <div class="receipt-actions"><button type="button" data-print-button>Print receipt</button><a href="/admin/finance/invoices/<%= payment.invoice?._id || '' %>">Return to invoice</a></div>
   </main>
-</body></html>
+<script src="/js/print.js"></script>\n</body></html>
