@@ -6,7 +6,7 @@
   <title><%= title %></title>
   <link rel="stylesheet" href="/css/admin.css">
   <link rel="stylesheet" href="/css/teacher-portal.css">
-  <link rel="stylesheet" href="/css/attendance.css">
+  <link rel="stylesheet" href="/css/attendance.css">\n  <link rel="stylesheet" href="/css/print.css">
 </head>
 <body>
 <div class="dashboard-layout teacher-layout">
@@ -25,8 +25,8 @@
       <div class="topbar-left"><button class="menu-button" id="menuButton" type="button" aria-label="Open navigation">☰</button><div class="page-heading"><span>TEACHER WORKSPACE</span><h1>Class Register</h1></div></div>
       <div class="teacher-topbar-user"><span class="teacher-topbar-avatar"><%= user.firstName.charAt(0).toUpperCase() %></span><span><strong><%= user.firstName %> <%= user.lastName %></strong><small>Teacher</small></span></div>
     </header>
-    <section class="dashboard-content teacher-dashboard-content attendance-content">
-      <a class="attendance-back-link" href="/teacher/attendance?date=<%= dateKey %>">← Back to assigned classes</a>
+    <section class="dashboard-content teacher-dashboard-content attendance-content" data-print-area data-print-school="<%= school.name %>">
+      <a class="attendance-back-link no-print" href="/teacher/attendance?date=<%= dateKey %>">← Back to assigned classes</a>\n      <div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print class register</button></div>
       <div class="attendance-heading"><div><p class="eyebrow">DAILY CLASS REGISTER</p><h2><%= classDoc.name %><%= classDoc.section ? " " + classDoc.section : "" %></h2><p><%= classDoc.code %> · <%= classDoc.academicSession %> · <%= dateKey %></p></div><span class="attendance-count"><%= students.length %> active students</span></div>
       <% if (saved) { %><div class="attendance-alert success">Attendance was saved successfully.</div><% } %>
       <div class="attendance-stat-grid">
@@ -80,6 +80,6 @@
 </div>
 <div class="mobile-overlay" id="mobileOverlay"></div>
 <script src="/js/admin.js"></script>
-<script src="/js/attendance.js"></script>
+<script src="/js/attendance.js"></script>\n<script src="/js/print.js"></script>
 </body>
 </html>
