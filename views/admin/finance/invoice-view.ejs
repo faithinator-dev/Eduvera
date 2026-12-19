@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/finance.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title><%= title %></title><link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/finance.css"><link rel="stylesheet" href="/css/print.css"></head>
 <body>
 <div class="dashboard-layout">
   <%- include("../partials/sidebar", { user, school, activePage: "finance" }) %>
   <main class="main-content">
     <%- include("../partials/topbar", { user, pageTitle: "Invoice Details" }) %>
-    <section class="dashboard-content finance-content">
+    <section class="dashboard-content finance-content" data-print-area data-print-school="<%= school.name %>">\n      <div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print invoice statement</button></div>
       <div class="finance-heading"><div><p class="eyebrow">STUDENT INVOICE</p><h2><%= invoice.invoiceNumber %></h2><p><%= invoice.studentName %> · <%= invoice.admissionNumber %> · <%= invoice.className %></p></div><div class="finance-actions"><a class="finance-button secondary" href="/admin/finance/invoices">← Invoice register</a><span class="finance-status large <%= displayStatus %>"><%= displayStatus.replace("_", " ") %></span></div></div>
       <% if (created) { %><div class="finance-alert success">Payment recorded successfully. Use the payment history below to print the receipt.</div><% } %>
       <% if (adjusted) { %><div class="finance-alert success">Invoice concession updated and added to the adjustment history.</div><% } %>
@@ -105,5 +105,5 @@
     </section>
   </main>
 </div>
-<div class="mobile-overlay" id="mobileOverlay"></div><script src="/js/admin.js"></script><script src="/js/finance.js"></script>
+<div class="mobile-overlay" id="mobileOverlay"></div><script src="/js/admin.js"></script><script src="/js/print.js"></script><script src="/js/finance.js"></script>
 </body></html>
