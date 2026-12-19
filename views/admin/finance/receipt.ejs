@@ -20,4 +20,5 @@
     <footer class="receipt-footer"><div><span>Received by</span><strong><%= payment.receivedBy ? payment.receivedBy.firstName + " " + payment.receivedBy.lastName : "School administrator" %></strong></div><p>This receipt confirms that the school recorded the payment shown above. Keep it for your records.</p></footer>
     <div class="receipt-actions"><button type="button" data-print-button>Print receipt</button><a href="/admin/finance/invoices/<%= payment.invoice?._id || '' %>">Return to invoice</a></div>
   </main>
-<script src="/js/print.js"></script>\n</body></html>
+<script src="/js/print.js"></script>
+</body></html>
