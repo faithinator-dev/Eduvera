@@ -22,6 +22,8 @@
         href="/css/students.css"
     >
 
+    <link rel="stylesheet" href="/css/print.css">
+
 </head>
 
 
@@ -34,7 +36,8 @@
 
     <main class="main-content">
 
-        <%- include("../partials/topbar", { pageTitle: "Students" }) %>\n        <div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print student register</button></div>
+        <%- include("../partials/topbar", { pageTitle: "Students" }) %>
+        <div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print student register</button></div>
 
 
         <section class="dashboard-content" data-print-area data-print-school="<%= school.name %>">
@@ -296,7 +299,8 @@
 ></div>
 
 
-<script src="/js/admin.js"></script>\n<script src="/js/print.js"></script>
+<script src="/js/admin.js"></script>
+<script src="/js/print.js"></script>
 
 <script src="/js/students.js"></script>
 
