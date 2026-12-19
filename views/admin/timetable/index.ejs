@@ -22,6 +22,7 @@
           <% } %>
         </div>
       </div>
+      <% if (selectedClass) { %><div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print class timetable</button></div><% } %>
 
       <% if (saved) { %><div class="timetable-alert">Timetable changes saved successfully.</div><% } %>
 
