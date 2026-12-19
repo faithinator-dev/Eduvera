@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= title %></title>
     <link rel="stylesheet" href="/css/admin.css">
-    <link rel="stylesheet" href="/css/teachers.css">
+    <link rel="stylesheet" href="/css/teachers.css">\n    <link rel="stylesheet" href="/css/print.css">
 </head>
 <body>
 <div class="dashboard-layout">
     <%- include("../partials/sidebar", { user, school, activePage: "teachers" }) %>
     <main class="main-content">
-        <%- include("../partials/topbar", { user, pageTitle: "Teachers" }) %>
-        <section class="dashboard-content">
+        <%- include("../partials/topbar", { user, pageTitle: "Teachers" }) %>\n        <div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print staff directory</button></div>
+        <section class="dashboard-content" data-print-area data-print-school="<%= school.name %>">
             <div class="teacher-page-header">
                 <div>
                     <p class="eyebrow">SCHOOL MANAGEMENT</p>
@@ -81,7 +81,7 @@
     </main>
 </div>
 <div class="mobile-overlay" id="mobileOverlay"></div>
-<script src="/js/admin.js"></script>
+<script src="/js/admin.js"></script>\n<script src="/js/print.js"></script>
 <script src="/js/teachers.js"></script>
 </body>
 </html>
