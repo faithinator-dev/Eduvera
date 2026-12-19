@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
   <link rel="stylesheet" href="/css/admin.css">
-  <link rel="stylesheet" href="/css/attendance.css">\n  <link rel="stylesheet" href="/css/print.css">
+  <link rel="stylesheet" href="/css/attendance.css">
+  <link rel="stylesheet" href="/css/print.css">
 </head>
 <body>
 <div class="dashboard-layout">
@@ -13,7 +14,8 @@
   <main class="main-content">
     <%- include("../partials/topbar", { user, pageTitle: "Class Register" }) %>
     <section class="dashboard-content attendance-content" data-print-area data-print-school="<%= school.name %>">
-      <a class="attendance-back-link no-print" href="/admin/attendance?date=<%= dateKey %>">← Back to attendance overview</a>\n      <div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print class register</button></div>
+      <a class="attendance-back-link no-print" href="/admin/attendance?date=<%= dateKey %>">← Back to attendance overview</a>
+      <div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print class register</button></div>
       <div class="attendance-heading">
         <div>
           <p class="eyebrow">DAILY CLASS REGISTER</p>
@@ -116,6 +118,7 @@
 </div>
 <div class="mobile-overlay" id="mobileOverlay"></div>
 <script src="/js/admin.js"></script>
-<script src="/js/attendance.js"></script>\n<script src="/js/print.js"></script>
+<script src="/js/attendance.js"></script>
+<script src="/js/print.js"></script>
 </body>
 </html>
