@@ -36,10 +36,10 @@
             <div class="school-logo-controls">
               <strong>School logo</strong>
               <p>Upload a JPG, PNG or WebP image. Eduvera optimizes it and stores it securely with your school data.</p>
-              <form id="school-logo-upload-form" enctype="multipart/form-data" data-school-id="<%= school._id %>">
+              <div id="school-logo-upload-form" data-school-id="<%= school._id %>">
                 <label for="school-logo-file">Choose logo</label>
                 <input id="school-logo-file" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
-                <button class="operation-btn" type="submit">Upload logo</button>
+                <button class="operation-btn" type="button" data-upload-logo>Upload logo</button>
                 <button class="operation-link" id="school-logo-remove" type="button" <%= school.logo ? '' : 'hidden' %>>Remove logo</button>
                 <p id="school-logo-status" role="status" aria-live="polite"></p>
               </form>
@@ -119,7 +119,8 @@
   const schoolId = form.dataset.schoolId;
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
 
-  form.addEventListener("submit", async (event) => {
+  const uploadButton = form.querySelector("[data-upload-logo]");
+  uploadButton.addEventListener("click", async (event) => {
     event.preventDefault();
     if (!fileInput.files?.length) {
       status.textContent = "Choose an image first.";
@@ -128,8 +129,7 @@
     const data = new FormData();
     data.append("image", fileInput.files[0]);
     status.textContent = "Uploading and optimizing logo…";
-    const submitButton = form.querySelector('button[type="submit"]');
-    submitButton.disabled = true;
+    uploadButton.disabled = true;
     try {
       const response = await fetch("/admin/media/school/" + encodeURIComponent(schoolId), {
         method: "POST",
@@ -145,7 +145,7 @@
     } catch (error) {
       status.textContent = error.message || "Unable to upload the logo.";
     } finally {
-      submitButton.disabled = false;
+      uploadButton.disabled = false;
     }
   });
 
