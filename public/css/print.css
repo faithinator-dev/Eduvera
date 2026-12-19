@@ -59,3 +59,9 @@
     box-shadow:none !important; break-inside:avoid;
   }
 }
+
+.print-toolbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 16px;}
+.print-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 14px;border:1px solid #d8e0eb;border-radius:9px;background:#fff;color:#2458b8;font:600 13px/1.2 inherit;cursor:pointer;transition:background .15s ease,border-color .15s ease;}
+.print-button:hover{background:#f3f7ff;border-color:#b8c9e8;}
+.print-button:focus-visible{outline:3px solid rgba(49,95,197,.25);outline-offset:2px;}
+@media print{.print-toolbar{display:none!important;}}
