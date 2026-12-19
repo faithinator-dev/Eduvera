@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
   <link rel="stylesheet" href="/css/admin.css">
-  <link rel="stylesheet" href="/css/attendance.css">
+  <link rel="stylesheet" href="/css/attendance.css">\n  <link rel="stylesheet" href="/css/print.css">
 </head>
 <body>
 <div class="dashboard-layout">
   <%- include("../partials/sidebar", { user, school, activePage: "attendance" }) %>
   <main class="main-content">
     <%- include("../partials/topbar", { user, pageTitle: "Student Attendance History" }) %>
-    <section class="dashboard-content attendance-content">
-      <a class="attendance-back-link" href="/admin/attendance">← Back to attendance overview</a>
+    <section class="dashboard-content attendance-content" data-print-area data-print-school="<%= school.name %>">
+      <a class="attendance-back-link no-print" href="/admin/attendance">← Back to attendance overview</a>\n      <div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print attendance history</button></div>
       <div class="attendance-heading">
         <div>
           <p class="eyebrow">STUDENT RECORD</p>
@@ -74,6 +74,6 @@
   </main>
 </div>
 <div class="mobile-overlay" id="mobileOverlay"></div>
-<script src="/js/admin.js"></script>
+<script src="/js/admin.js"></script>\n<script src="/js/print.js"></script>
 </body>
 </html>
