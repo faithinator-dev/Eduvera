@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
   <link rel="stylesheet" href="/css/admin.css">
-  <link rel="stylesheet" href="/css/examinations.css">
+  <link rel="stylesheet" href="/css/examinations.css">\n  <link rel="stylesheet" href="/css/print.css">
 </head>
 <body class="report-card-body">
-<div class="report-actions"><a class="exam-button secondary" href="/admin/examinations/<%= exam._id %>/report-cards">← All report cards</a><button class="exam-button" type="button" onclick="window.print()">Print report card</button></div>
-<main class="report-card">
+<div class="report-actions"><a class="exam-button secondary" href="/admin/examinations/<%= exam._id %>/report-cards">← All report cards</a><button class="exam-button" type="button" data-print-button>Print report card</button></div>
+<main class="report-card" data-print-area data-print-school="<%= school.name %>">
   <header class="report-school-header">
     <div class="report-school-mark"><%= school.name.charAt(0).toUpperCase() %></div>
     <div><h1><%= school.name %></h1><p><%= school.address || "" %><%= school.state ? " · " + school.state : "" %><%= school.country ? " · " + school.country : "" %></p><strong>STUDENT ACADEMIC REPORT</strong></div>
@@ -34,5 +34,5 @@
   <div class="report-signatures"><div><span>Class teacher</span><i></i></div><div><span>School administrator</span><i></i></div><div><span>Parent / guardian</span><i></i></div></div>
   <footer class="report-footer">This report reflects results published by <%= school.name %>. Contact the school administration if you have a query about these results.</footer>
 </main>
-</body>
+<script src="/js/print.js"></script>\n</body>
 </html>
