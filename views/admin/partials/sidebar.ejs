@@ -1,7 +1,12 @@
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-brand">
     <a href="/admin/dashboard" class="brand">
-      <span class="brand-mark">E</span>
+      <span class="brand-mark"></span>
+        <img
+          src="../../public/assets/images/logo.jpg"
+          alt="Eduvera Logo"
+          width="20px"
+      /></span>
 
       <span class="brand-text"> Eduvera </span>
     </a>
@@ -22,40 +27,59 @@
   <nav class="sidebar-nav">
     <p class="nav-label">OVERVIEW</p>
 
-    <a href="/admin/analytics" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'analytics' ? 'active' : '' %>">
+    <a
+      href="/admin/analytics"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'analytics' ? 'active' : '' %>"
+    >
       <span class="nav-icon">▥</span>
       <span>Analytics & Reports</span>
     </a>
 
-
-
-    <a href="/admin/dashboard" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>">
+    <a
+      href="/admin/dashboard"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>"
+    >
       <span class="nav-icon">⌂</span>
       <span>Dashboard</span>
     </a>
 
-    <a href="/admin/history" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'history' ? 'active' : '' %>">
+    <a
+      href="/admin/history"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'history' ? 'active' : '' %>"
+    >
       <span class="nav-icon">↶</span>
       <span>Academic History</span>
     </a>
 
     <p class="nav-label">SCHOOL MANAGEMENT</p>
 
-    <a href="/admin/admissions" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'admissions' ? 'active' : '' %>">
+    <a
+      href="/admin/admissions"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'admissions' ? 'active' : '' %>"
+    >
       <span class="nav-icon">✦</span>
       <span>Admissions</span>
     </a>
 
-    <a href="/admin/students" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'students' ? 'active' : '' %>">
+    <a
+      href="/admin/students"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'students' ? 'active' : '' %>"
+    >
       <span class="nav-icon">♙</span>
       <span>Students</span>
     </a>
 
-    <a href="/admin/teachers" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'teachers' ? 'active' : '' %>">
+    <a
+      href="/admin/teachers"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'teachers' ? 'active' : '' %>"
+    >
       <span class="nav-icon">◉</span>
       <span>Teachers</span>
     </a>
-    <a href="/admin/hr" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'hr' ? 'active' : '' %>">
+    <a
+      href="/admin/hr"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'hr' ? 'active' : '' %>"
+    >
       <span class="nav-icon">♙</span>
       <span>Staff & HR</span>
     </a>
@@ -68,60 +92,93 @@
       <span>Classes</span>
     </a>
 
-    <a href="/admin/subjects" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'subjects' ? 'active' : '' %>">
+    <a
+      href="/admin/subjects"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'subjects' ? 'active' : '' %>"
+    >
       <span class="nav-icon">◈</span>
       <span>Subjects</span>
     </a>
 
     <p class="nav-label">ACADEMICS</p>
 
-    <a href="/admin/attendance" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'attendance' ? 'active' : '' %>">
+    <a
+      href="/admin/attendance"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'attendance' ? 'active' : '' %>"
+    >
       <span class="nav-icon">✓</span>
       <span>Attendance</span>
     </a>
 
-    <a href="/admin/timetable" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'timetable' ? 'active' : '' %>">
+    <a
+      href="/admin/timetable"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'timetable' ? 'active' : '' %>"
+    >
       <span class="nav-icon">▦</span>
       <span>Timetable</span>
     </a>
 
-    <a href="/admin/examinations" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'examinations' ? 'active' : '' %>">
+    <a
+      href="/admin/examinations"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'examinations' ? 'active' : '' %>"
+    >
       <span class="nav-icon">▤</span>
       <span>Examinations & Results</span>
     </a>
 
     <p class="nav-label">ACADEMIC GOVERNANCE</p>
 
-    <a href="/admin/senate" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'senate' ? 'active' : '' %>">
+    <a
+      href="/admin/senate"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'senate' ? 'active' : '' %>"
+    >
       <span class="nav-icon">⚖</span>
       <span>Senate & Academic Board</span>
     </a>
 
-    <a href="/admin/communications" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'communications' ? 'active' : '' %>">
+    <a
+      href="/admin/communications"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'communications' ? 'active' : '' %>"
+    >
       <span class="nav-icon">✉</span>
       <span>Communications</span>
     </a>
 
-    <a href="/admin/transport" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'transport' ? 'active' : '' %>">
+    <a
+      href="/admin/transport"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'transport' ? 'active' : '' %>"
+    >
       <span class="nav-icon">▣</span>
       <span>Transport</span>
     </a>
 
-    <a href="/admin/operations#settings" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'operations' ? 'active' : '' %>">
+    <a
+      href="/admin/operations#settings"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'operations' ? 'active' : '' %>"
+    >
       <span class="nav-icon">⚙</span>
       <span>School Settings</span>
     </a>
 
-    <a href="/admin/operations#hostels" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'hostel' ? 'active' : '' %>">
+    <a
+      href="/admin/operations#hostels"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'hostel' ? 'active' : '' %>"
+    >
       <span class="nav-icon">▤</span>
       <span>Hostel Management</span>
     </a>
 
-    <a href="/admin/library" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'library' ? 'active' : '' %>">
+    <a
+      href="/admin/library"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'library' ? 'active' : '' %>"
+    >
       <span class="nav-icon">▤</span>
       <span>Physical Library</span>
     </a>
-    <a href="/admin/library/digital" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'digital-library' ? 'active' : '' %>">
+    <a
+      href="/admin/library/digital"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'digital-library' ? 'active' : '' %>"
+    >
       <span class="nav-icon">▧</span>
       <span>Digital Library</span>
     </a>
@@ -133,19 +190,28 @@
 
     <p class="nav-label">FINANCE</p>
 
-    <a href="/admin/payroll" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'payroll' ? 'active' : '' %>">
+    <a
+      href="/admin/payroll"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'payroll' ? 'active' : '' %>"
+    >
       <span class="nav-icon">₦</span>
       <span>Payroll & Salaries</span>
     </a>
 
-    <a href="/admin/finance" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'finance' ? 'active' : '' %>">
+    <a
+      href="/admin/finance"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'finance' ? 'active' : '' %>"
+    >
       <span class="nav-icon">₦</span>
       <span>Fees & Finance</span>
     </a>
 
     <p class="nav-label">SYSTEM</p>
 
-    <a href="/admin/subscription" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'subscription' ? 'active' : '' %>">
+    <a
+      href="/admin/subscription"
+      class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'subscription' ? 'active' : '' %>"
+    >
       <span class="nav-icon">₦</span>
       <span>Subscription & Billing</span>
     </a>
