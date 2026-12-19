@@ -6,7 +6,8 @@
   <title><%= title %></title>
   <link rel="stylesheet" href="/css/admin.css">
   <link rel="stylesheet" href="/css/teacher-portal.css">
-  <link rel="stylesheet" href="/css/timetable.css">\n  <link rel="stylesheet" href="/css/print.css">
+  <link rel="stylesheet" href="/css/timetable.css">
+  <link rel="stylesheet" href="/css/print.css">
 </head>
 <body>
 <div class="dashboard-layout teacher-layout">
@@ -29,7 +30,8 @@
     </header>
     <section class="dashboard-content teacher-dashboard-content timetable-content" data-print-area data-print-school="<%= school.name %>">
       <div class="timetable-heading"><div><p class="eyebrow">WEEKLY TEACHING SCHEDULE</p><h2>My timetable</h2><p>Your assigned classes, subjects, lesson periods and rooms for <strong><%= academicSession %></strong>.</p></div><span class="timetable-period-count"><%= entries.length %> lessons this week</span></div>
-      <div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print my timetable</button></div>\n      <% if (!periods.length) { %><div class="timetable-empty"><span>▦</span><h3>No school periods configured</h3><p>Your school administrator needs to configure timetable periods before schedules can be displayed.</p></div>
+      <div class="print-toolbar no-print"><button type="button" class="print-button" data-print-button>Print my timetable</button></div>
+      <% if (!periods.length) { %><div class="timetable-empty"><span>▦</span><h3>No school periods configured</h3><p>Your school administrator needs to configure timetable periods before schedules can be displayed.</p></div>
       <% } else { %>
         <section class="timetable-grid-panel">
           <div class="timetable-grid-heading"><div><h3>Weekly teaching schedule</h3><p>All lessons assigned to your account are shown here.</p></div></div>
@@ -66,6 +68,7 @@
   </main>
 </div>
 <div class="mobile-overlay" id="mobileOverlay"></div>
-<script src="/js/admin.js"></script>\n<script src="/js/print.js"></script>
+<script src="/js/admin.js"></script>
+<script src="/js/print.js"></script>
 </body>
 </html>
