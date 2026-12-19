@@ -29,7 +29,22 @@
           <label>State<input name="state" value="<%= school.state || '' %>"></label>
           <label>Country<input name="country" value="<%= school.country || 'Nigeria' %>"></label>
           <label class="span-two">Address<textarea name="address" rows="2"><%= school.address || '' %></textarea></label>
-          <label class="span-two">School logo URL<input name="logo" type="url" value="<%= school.logo || '' %>" placeholder="https://..."></label>
+          <div class="span-two school-logo-manager">
+            <div class="school-logo-preview">
+              <img id="school-logo-preview" src="<%= school.logo || '/assets/images/logo.jpg' %>" alt="Current school logo">
+            </div>
+            <div class="school-logo-controls">
+              <strong>School logo</strong>
+              <p>Upload a JPG, PNG or WebP image. Eduvera optimizes it and stores it securely with your school data.</p>
+              <form id="school-logo-upload-form" enctype="multipart/form-data" data-school-id="<%= school._id %>">
+                <label for="school-logo-file">Choose logo</label>
+                <input id="school-logo-file" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
+                <button class="operation-btn" type="submit">Upload logo</button>
+                <button class="operation-link" id="school-logo-remove" type="button" <%= school.logo ? '' : 'hidden' %>>Remove logo</button>
+                <p id="school-logo-status" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+          </div>
           <fieldset class="span-two"><legend>School days</legend><div class="operations-checks"><% const days = school.timetableSettings?.schoolDays || []; %><% ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"].forEach(day => { %><label><input type="checkbox" name="schoolDays" value="<%= day %>" <%= days.includes(day) ? "checked" : "" %>><%= day.charAt(0).toUpperCase()+day.slice(1) %></label><% }) %></div></fieldset>
           <div class="span-two"><button class="operation-btn" type="submit">Save school settings</button></div>
         </form>
@@ -92,5 +107,69 @@
     </section>
   </main>
 </div>
+
+<script>
+(() => {
+  const form = document.getElementById("school-logo-upload-form");
+  if (!form) return;
+  const fileInput = document.getElementById("school-logo-file");
+  const preview = document.getElementById("school-logo-preview");
+  const status = document.getElementById("school-logo-status");
+  const removeButton = document.getElementById("school-logo-remove");
+  const schoolId = form.dataset.schoolId;
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!fileInput.files?.length) {
+      status.textContent = "Choose an image first.";
+      return;
+    }
+    const data = new FormData();
+    data.append("image", fileInput.files[0]);
+    status.textContent = "Uploading and optimizing logo…";
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    try {
+      const response = await fetch("/admin/media/school/" + encodeURIComponent(schoolId), {
+        method: "POST",
+        headers: { "X-CSRF-Token": csrfToken },
+        body: data
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Logo upload failed.");
+      preview.src = result.url + "?v=" + Date.now();
+      removeButton.hidden = false;
+      fileInput.value = "";
+      status.textContent = "School logo updated successfully.";
+    } catch (error) {
+      status.textContent = error.message || "Unable to upload the logo.";
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+
+  removeButton.addEventListener("click", async () => {
+    if (!window.confirm("Remove the current school logo?")) return;
+    removeButton.disabled = true;
+    status.textContent = "Removing logo…";
+    try {
+      const response = await fetch("/admin/media/school/" + encodeURIComponent(schoolId), {
+        method: "DELETE",
+        headers: { "X-CSRF-Token": csrfToken }
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Logo removal failed.");
+      preview.src = "/assets/images/logo.jpg";
+      removeButton.hidden = true;
+      status.textContent = "School logo removed.";
+    } catch (error) {
+      status.textContent = error.message || "Unable to remove the logo.";
+    } finally {
+      removeButton.disabled = false;
+    }
+  });
+})();
+</script>
 </body>
 </html>
