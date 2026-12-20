@@ -45,7 +45,7 @@ test("draft privacy and terms routes render", async () => {
       const response = await fetch(baseUrl + route);
       const html = await response.text();
       assert.equal(response.status, 200);
-      assert.match(html, /owner review required/i);
+      assert.match(html, /legal review required/i);
       assert.match(html, /<meta name="robots" content="noindex,nofollow"/);
     }
   });
