@@ -1,28 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= title %></title>
-  <meta name="robots" content="noindex,nofollow">
+<html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title><meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Draft information about how Eduvera handles school account and platform information.">
   <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-  <main class="legal-page">
-    <a href="/" class="brand" aria-label="Eduvera home"><span class="brand-mark" aria-hidden="true">E</span><span>Eduvera</span></a>
+</head><body>
+  <%- include("partials/site-header") %>
+  <main id="main-content" class="legal-page">
     <article>
-      <p class="eyebrow">Draft document — owner review required</p>
+      <p class="eyebrow">Draft policy — legal review required</p>
       <h1>Privacy Policy</h1>
-      <p>This page is a draft and has not been approved as legal policy. Before publication, the Eduvera owner must have the document reviewed for applicable privacy, education, employment and data-protection requirements.</p>
-      <h2>What the application processes</h2>
-      <p>Eduvera processes authenticated school-account information, school records, academic activity, finance records and communication information needed to operate the selected school's workspace.</p>
-      <h2>Cookies</h2>
-      <p>The application uses authentication and security cookies needed to maintain sign-in sessions and CSRF protection. It does not presently include an analytics or advertising tracker by default.</p>
-      <h2>Payment information</h2>
-      <p>Subscription payments are processed through Paystack. Eduvera does not store card or bank credentials submitted to the payment provider.</p>
-      <h2>Retention and deletion</h2>
-      <p>Operational records are retained because they support school and audit workflows. A lawful retention and deletion schedule must be documented and reviewed before production publication.</p>
+      <p><strong>Draft status:</strong> This document describes the current intended data practices of Eduvera. It is not approved for production publication. The Eduvera owner must confirm the data controller/processor roles, contact details, retention periods, hosting locations and applicable legal requirements with a qualified privacy professional before launch.</p>
+      <h2>1. Information processed</h2>
+      <p>Depending on how a school uses Eduvera, the platform may process school names and contact details; administrator, teacher and staff account details; student and parent information; academic, attendance and examination records; school finance and operational records; and information submitted through platform forms.</p>
+      <p>The public contact form stores the sender's name, email address, optional school name, enquiry topic and message. Public blog comments store the display name, comment text, article identifier and submission timestamp. Do not submit passwords, payment details or sensitive student information through public forms or comments.</p>
+      <h2>2. Why information is used</h2>
+      <p>Information is used to create and secure school workspaces, provide school management features, maintain academic and operational records, respond to enquiries, support subscriptions, prevent abuse, troubleshoot the service and meet applicable legal obligations.</p>
+      <h2>3. School records and responsibilities</h2>
+      <p>Schools decide which staff and learner records they enter and which authorized users can access them. Schools must ensure they have an appropriate lawful basis and the necessary notices or permissions before adding personal information, particularly information about children. Eduvera's contractual role and responsibilities must be defined in the school's service agreement.</p>
+      <h2>4. Cookies and security</h2>
+      <p>Eduvera uses authentication and security cookies to maintain sign-in sessions and protect state-changing requests. The current public website does not intentionally add third-party advertising or analytics trackers by default. This statement must be reviewed if additional tracking or integrations are introduced.</p>
+      <h2>5. Payments and service providers</h2>
+      <p>Subscription payments are handled through Paystack. Payment details are submitted to the payment provider; Eduvera should not collect or store full card credentials. Eduvera also relies on hosting, database and infrastructure providers to operate the service. The final policy should identify relevant providers and explain applicable international transfers.</p>
+      <h2>6. Sharing and access</h2>
+      <p>Information may be accessible to authorized users within the relevant school workspace according to their roles. Service providers may process information to provide hosting, database, payment or support services. Information may also be disclosed where required by law or necessary to protect the service and its users.</p>
+      <h2>7. Retention and deletion</h2>
+      <p>Eduvera and each school must define retention periods for account, student, academic, finance, contact and comment records. The current application does not yet publish a complete automated retention schedule. This section must be completed with approved retention and deletion procedures before production launch.</p>
+      <h2>8. Requests and contact</h2>
+      <p>People should contact their school for requests about records controlled by that school. Requests about Eduvera's own contact-form or service account data can be submitted through the <a href="/contact">contact page</a>. The final published policy must include a verified privacy contact address and a clear process for handling data-subject requests.</p>
+      <h2>9. Changes</h2>
+      <p>Material changes to this policy should be reflected here with an updated effective date and communicated to affected users as required.</p>
+      <p><strong>Effective date:</strong> To be set after legal review and approval.</p>
     </article>
   </main>
-</body>
-</html>
+  <%- include("partials/site-footer") %>
+</body></html>
