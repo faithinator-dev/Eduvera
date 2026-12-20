@@ -3,7 +3,10 @@
   <%- include("partials/site-header") %>
   <main id="main-content" class="public-page">
     <section class="page-hero"><p class="eyebrow">CONTACT</p><h1>Talk to the Eduvera team.</h1><p>Have a question about getting your school started or using the platform? Send an enquiry below.</p></section>
-    <section class="content-section narrow-content"><form class="contact-form" method="post" action="/contact">
+    <section class="content-section narrow-content">
+      <% if (sent) { %><p class="success-message" role="status">Thanks for contacting Eduvera. Your enquiry has been received.</p><% } %>
+      <% if (typeof error !== "undefined" && error) { %><p class="error-message" role="alert"><%= error %></p><% } %>
+      <form class="contact-form" method="post" action="/contact">
       <label>Your name<input name="name" autocomplete="name" maxlength="80" required></label>
       <label>Email address<input type="email" name="email" autocomplete="email" maxlength="160" required></label>
       <label>School or organization<input name="school" maxlength="120"></label>
