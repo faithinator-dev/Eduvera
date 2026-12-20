@@ -33,9 +33,9 @@ test("landing page exposes accessible structure and metadata", async () => {
     assert.match(html, /aria-controls="primary-navigation"/);
     assert.match(html, /Illustrative product demo/);
     assert.match(html, /role="img"/);
-    assert.match(html, /href="\\/pricing"/);
-    assert.match(html, /href="\\/blog"/);
-    assert.match(html, /href="\\/faq"/);
+    assert.ok(html.includes('href="/pricing"'));
+    assert.ok(html.includes('href="/blog"'));
+    assert.ok(html.includes('href="/faq"'));
   });
 });
 
