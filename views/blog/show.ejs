@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><%= title %></title><meta name="description" content="<%= post.excerpt %>"><link rel="canonical" href="<%= canonicalUrl %>"><meta property="og:type" content="article"><meta property="og:title" content="<%= post.title %>"><meta property="og:description" content="<%= post.excerpt %>"><link rel="stylesheet" href="/css/style.css"></head><body>
+  <%- include("../partials/site-header") %>
+  <main id="main-content" class="public-page">
+    <article class="article-page">
+      <a class="back-link" href="/blog">← All articles</a><p class="section-kicker"><%= post.category %></p><h1><%= post.title %></h1><p class="article-excerpt"><%= post.excerpt %></p><div class="blog-meta"><span>By <%= post.author %></span><time datetime="<%= post.publishedAt %>"><%= post.publishedAt %></time><span><%= post.readTime %></span></div>
+      <div class="article-body"><% post.paragraphs.forEach((paragraph) => { %><p><%= paragraph %></p><% }) %></div>
+    </article>
+    <section class="comments-section" id="comments"><h2>Join the conversation</h2><p>Share a helpful, respectful comment about this article.</p>
+      <% if (commentSuccess) { %><p class="success-message" role="status">Your comment has been posted. Thank you for joining the conversation.</p><% } %>
+      <% if (commentError) { %><p class="error-message" role="alert"><%= commentError %></p><% } %>
+      <form class="comment-form" method="post" action="/blog/<%= encodeURIComponent(post.slug) %>/comments">
+        <label>Your name<input name="name" maxlength="70" required autocomplete="name"></label>
+        <label>Comment<textarea name="body" rows="5" minlength="3" maxlength="1500" required></textarea></label>
+        <div class="honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="primary-button" type="submit">Post comment</button>
+      </form>
+      <div class="comment-list"><h3>Comments (<%= comments.length %>)</h3>
+        <% if (!comments.length) { %><p class="muted-copy">No comments yet. Be the first to share a thought.</p><% } %>
+        <% comments.forEach((comment) => { %><article class="comment-card"><div class="comment-heading"><strong><%= comment.name %></strong><time><%= new Date(comment.createdAt).toLocaleDateString("en-NG", {year:"numeric",month:"short",day:"numeric"}) %></time></div><p><%= comment.body %></p></article><% }) %>
+      </div>
+    </section>
+  </main>
+  <%- include("../partials/site-footer") %>
+</body></html>
