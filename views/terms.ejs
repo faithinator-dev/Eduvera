@@ -1,28 +1,38 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= title %></title>
-  <meta name="robots" content="noindex,nofollow">
+<html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title><meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Draft terms governing access to and use of the Eduvera school management platform.">
   <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-  <main class="legal-page">
-    <a href="/" class="brand" aria-label="Eduvera home"><span class="brand-mark" aria-hidden="true">E</span><span>Eduvera</span></a>
+</head><body>
+  <%- include("partials/site-header") %>
+  <main id="main-content" class="legal-page">
     <article>
-      <p class="eyebrow">Draft document — owner review required</p>
+      <p class="eyebrow">Draft terms — legal review required</p>
       <h1>Terms of Service</h1>
-      <p>This page is a draft and has not been approved as terms of service. Before publication, the Eduvera owner must obtain qualified legal review appropriate to the jurisdictions and schools served.</p>
-      <h2>Account responsibility</h2>
-      <p>Schools are responsible for authorized account use, accurate operational records and safeguarding staff, student and parent information within their controlled workspace.</p>
-      <h2>Subscriptions</h2>
-      <p>Subscription access is determined by the school's plan or selected module entitlements. Payment and renewal terms must be confirmed against the applicable provider and school agreement.</p>
-      <h2>School obligations</h2>
-      <p>Schools remain responsible for admission, academic, finance and employment decisions. Eduvera provides software workflows and does not replace professional, legal or financial advice.</p>
-      <h2>Availability</h2>
-      <p>Service availability depends on the hosting environment, database provider and third-party integrations. Owners should publish an approved availability and support policy.</p>
+      <p><strong>Draft status:</strong> These terms are a working draft, not an approved customer agreement. The Eduvera owner must obtain qualified legal review and complete the provider identity, governing law, support commitments, liability terms and subscription conditions before production use.</p>
+      <h2>1. The service</h2>
+      <p>Eduvera provides software workflows for school administration, student information, academics, attendance, examinations, finance, communication and related school operations. Features may change as the platform develops.</p>
+      <h2>2. School accounts and authority</h2>
+      <p>The person registering a school confirms that they are authorized to create the account on its behalf. Schools are responsible for keeping administrator credentials secure, maintaining accurate account details and promptly removing access when a user no longer requires it.</p>
+      <h2>3. User responsibilities</h2>
+      <p>Users must use the platform lawfully, protect credentials, respect other users and avoid uploading malicious, unlawful or unauthorized material. Users must not attempt to access another school's workspace or data.</p>
+      <h2>4. School data and decisions</h2>
+      <p>Schools remain responsible for the accuracy and lawful use of information they enter, their admission and academic decisions, employment decisions, fee policies, notices to parents and students, and the permissions they grant to users. Eduvera is a software provider and does not replace professional, legal, educational or financial advice.</p>
+      <h2>5. Subscriptions and payment</h2>
+      <p>Access to paid modules depends on the selected subscription plan or custom module allocation. The price, billing interval, renewal, payment status, cancellation and any applicable taxes must be shown and accepted before payment. Payment processing is provided through Paystack under its applicable terms.</p>
+      <h2>6. Availability and support</h2>
+      <p>Availability may depend on hosting, database services, maintenance and third-party providers. The final customer agreement must specify support channels, support hours, service targets and any service-level commitments. No uptime guarantee is created by this draft.</p>
+      <h2>7. Suspension and termination</h2>
+      <p>Access may be restricted where an account is suspended, a subscription expires, a security risk is detected or use violates the final customer agreement. The final agreement must explain notice, data export, termination and post-termination retention arrangements.</p>
+      <h2>8. Intellectual property</h2>
+      <p>Eduvera and its licensors retain rights in the platform, software, branding and documentation. Schools retain their rights in the content and records they provide, subject to the limited permissions needed to operate the service.</p>
+      <h2>9. Changes to the service or terms</h2>
+      <p>Material changes to the service or these terms should be communicated to affected schools. Continued use after an effective change will be governed by the final approved agreement and applicable law.</p>
+      <h2>10. Governing law and contact</h2>
+      <p>The governing law, dispute process, legal entity name and official contact details must be inserted after legal review. For general enquiries, use the <a href="/contact">contact page</a>.</p>
+      <p><strong>Effective date:</strong> To be set after legal review and approval.</p>
     </article>
   </main>
-</body>
-</html>
+  <%- include("partials/site-footer") %>
+</body></html>
