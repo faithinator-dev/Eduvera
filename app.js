@@ -46,6 +46,7 @@ const hrRoutes = require("./routes/hr");
 const payrollRoutes = require("./routes/payroll");
 const analyticsRoutes = require("./routes/analytics");
 const admissionsRoutes = require("./routes/admissions");
+const siteRoutes = require("./routes/site");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -77,6 +78,7 @@ app.get("/", (req, res) => {
 app.get("/privacy", (req, res) => res.render("privacy", { title: "Privacy Policy — Eduvera" }));
 app.get("/terms", (req, res) => res.render("terms", { title: "Terms of Service — Eduvera" }));
 
+app.use("/", siteRoutes);
 app.use("/", authRoutes);
 app.use("/", subscriptionRoutes);
 app.use("/", mediaRoutes);
