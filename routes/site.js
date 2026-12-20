@@ -1,5 +1,6 @@
 const express = require("express");
 const BlogComment = require("../models/BlogComment");
+const ContactMessage = require("../models/ContactMessage");
 const blogPosts = require("../content/blogPosts");
 const { createRateLimiter } = require("../middleware/rateLimit");
 
@@ -32,7 +33,37 @@ router.get("/register-guide", renderPage("register-guide", "How to Register Your
 router.get("/pricing", renderPage("pricing", "Plans and Pricing"));
 router.get("/faq", renderPage("faq", "Frequently Asked Questions"));
 router.get("/about", renderPage("about", "About Eduvera"));
-router.get("/contact", renderPage("contact", "Contact Eduvera"));
+router.get("/contact", (req, res) => {
+  res.render("contact", {
+    title: "Contact Eduvera — Eduvera",
+    canonicalUrl: canonical(req),
+    sent: req.query.sent === "1"
+  });
+});
+
+router.post("/contact", contactLimit, async (req, res, next) => {
+  try {
+    if (String(req.body.website || "").trim()) return res.redirect("/contact?sent=1");
+    const name = String(req.body.name || "").trim().replace(/\\s+/g, " ");
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const school = String(req.body.school || "").trim();
+    const topic = String(req.body.topic || "").trim();
+    const message = String(req.body.message || "").trim();
+    const topics = ["School registration", "Subscription and billing", "Product information", "Technical support", "Other enquiry"];
+    if (name.length < 2 || name.length > 80 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 160 || school.length > 120 || !topics.includes(topic) || message.length < 10 || message.length > 2000) {
+      return res.status(400).render("contact", {
+        title: "Contact Eduvera — Eduvera",
+        canonicalUrl: canonical(req),
+        sent: false,
+        error: "Please check the form and enter valid contact details and a message."
+      });
+    }
+    await ContactMessage.create({ name, email, school, topic, message });
+    return res.redirect(303, "/contact?sent=1");
+  } catch (error) {
+    return next(error);
+  }
+});
 
 router.get("/blog", (req, res) => {
   res.render("blog/index", {
