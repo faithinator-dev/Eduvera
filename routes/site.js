@@ -3,6 +3,7 @@ const BlogComment = require("../models/BlogComment");
 const ContactMessage = require("../models/ContactMessage");
 const blogPosts = require("../content/blogPosts");
 const { createRateLimiter } = require("../middleware/rateLimit");
+const { FEATURES, PLAN_FEATURES } = require("../config/subscriptionFeatures");
 
 const router = express.Router();
 const commentLimit = createRateLimiter({
@@ -30,7 +31,14 @@ const renderPage = (view, title) => (req, res) => res.render(view, {
 
 router.get("/how-it-works", renderPage("how-it-works", "How Eduvera Works"));
 router.get("/register-guide", renderPage("register-guide", "How to Register Your School"));
-router.get("/pricing", renderPage("pricing", "Plans and Pricing"));
+router.get("/pricing", (req, res) => {
+  res.render("pricing", {
+    title: "Plans and Pricing — Eduvera",
+    canonicalUrl: canonical(req),
+    features: FEATURES,
+    planFeatures: PLAN_FEATURES
+  });
+});
 router.get("/faq", renderPage("faq", "Frequently Asked Questions"));
 router.get("/about", renderPage("about", "About Eduvera"));
 
