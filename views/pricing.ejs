@@ -4,11 +4,20 @@
   <main id="main-content" class="public-page">
     <section class="page-hero"><p class="eyebrow">SIMPLE SCHOOL SUBSCRIPTIONS</p><h1>Choose the workspace your school needs.</h1><p>Start with the plan that fits your operations. Schools needing a tailored combination can discuss a Custom plan.</p></section>
     <section class="content-section"><div class="pricing-grid">
-      <article class="price-card"><p class="section-kicker">STARTER</p><h2>₦10,000<span>/month</span></h2><p>₦120,000 billed annually</p><ul><li>Core school workflows</li><li>School administrator workspace</li><li>Student and staff records</li></ul><a href="/register-school" class="secondary-button">Get started</a></article>
-      <article class="price-card featured-price"><p class="section-kicker">GROWTH</p><h2>₦25,000<span>/month</span></h2><p>₦300,000 billed annually</p><ul><li>Everything in Starter</li><li>More operational modules</li><li>Expanded school workflows</li></ul><a href="/register-school" class="primary-button">Choose Growth</a></article>
-      <article class="price-card"><p class="section-kicker">PROFESSIONAL</p><h2>₦50,000<span>/month</span></h2><p>₦600,000 billed annually</p><ul><li>Broad school operations suite</li><li>Advanced administration workflows</li><li>Designed for larger operations</li></ul><a href="/register-school" class="secondary-button">Choose Professional</a></article>
-      <article class="price-card"><p class="section-kicker">CUSTOM</p><h2>Tailored</h2><p>Configured for your school</p><ul><li>Select the modules you need</li><li>Custom module allocation</li><li>Pricing based on selected modules</li></ul><a href="/contact" class="secondary-button">Discuss a custom plan</a></article>
-    </div><p class="pricing-note">Prices shown are the published plan prices. Confirm the current amount and included module list on the subscription screen before payment. Taxes, if applicable, should be displayed before checkout.</p></section>
+      <article class="price-card"><p class="section-kicker">STARTER</p><h2>₦10,000<span>/month</span></h2><p>₦120,000 billed annually</p><p>Core modules for schools starting with connected digital administration.</p><a href="/register-school" class="secondary-button">Get started</a></article>
+      <article class="price-card featured-price"><p class="section-kicker">GROWTH</p><h2>₦25,000<span>/month</span></h2><p>₦300,000 billed annually</p><p>Additional workflows for schools coordinating more of their daily operations.</p><a href="/register-school" class="primary-button">Choose Growth</a></article>
+      <article class="price-card"><p class="section-kicker">PROFESSIONAL</p><h2>₦50,000<span>/month</span></h2><p>₦600,000 billed annually</p><p>All currently listed modules for schools that need a broad operations suite.</p><a href="/register-school" class="secondary-button">Choose Professional</a></article>
+      <article class="price-card"><p class="section-kicker">CUSTOM</p><h2>Tailored</h2><p>Configured for your school</p><p>Select the modules that match your school requirements and see the allocation before payment.</p><a href="/contact" class="secondary-button">Discuss a custom plan</a></article>
+    </div>
+    <div class="feature-matrix-wrap">
+      <h2>Compare included modules</h2>
+      <p>Module availability is determined by the active subscription. Custom plans unlock the modules selected during setup.</p>
+      <table class="feature-matrix">
+        <thead><tr><th scope="col">Module</th><th scope="col">Starter</th><th scope="col">Growth</th><th scope="col">Professional</th><th scope="col">Custom</th></tr></thead>
+        <tbody><% features.forEach((feature) => { %><tr><th scope="row"><%= feature.name %></th><td><%= planFeatures.starter.includes(feature.id) ? "Included" : "—" %></td><td><%= planFeatures.growth.includes(feature.id) ? "Included" : "—" %></td><td><%= planFeatures.professional.includes(feature.id) ? "Included" : "—" %></td><td>Selectable</td></tr><% }) %></tbody>
+      </table>
+    </div>
+    <p class="pricing-note">Prices shown are the published plan prices. Confirm the current amount and included module list on the subscription screen before payment. Taxes, if applicable, should be displayed before checkout.</p></section>
   </main>
   <%- include("partials/site-footer") %>
 </body></html>
