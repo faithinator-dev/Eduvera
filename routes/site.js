@@ -33,24 +33,26 @@ router.get("/register-guide", renderPage("register-guide", "How to Register Your
 router.get("/pricing", renderPage("pricing", "Plans and Pricing"));
 router.get("/faq", renderPage("faq", "Frequently Asked Questions"));
 router.get("/about", renderPage("about", "About Eduvera"));
+
 router.get("/contact", (req, res) => {
   res.render("contact", {
     title: "Contact Eduvera — Eduvera",
     canonicalUrl: canonical(req),
-    sent: req.query.sent === "1"
+    sent: req.query.sent === "1",
+    error: null
   });
 });
 
 router.post("/contact", contactLimit, async (req, res, next) => {
   try {
     if (String(req.body.website || "").trim()) return res.redirect("/contact?sent=1");
-    const name = String(req.body.name || "").trim().replace(/\\s+/g, " ");
+    const name = String(req.body.name || "").trim().replace(/\s+/g, " ");
     const email = String(req.body.email || "").trim().toLowerCase();
     const school = String(req.body.school || "").trim();
     const topic = String(req.body.topic || "").trim();
     const message = String(req.body.message || "").trim();
     const topics = ["School registration", "Subscription and billing", "Product information", "Technical support", "Other enquiry"];
-    if (name.length < 2 || name.length > 80 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 160 || school.length > 120 || !topics.includes(topic) || message.length < 10 || message.length > 2000) {
+    if (name.length < 2 || name.length > 80 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160 || school.length > 120 || !topics.includes(topic) || message.length < 10 || message.length > 2000) {
       return res.status(400).render("contact", {
         title: "Contact Eduvera — Eduvera",
         canonicalUrl: canonical(req),
@@ -98,7 +100,6 @@ router.post("/blog/:slug/comments", commentLimit, async (req, res, next) => {
   try {
     const post = blogPosts.find((item) => item.slug === req.params.slug);
     if (!post) return res.status(404).send("Article not found.");
-    // Honeypot field catches basic automated form submissions.
     if (String(req.body.website || "").trim()) return res.redirect("/blog/" + post.slug);
     const name = String(req.body.name || "").trim().replace(/\s+/g, " ");
     const body = String(req.body.body || "").trim();
