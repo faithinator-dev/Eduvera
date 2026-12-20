@@ -33,6 +33,9 @@ test("landing page exposes accessible structure and metadata", async () => {
     assert.match(html, /aria-controls="primary-navigation"/);
     assert.match(html, /Illustrative product demo/);
     assert.match(html, /role="img"/);
+    assert.match(html, /href="\\/pricing"/);
+    assert.match(html, /href="\\/blog"/);
+    assert.match(html, /href="\\/faq"/);
   });
 });
 
@@ -60,4 +63,18 @@ test("development scripts and landing assets are present", () => {
   assert.match(css, /:focus-visible/);
   assert.match(js, /aria-expanded/);
   assert.match(js, /Escape/);
+});
+
+
+test("public information and blog index pages render", async () => {
+  await withServer(async (baseUrl) => {
+    for (const route of ["/how-it-works", "/register-guide", "/pricing", "/faq", "/about", "/contact", "/blog"]) {
+      const response = await fetch(baseUrl + route);
+      const html = await response.text();
+      assert.equal(response.status, 200, route + " should render");
+      assert.match(html, /Eduvera/);
+      assert.match(html, /primary-navigation/);
+      assert.match(html, /site-footer/);
+    }
+  });
 });
