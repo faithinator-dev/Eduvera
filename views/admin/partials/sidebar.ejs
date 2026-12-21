@@ -21,7 +21,7 @@
     <div class="school-mini-info">
       <strong> <%= school.name %> </strong>
 
-      <span><%= user.role === "school_super_admin" ? "Proprietor / Board" : "School Admin" %></span>
+      <span><%= user.role === "school_super_admin" ? "Proprietor / Board" : user.role === "school_admin" ? "School Admin" : user.role === "bursar" ? "Bursar" : user.role === "librarian" ? "Librarian" : "School Staff" %></span>
     </div>
   </div>
 
@@ -236,13 +236,15 @@
   </nav>
 
   <div class="sidebar-bottom">
-    <a href="/admin/subscription" class="trial-card">
-      <div class="trial-icon">₦</div>
-      <div>
-        <strong>Subscription</strong>
-        <span>Manage your paid plan</span>
-      </div>
-    </a>
+    <% if (user.role === "school_admin" || user.role === "school_super_admin") { %>
+      <a href="/admin/subscription" class="trial-card">
+        <div class="trial-icon">₦</div>
+        <div>
+          <strong>Subscription</strong>
+          <span>Manage your paid plan</span>
+        </div>
+      </a>
+    <% } %>
 
     <form action="/logout" method="POST">
       <button type="submit" class="logout-button">
