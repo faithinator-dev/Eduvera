@@ -72,6 +72,19 @@ router.post("/operations/settings", protect, requireRole("school_admin"), loadSc
     req.school.address = clean(address);
     req.school.state = clean(state);
     req.school.country = clean(country) || "Nigeria";
+
+    const homepageMode = req.body.homepageMode === "portal-only"
+      ? "portal-only"
+      : "website";
+    const welcomeTitle = clean(req.body.welcomeTitle).slice(0, 120);
+    const welcomeMessage = clean(req.body.welcomeMessage).slice(0, 500);
+    req.school.portalSettings = {
+      ...(req.school.portalSettings?.toObject?.() || req.school.portalSettings || {}),
+      homepageMode,
+      welcomeTitle,
+      welcomeMessage
+    };
+
     // The logo is managed through the authenticated image upload endpoint.
     const days = Array.isArray(schoolDays) ? schoolDays : schoolDays ? [schoolDays] : [];
     const allowedDays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
