@@ -46,6 +46,9 @@
                     <% } else { %>
                       <form class="role-form" action="/admin/roles/<%= person._id %>" method="POST">
                         <select name="role" aria-label="Role for <%= person.firstName %> <%= person.lastName %>">
+                          <% if (person.role === "staff") { %>
+                            <option value="staff" selected>Staff (legacy account)</option>
+                          <% } %>
                           <% roles.filter((role) => role !== "student" && role !== "parent").forEach((role) => { %>
                             <option value="<%= role %>" <%= person.role === role ? "selected" : "" %>><%= roleLabels[role] || role %></option>
                           <% }) %>
