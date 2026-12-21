@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 
 const User = require("../models/User");
+const School = require("../models/School");
 const { SCHOOL_ROLES, ROLE_LABELS } = require("../config/roles");
 const { protect, requireRole } = require("../middleware/auth");
 
@@ -15,11 +16,14 @@ const loadSchoolUsers = async (schoolId) =>
 
 router.get("/roles", protect, requireRole("school_super_admin"), async (req, res) => {
   try {
-    const users = await loadSchoolUsers(req.user.school);
+    const [users, school] = await Promise.all([
+      loadSchoolUsers(req.user.school),
+      School.findById(req.user.school).select("name").lean()
+    ]);
     return res.render("admin/role-management", {
       title: "Role Management — Eduvera",
       user: req.user,
-      school: req.school || res.locals.school || null,
+      school,
       users,
       roles: SCHOOL_ROLES,
       roleLabels: ROLE_LABELS,
