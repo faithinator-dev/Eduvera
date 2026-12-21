@@ -36,7 +36,7 @@ const renderLeavePage = async (req, res, notice = "", error = "", status = 200) 
 router.get("/admin/hr", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
   try {
     const [people, teacherProfiles, staffProfiles, leaveRequests] = await Promise.all([
-      User.find({ school: req.user.school, role: { $in: ["teacher", "staff"] } })
+      User.find({ school: req.user.school, role: { $in: ["teacher", "sub_teacher", "bursar", "librarian", "staff"] } })
         .select("firstName lastName email phone role isActive createdAt").sort({ firstName: 1, lastName: 1 }).lean(),
       TeacherProfile.find({ school: req.user.school }).lean(),
       StaffProfile.find({ school: req.user.school }).lean(),
