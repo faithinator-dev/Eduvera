@@ -63,6 +63,27 @@
           </table>
           <div class="role-note">Keep at least one active School Super Admin account. Student and parent accounts are normally created from their respective school records; changing those account roles can affect portal access and linked records.</div>
         </div>
+
+        <section class="role-card" style="margin-top:24px">
+          <div class="role-note"><strong>Recent role changes</strong><br>These records show who changed each account's school role.</div>
+          <table class="role-table">
+            <thead><tr><th>Account</th><th>Previous role</th><th>New role</th><th>Changed by</th><th>Date</th></tr></thead>
+            <tbody>
+              <% if (!roleLogs.length) { %>
+                <tr><td colspan="5" class="role-note">No role changes have been recorded yet.</td></tr>
+              <% } %>
+              <% roleLogs.forEach((entry) => { %>
+                <tr>
+                  <td><strong><%= entry.targetUser ? entry.targetUser.firstName + " " + entry.targetUser.lastName : "Account unavailable" %></strong><div class="role-email"><%= entry.targetUser?.email || "" %></div></td>
+                  <td><%= roleLabels[entry.previousRole] || entry.previousRole %></td>
+                  <td><%= roleLabels[entry.newRole] || entry.newRole %></td>
+                  <td><%= entry.changedBy ? entry.changedBy.firstName + " " + entry.changedBy.lastName : "Account unavailable" %></td>
+                  <td><%= new Date(entry.changedAt).toLocaleString("en-NG") %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </section>
       </section>
     </main>
   </div>
