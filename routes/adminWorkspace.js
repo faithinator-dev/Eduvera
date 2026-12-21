@@ -85,7 +85,7 @@ router.post(
       const user = await User.findOne({
         _id: req.user._id,
         school: req.user.school,
-        role: "school_admin",
+        role: { $in: ["school_admin", "school_super_admin"] },
       }).select("firstName lastName email phone role school");
       if (!user) return res.status(404).send("Administrator account not found.");
 
