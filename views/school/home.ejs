@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= school.name %> — Eduvera</title>
+  <meta name="description" content="Welcome to <%= school.name %>. Access the school's student, parent, staff and administration portals.">
+  <link rel="icon" type="image/jpeg" href="/assets/images/logo.jpg">
+  <link rel="stylesheet" href="/css/auth.css">
+  <style>
+    .school-home { min-height: 100vh; padding: 48px 20px; display: grid; place-items: center; background: #080d19; color: #f7f9ff; }
+    .school-home-card { width: min(760px, 100%); padding: clamp(28px, 6vw, 56px); border: 1px solid rgba(255,255,255,.12); border-radius: 24px; background: rgba(17,26,44,.88); box-shadow: 0 28px 90px rgba(0,0,0,.3); }
+    .school-home-brand { color: #9fb3d9; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+    .school-home h1 { margin: 14px 0; font-size: clamp(36px, 7vw, 58px); line-height: 1.03; }
+    .school-home p { color: #b9c6dc; line-height: 1.7; }
+    .school-home-actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 12px; margin-top: 30px; }
+    .school-home-actions a { display: block; padding: 15px 18px; border: 1px solid rgba(255,255,255,.15); border-radius: 13px; color: #fff; text-decoration: none; font-weight: 650; background: rgba(255,255,255,.045); }
+    .school-home-actions a:hover { border-color: #6e9cff; background: rgba(65,117,220,.15); }
+    .school-home-footer { margin-top: 34px; font-size: 12px; color: #8d9bb2; }
+  </style>
+</head>
+<body>
+  <main class="school-home">
+    <section class="school-home-card">
+      <div class="school-home-brand">Powered by Eduvera</div>
+      <h1><%= school.portalSettings?.welcomeTitle || ("Welcome to " + school.name) %></h1>
+      <p><%= school.portalSettings?.welcomeMessage || "Your school's digital campus. Choose your portal to continue." %></p>
+      <div class="school-home-actions">
+        <a href="/login?portal=student">Student portal</a>
+        <a href="/login?portal=parent">Parent portal</a>
+        <a href="/login?portal=staff">Staff portal</a>
+        <a href="/login?portal=admin">School administration</a>
+      </div>
+      <div class="school-home-footer"><%= school.name %> · Secure school workspace</div>
+    </section>
+  </main>
+</body>
+</html>
