@@ -72,6 +72,14 @@ router.post("/roles/:userId", protect, requireRole("school_super_admin"), async 
       return res.status(409).send("Student and parent portal roles are managed through their linked school records and cannot be changed here.");
     }
 
+    if (
+      String(target._id) === String(req.user._id) &&
+      target.role === "school_super_admin" &&
+      nextRole !== "school_super_admin"
+    ) {
+      return res.status(409).send("You cannot remove your own School Super Admin role. Ask another authorised owner to make this change.");
+    }
+
     if (target.role === "school_super_admin" && nextRole !== "school_super_admin") {
       const ownerCount = await User.countDocuments({
         school: req.user.school,
@@ -85,16 +93,21 @@ router.post("/roles/:userId", protect, requireRole("school_super_admin"), async 
     }
 
     const previousRole = target.role;
-    target.role = nextRole;
-    await target.save();
-
-    await RoleChangeLog.create({
+    const auditEntry = await RoleChangeLog.create({
       school: req.user.school,
       changedBy: req.user._id,
       targetUser: target._id,
       previousRole,
       newRole: nextRole
     });
+
+    try {
+      target.role = nextRole;
+      await target.save();
+    } catch (saveError) {
+      await RoleChangeLog.deleteOne({ _id: auditEntry._id, school: req.user.school }).catch(() => {});
+      throw saveError;
+    }
 
     return res.redirect("/admin/roles?saved=1");
   } catch (error) {
