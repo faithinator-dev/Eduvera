@@ -5,7 +5,7 @@
 <header class="hr-header"><div><p class="eyebrow">PEOPLE OPERATIONS</p><h2>Staff & Human Resources</h2><p>Manage teaching and non-teaching employees and review leave requests.</p></div><span class="hr-pill"><%= staff.length %> employees</span></header>
 <% if (created) { %><div class="hr-alert success">Employee account created successfully.</div><% } %>
 <% if (decision === "approved" || decision === "rejected") { %><div class="hr-alert success">Leave request <%= decision %>.</div><% } %>
-<div class="hr-stats"><article><span>Total employees</span><strong><%= staff.length %></strong></article><article><span>Teaching staff</span><strong><%= staff.filter(p => p.role === "teacher").length %></strong></article><article><span>Non-teaching staff</span><strong><%= staff.filter(p => ["staff", "bursar", "librarian"].includes(p.role)).length %></strong></article><article><span>Pending leave</span><strong><%= pendingCount %></strong></article></div>
+<div class="hr-stats"><article><span>Total employees</span><strong><%= staff.length %></strong></article><article><span>Teaching staff</span><strong><%= staff.filter(p => ["teacher", "sub_teacher"].includes(p.role)).length %></strong></article><article><span>Non-teaching staff</span><strong><%= staff.filter(p => ["staff", "bursar", "librarian"].includes(p.role)).length %></strong></article><article><span>Pending leave</span><strong><%= pendingCount %></strong></article></div>
 <section class="hr-panel"><div class="hr-panel-head"><div><h3>Add non-teaching employee</h3><p>For administrative, finance, library, transport, security, maintenance and other school roles.</p></div></div>
 <form action="/admin/hr/staff" method="POST" class="hr-form">
 <div class="hr-grid">
