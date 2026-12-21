@@ -40,8 +40,17 @@ const roleCanAccess = (userRole, allowedRoles, requestPath = "") => {
     return true;
   }
 
-  // Keep the existing shared staff workspace available to specialist staff roles.
-  if (allowedRoles.includes("staff") && STAFF_ROLES.includes(userRole)) {
+  // Preserve the legacy staff dashboard only for legacy staff accounts.
+  if (allowedRoles.includes("staff") && userRole === "staff") {
+    return true;
+  }
+
+  // All employee categories can use their own leave and payslip pages.
+  if (
+    allowedRoles.includes("staff") &&
+    STAFF_ROLES.includes(userRole) &&
+    /^\\/(staff|teacher)\\/(leave|payslips)(?:\\/|$)/.test(requestPath)
+  ) {
     return true;
   }
 
