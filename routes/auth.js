@@ -472,9 +472,11 @@ router.post("/login", loginRateLimit, async (req, res) => {
 
     const passwordMatch = await user.comparePassword(password);
 
-    if (!passwordMatch) {
+    if (!passwordMatch || (portal && !PORTAL_ROLES[portal].includes(user.role))) {
       return res.status(401).render("auth/login", {
-        title: "Sign In — Eduvera",
+        title: "Sign In — " + (req.school?.name || "Eduvera"),
+        school: req.school || null,
+        portal,
         error: LOGIN_FAILURE_MESSAGE,
       });
     }
