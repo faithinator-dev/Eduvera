@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const payrollEntrySchema = new mongoose.Schema({
   user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   employeeName: { type: String, required: true },
-  role: { type: String, enum: ["teacher", "staff"], required: true },
+  role: { type: String, enum: ["teacher", "sub_teacher", "bursar", "librarian", "staff"], required: true },
   employeeId: { type: String, default: "" },
   department: { type: String, default: "" },
   designation: { type: String, default: "" },
