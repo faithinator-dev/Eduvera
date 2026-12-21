@@ -49,7 +49,7 @@ const roleCanAccess = (userRole, allowedRoles, requestPath = "") => {
   if (
     allowedRoles.includes("staff") &&
     STAFF_ROLES.includes(userRole) &&
-    /^\\/(staff|teacher)\\/(leave|payslips)(?:\\/|$)/.test(requestPath)
+    /^\/(staff|teacher)\/(leave|payslips)(?:\/|$)/.test(requestPath)
   ) {
     return true;
   }
