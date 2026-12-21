@@ -54,7 +54,7 @@ Bursars are granted access to the existing finance area only. Librarians are gra
 Each school has:
 
 - `portalSettings.homepageMode = "website"`: render the school homepage at `/`.
-- `portalSettings.homepageMode = "portal-only"`: redirect `/` to `/login`.
+- `portalSettings.homepageMode = "portal-only"`: skip the public homepage and redirect `/` to `/student-portal`, which sends unauthenticated visitors to the student login.
 
 The registration form allows a school to choose the subdomain and homepage mode. An authorised School Super Admin can later change the subdomain and update homepage mode, welcome title and message under School Settings. A previous generated school slug remains a hostname fallback for older records. The school homepage links to role-specific login choices.
 
