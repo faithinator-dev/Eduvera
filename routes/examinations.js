@@ -185,7 +185,7 @@ const renderMarkSheet = async (req, res, exam, examSubject, options = {}) => {
     results,
     resultMap,
     canEdit: exam.status === "open" &&
-      (req.user.role === "school_admin" || req.user.isActive) &&
+      (((req.user.role === "school_admin" || req.user.role === "school_super_admin") || req.user.role === "school_super_admin") || req.user.isActive) &&
       !["pending", "approved"].includes(examSubject.senateResultsStatus || "not_submitted"),
     canSubmitResults,
     hasCompleteMarks,
