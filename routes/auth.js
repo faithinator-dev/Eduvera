@@ -253,7 +253,10 @@ router.post("/register-school", registrationRateLimit, async (req, res) => {
       slug = `school-${Date.now()}`;
     }
 
-    const subdomain = requestedSubdomain || slug;
+    const generatedSubdomain = slug
+      .slice(0, 63)
+      .replace(/-+$/g, "") || "school-" + Date.now();
+    const subdomain = requestedSubdomain || generatedSubdomain;
     if (
       !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(subdomain) ||
       RESERVED_SUBDOMAINS.has(subdomain)
