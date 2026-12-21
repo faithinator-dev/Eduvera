@@ -428,8 +428,9 @@ router.post("/login", loginRateLimit, async (req, res) => {
 
     if (!email || !password) {
       return res.status(400).render("auth/login", {
-        title: "Sign In — Eduvera",
-
+        title: "Sign In — " + (req.school?.name || "Eduvera"),
+        school: req.school || null,
+        portal,
         error: "Email and password are required.",
       });
     }
@@ -458,14 +459,18 @@ router.post("/login", loginRateLimit, async (req, res) => {
 
     if (!user) {
       return res.status(401).render("auth/login", {
-        title: "Sign In — Eduvera",
+        title: "Sign In — " + (req.school?.name || "Eduvera"),
+        school: req.school || null,
+        portal,
         error: LOGIN_FAILURE_MESSAGE,
       });
     }
 
     if (!user.isActive) {
       return res.status(401).render("auth/login", {
-        title: "Sign In — Eduvera",
+        title: "Sign In — " + (req.school?.name || "Eduvera"),
+        school: req.school || null,
+        portal,
         error: LOGIN_FAILURE_MESSAGE,
       });
     }
