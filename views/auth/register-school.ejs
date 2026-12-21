@@ -80,6 +80,26 @@
 
 
                 <label>
+                    School web address (subdomain)
+                    <input
+                        type="text"
+                        name="subdomain"
+                        placeholder="example-school"
+                        pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                        maxlength="63"
+                    >
+                    <small>Your school will use this address: example-school.eduvera.com. Leave blank to generate one from the school name.</small>
+                </label>
+
+                <label>
+                    School homepage
+                    <select name="homepageMode">
+                        <option value="website">Show a public school homepage</option>
+                        <option value="portal-only">Open directly to the school login</option>
+                    </select>
+                </label>
+
+                <label>
                     School email
 
                     <input
