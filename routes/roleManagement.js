@@ -1,0 +1,76 @@
+const express = require("express");
+const mongoose = require("mongoose");
+
+const User = require("../models/User");
+const { SCHOOL_ROLES, ROLE_LABELS } = require("../config/roles");
+const { protect, requireRole } = require("../middleware/auth");
+
+const router = express.Router();
+
+const loadSchoolUsers = async (schoolId) =>
+  User.find({ school: schoolId })
+    .select("firstName lastName email role isActive createdAt")
+    .sort({ role: 1, firstName: 1, lastName: 1 })
+    .lean();
+
+router.get("/roles", protect, requireRole("school_super_admin"), async (req, res) => {
+  try {
+    const users = await loadSchoolUsers(req.user.school);
+    return res.render("admin/role-management", {
+      title: "Role Management — Eduvera",
+      user: req.user,
+      school: req.school || res.locals.school || null,
+      users,
+      roles: SCHOOL_ROLES,
+      roleLabels: ROLE_LABELS,
+      error: null,
+      saved: req.query.saved === "1"
+    });
+  } catch (error) {
+    console.error("ROLE MANAGEMENT LOAD ERROR:", error?.name || "Error");
+    return res.status(500).send("Unable to load school role management.");
+  }
+});
+
+router.post("/roles/:userId", protect, requireRole("school_super_admin"), async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.userId)) {
+      return res.status(404).send("School user not found.");
+    }
+
+    const nextRole = String(req.body.role || "").trim();
+    if (!SCHOOL_ROLES.includes(nextRole)) {
+      return res.status(400).send("Choose a valid school role.");
+    }
+
+    const target = await User.findOne({
+      _id: req.params.userId,
+      school: req.user.school
+    }).select("firstName lastName email role isActive");
+
+    if (!target) return res.status(404).send("School user not found.");
+
+    if (target.role === "school_super_admin" && nextRole !== "school_super_admin") {
+      const ownerCount = await User.countDocuments({
+        school: req.user.school,
+        role: "school_super_admin",
+        isActive: true
+      });
+
+      if (ownerCount <= 1) {
+        return res.status(409).send("A school must have at least one active Super Admin. Assign another owner before changing this role.");
+      }
+    }
+
+    target.role = nextRole;
+    await target.save();
+
+    return res.redirect("/admin/roles?saved=1");
+  } catch (error) {
+    console.error("ROLE MANAGEMENT UPDATE ERROR:", error?.name || "Error");
+    if (error.code === 11000) return res.status(409).send("This role change conflicts with an existing account.");
+    return res.status(500).send("Unable to update this user's role.");
+  }
+});
+
+module.exports = router;
