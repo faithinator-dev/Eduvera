@@ -53,6 +53,8 @@ const siteRoutes = require("./routes/site");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
 let httpServer;
 let shuttingDown = false;
 
@@ -62,13 +64,10 @@ app.use(securityHeaders());
 app.use(express.json({ verify: (req, res, buffer) => { req.rawBody = Buffer.from(buffer); } }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(tenantContext());
 app.use(express.static(path.join(__dirname, "public")));
+app.use(tenantContext());
 app.get("/favicon.ico", (req, res) => res.redirect(302, "/assets/images/logo.jpg"));
 app.use(csrfProtection());
-
-app.set("view engine", "ejs");
-app.set("views", path.join(__dirname, "views"));
 
 app.get("/", (req, res) => {
   if (req.school) {
