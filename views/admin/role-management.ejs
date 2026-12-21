@@ -41,14 +41,18 @@
                   </td>
                   <td><%= roleLabels[person.role] || person.role %></td>
                   <td>
-                    <form class="role-form" action="/admin/roles/<%= person._id %>" method="POST">
-                      <select name="role" aria-label="Role for <%= person.firstName %> <%= person.lastName %>">
-                        <% roles.forEach((role) => { %>
-                          <option value="<%= role %>" <%= person.role === role ? "selected" : "" %>><%= roleLabels[role] || role %></option>
-                        <% }) %>
-                      </select>
-                      <button type="submit">Save</button>
-                    </form>
+                    <% if (person.role === "student" || person.role === "parent") { %>
+                      <span class="role-status">Managed through the linked student / parent record</span>
+                    <% } else { %>
+                      <form class="role-form" action="/admin/roles/<%= person._id %>" method="POST">
+                        <select name="role" aria-label="Role for <%= person.firstName %> <%= person.lastName %>">
+                          <% roles.filter((role) => role !== "student" && role !== "parent").forEach((role) => { %>
+                            <option value="<%= role %>" <%= person.role === role ? "selected" : "" %>><%= roleLabels[role] || role %></option>
+                          <% }) %>
+                        </select>
+                        <button type="submit">Save</button>
+                      </form>
+                    <% } %>
                   </td>
                 </tr>
               <% }) %>
