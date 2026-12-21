@@ -6,8 +6,7 @@ const SCHOOL_ROLES = [
   "bursar",
   "librarian",
   "student",
-  "parent",
-  "staff"
+  "parent"
 ];
 
 const ROLE_LABELS = {
