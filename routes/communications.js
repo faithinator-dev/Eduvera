@@ -137,7 +137,7 @@ const announcementRecipientIds = async (announcement) => {
   if (roles.includes("school_admin")) {
     const admins = await User.find({
       school: announcement.school,
-      role: "school_admin",
+      role: { $in: ["school_admin", "school_super_admin"] },
       isActive: true,
     }).select("_id").lean();
     candidateIds.push(...admins.map((item) => item._id));
