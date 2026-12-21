@@ -5,22 +5,30 @@ const RESERVED_SUBDOMAINS = new Set([
   "mail", "status", "docs", "cdn", "assets", "static"
 ]);
 
-const cleanHost = (value) =>
-  String(value || "")
-    .split(",")[0]
+const cleanHost = (value) => {
+  const host = String(value || "").split(",")[0].trim().toLowerCase();
+  return host.split(":")[0];
+};
+
+const normalizeBaseDomain = (value) =>
+  String(value || "eduvera.com")
     .trim()
     .toLowerCase()
-    .replace(/:\\d+$/, "");
+    .replace("https://", "")
+    .replace("http://", "")
+    .split("/")[0]
+    .split(":")[0];
+
+const isIpv4Address = (hostname) => {
+  const parts = hostname.split(".");
+  return parts.length === 4 && parts.every((part) => /^[0-9]{1,3}$/.test(part));
+};
 
 const parseTenantHost = (host, env = process.env) => {
   const hostname = cleanHost(host);
-  const baseDomain = String(env.APP_BASE_DOMAIN || "eduvera.com")
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\\/\\//, "")
-    .replace(/\\/$/, "");
+  const baseDomain = normalizeBaseDomain(env.APP_BASE_DOMAIN);
 
-  if (!hostname || hostname === "localhost" || /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(hostname)) {
+  if (!hostname || hostname === "localhost" || isIpv4Address(hostname)) {
     return { isTenantHost: false, subdomain: null };
   }
 
@@ -94,6 +102,7 @@ const tenantContext = (options = {}) => async (req, res, next) => {
 
 module.exports = {
   RESERVED_SUBDOMAINS,
+  normalizeBaseDomain,
   parseTenantHost,
   tenantContext
 };
