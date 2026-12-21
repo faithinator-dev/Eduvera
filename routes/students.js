@@ -578,13 +578,13 @@ router.post(
         }
       }
 
-      const existingUser = await User.findOne({ email }).select("+password");
-      if (existingUser && (
-        existingUser.school.toString() !== req.user.school.toString() ||
-        existingUser.role !== type
-      )) {
+      const existingUser = await User.findOne({
+        school: req.user.school,
+        email
+      }).select("+password");
+      if (existingUser && existingUser.role !== type) {
         return res.status(409).send(
-          "This email is already associated with another Eduvera account. Use a different email address or ask the account owner to contact the school.",
+          "This email is already associated with a different account type in your school. Use a different email address or review the existing account.",
         );
       }
 
