@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="icon" type="image/jpeg" href="/assets/images/logo.jpg">
+  <style>
+    .subteacher-page{max-width:1000px;margin:0 auto;padding:28px}.subteacher-panel{background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-radius:15px;padding:20px;margin-top:18px}
+    .subteacher-list{display:grid;gap:10px}.subteacher-item{display:flex;justify-content:space-between;gap:16px;padding:14px;border:1px solid var(--border,#e5e7eb);border-radius:10px}
+    .subteacher-muted{color:var(--muted,#718096);font-size:13px;line-height:1.6}
+  </style>
+</head>
+<body>
+  <main class="subteacher-page">
+    <p class="subteacher-muted">EDUVERA · <%= school?.name || "School workspace" %></p>
+    <h1>Sub-teacher workspace</h1>
+    <p class="subteacher-muted">This account is limited to teaching assignments made for you by the school. You cannot access school-wide administration or another teacher's records.</p>
+    <section class="subteacher-panel">
+      <h2>Your assigned classes and subjects</h2>
+      <% if (!assignments.length) { %>
+        <p class="subteacher-muted">No active class or subject assignments have been made yet. Contact your school administrator to receive your assignments.</p>
+      <% } else { %>
+        <div class="subteacher-list">
+          <% assignments.forEach((item) => { %>
+            <article class="subteacher-item">
+              <div><strong><%= item.class?.name || "Class" %><%= item.class?.section ? " " + item.class.section : "" %></strong><div class="subteacher-muted"><%= item.subject?.name || "Subject" %></div></div>
+              <span class="subteacher-muted"><%= item.class?.academicSession || "" %></span>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+      <form action="/logout" method="POST"><button type="submit">Sign out</button></form>
+    </section>
+  </main>
+</body>
+</html>
