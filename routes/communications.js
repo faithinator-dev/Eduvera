@@ -18,6 +18,7 @@ const router = express.Router();
 
 const ROLE_PATHS = {
   school_admin: "/admin",
+  school_super_admin: "/admin",
   teacher: "/teacher",
   student: "/student",
   parent: "/parent",
@@ -490,7 +491,7 @@ const resolveNewThreadRecipient = async (req) => {
   const role = req.user.role;
   const body = req.body;
 
-  if (role === "school_admin") {
+  if (role === "school_admin" || role === "school_super_admin") {
     if (!isId(body.recipientUserId)) {
       throw Object.assign(new Error("Choose a recipient in your school."), { statusCode: 400 });
     }
