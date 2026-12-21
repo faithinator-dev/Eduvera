@@ -35,7 +35,7 @@ const loadSchool = async (req, res, next) => {
 const getTeachers = (schoolId) =>
   User.find({
     school: schoolId,
-    role: "teacher",
+    role: { $in: ["teacher", "sub_teacher"] },
     isActive: true,
   })
     .select("firstName lastName email")
@@ -517,7 +517,7 @@ router.post(
         const teacher = await User.findOne({
           _id: req.body.teacherId,
           school: req.user.school,
-          role: "teacher",
+          role: { $in: ["teacher", "sub_teacher"] },
           isActive: true,
         });
 
@@ -582,7 +582,7 @@ router.post(
         const teacher = await User.findOne({
           _id: req.body.teacherId,
           school: req.user.school,
-          role: "teacher",
+          role: { $in: ["teacher", "sub_teacher"] },
           isActive: true,
         });
 

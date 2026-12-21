@@ -21,11 +21,19 @@
     <div class="school-mini-info">
       <strong> <%= school.name %> </strong>
 
-      <span> School Admin </span>
+      <span><%= user.role === "school_super_admin" ? "Proprietor / Board" : "School Admin" %></span>
     </div>
   </div>
 
   <nav class="sidebar-nav">
+    <% if (user.role === "bursar") { %>
+      <p class="nav-label">FINANCE</p>
+      <a href="/admin/finance" class="nav-item"><span class="nav-icon">₦</span><span>Fees & Finance</span></a>
+    <% } else if (user.role === "librarian") { %>
+      <p class="nav-label">LIBRARY</p>
+      <a href="/admin/library" class="nav-item"><span class="nav-icon">▤</span><span>Physical Library</span></a>
+      <a href="/admin/library/digital" class="nav-item"><span class="nav-icon">▧</span><span>Digital Library</span></a>
+    <% } else { %>
     <p class="nav-label">OVERVIEW</p>
 
     <a
@@ -207,6 +215,14 @@
       <span>Fees & Finance</span>
     </a>
 
+    <% if (user.role === "school_super_admin") { %>
+      <p class="nav-label">SCHOOL GOVERNANCE</p>
+      <a href="/admin/roles" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'roles' ? 'active' : '' %>">
+        <span class="nav-icon">♙</span>
+        <span>Role Management</span>
+      </a>
+    <% } %>
+
     <p class="nav-label">SYSTEM</p>
 
     <a
@@ -216,6 +232,7 @@
       <span class="nav-icon">₦</span>
       <span>Subscription & Billing</span>
     </a>
+    <% } %>
   </nav>
 
   <div class="sidebar-bottom">

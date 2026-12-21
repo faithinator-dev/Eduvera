@@ -89,7 +89,7 @@ const getAccessibleClass = async (req, classId) => {
 
   if (!classDoc) return null;
 
-  if (req.user.role === "school_admin") return classDoc;
+  if (req.user.role === "school_admin" || req.user.role === "school_super_admin") return classDoc;
 
   if (req.user.role !== "teacher") return null;
 

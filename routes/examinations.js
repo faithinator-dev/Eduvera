@@ -185,7 +185,13 @@ const renderMarkSheet = async (req, res, exam, examSubject, options = {}) => {
     results,
     resultMap,
     canEdit: exam.status === "open" &&
-      (req.user.role === "school_admin" || req.user.isActive) &&
+      (
+        req.user.role === "school_admin" ||
+        req.user.role === "school_super_admin" ||
+        (req.user.role === "teacher" &&
+          examSubject.teacher &&
+          String(examSubject.teacher._id || examSubject.teacher) === req.user._id.toString())
+      ) &&
       !["pending", "approved"].includes(examSubject.senateResultsStatus || "not_submitted"),
     canSubmitResults,
     hasCompleteMarks,
@@ -213,6 +219,7 @@ const getScorePayload = (value) => {
 
 const canManageExamSubject = (req, examSubject) =>
   req.user.role === "school_admin" ||
+  req.user.role === "school_super_admin" ||
   (req.user.role === "teacher" &&
     examSubject.teacher &&
     String(examSubject.teacher._id || examSubject.teacher) === req.user._id.toString());

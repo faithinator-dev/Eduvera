@@ -59,7 +59,7 @@ const buildReport = async (schoolId, fromKey, toKey, selectedSession) => {
     Student.countDocuments({ school: schoolId, status: "active", ...(selectedSession ? { academicSession: selectedSession } : {}) }),
     ClassModel.countDocuments({ school: schoolId, status: "active", ...(selectedSession ? { academicSession: selectedSession } : {}) }),
     User.countDocuments({ school: schoolId, role: "teacher", isActive: true }),
-    User.countDocuments({ school: schoolId, role: "staff", isActive: true }),
+    User.countDocuments({ school: schoolId, role: { $in: ["staff", "sub_teacher", "bursar", "librarian"] }, isActive: true }),
     AcademicSession.find({ school: schoolId }).select("name").sort({ name: -1 }).lean(),
     AttendanceRecord.aggregate([
       { $match: { school: schoolObjectId, date: dateRange, ...(selectedSession ? { academicSession: selectedSession } : {}) } },

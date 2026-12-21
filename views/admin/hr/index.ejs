@@ -3,15 +3,15 @@
 <body><div class="dashboard-layout"><%- include("../partials/sidebar", { user, school, activePage: "hr" }) %><main class="main-content"><%- include("../partials/topbar", { user, pageTitle: "Staff & HR" }) %>
 <section class="dashboard-content hr-content">
 <header class="hr-header"><div><p class="eyebrow">PEOPLE OPERATIONS</p><h2>Staff & Human Resources</h2><p>Manage teaching and non-teaching employees and review leave requests.</p></div><span class="hr-pill"><%= staff.length %> employees</span></header>
-<% if (created) { %><div class="hr-alert success">Non-teaching staff account created successfully.</div><% } %>
+<% if (created) { %><div class="hr-alert success">Employee account created successfully.</div><% } %>
 <% if (decision === "approved" || decision === "rejected") { %><div class="hr-alert success">Leave request <%= decision %>.</div><% } %>
-<div class="hr-stats"><article><span>Total employees</span><strong><%= staff.length %></strong></article><article><span>Teaching staff</span><strong><%= staff.filter(p => p.role === "teacher").length %></strong></article><article><span>Non-teaching staff</span><strong><%= staff.filter(p => p.role === "staff").length %></strong></article><article><span>Pending leave</span><strong><%= pendingCount %></strong></article></div>
+<div class="hr-stats"><article><span>Total employees</span><strong><%= staff.length %></strong></article><article><span>Teaching staff</span><strong><%= staff.filter(p => p.role === "teacher").length %></strong></article><article><span>Non-teaching staff</span><strong><%= staff.filter(p => ["staff", "bursar", "librarian"].includes(p.role)).length %></strong></article><article><span>Pending leave</span><strong><%= pendingCount %></strong></article></div>
 <section class="hr-panel"><div class="hr-panel-head"><div><h3>Add non-teaching employee</h3><p>For administrative, finance, library, transport, security, maintenance and other school roles.</p></div></div>
 <form action="/admin/hr/staff" method="POST" class="hr-form">
 <div class="hr-grid">
 <label>First name *<input name="firstName" required maxlength="60"></label><label>Last name *<input name="lastName" required maxlength="60"></label>
 <label>Email *<input type="email" name="email" required></label><label>Phone<input name="phone" type="tel"></label>
-<label>Staff ID<input name="employeeId" maxlength="30" placeholder="e.g. STF-001"></label><label>Department *<input name="department" required maxlength="80" placeholder="Administration"></label>
+<label>Staff ID<input name="employeeId" maxlength="30" placeholder="e.g. STF-001"></label><label>Employee role *<select name="role" required><option value="staff">Other staff</option><option value="sub_teacher">Sub-teacher</option><option value="bursar">Bursar</option><option value="librarian">Librarian</option></select></label><label>Department *<input name="department" required maxlength="80" placeholder="Administration"></label>
 <label>Designation *<input name="designation" required maxlength="80" placeholder="Bursar"></label><label>Employment type<select name="employmentType"><option value="full_time">Full-time</option><option value="part_time">Part-time</option><option value="contract">Contract</option></select></label>
 <label>Hire date<input type="date" name="hireDate"></label><label>Contract end date<input type="date" name="contractEndDate"></label>
 <label class="wide">Initial password *<input type="password" name="password" minlength="8" required autocomplete="new-password"><small>At least 8 characters. The employee should change it after signing in.</small></label>

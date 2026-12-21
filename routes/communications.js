@@ -18,6 +18,7 @@ const router = express.Router();
 
 const ROLE_PATHS = {
   school_admin: "/admin",
+  school_super_admin: "/admin",
   teacher: "/teacher",
   student: "/student",
   parent: "/parent",
@@ -137,7 +138,7 @@ const announcementRecipientIds = async (announcement) => {
   if (roles.includes("school_admin")) {
     const admins = await User.find({
       school: announcement.school,
-      role: "school_admin",
+      role: { $in: ["school_admin", "school_super_admin"] },
       isActive: true,
     }).select("_id").lean();
     candidateIds.push(...admins.map((item) => item._id));
@@ -241,7 +242,7 @@ const createThreadMessage = async ({
 const getContactOptions = async (req) => {
   const role = req.user.role;
 
-  if (role === "school_admin") {
+  if (role === "school_admin" || role === "school_super_admin") {
     const users = await User.find({
       school: req.user.school,
       _id: { $ne: req.user._id },
@@ -490,7 +491,7 @@ const resolveNewThreadRecipient = async (req) => {
   const role = req.user.role;
   const body = req.body;
 
-  if (role === "school_admin") {
+  if (role === "school_admin" || role === "school_super_admin") {
     if (!isId(body.recipientUserId)) {
       throw Object.assign(new Error("Choose a recipient in your school."), { statusCode: 400 });
     }

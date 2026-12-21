@@ -72,9 +72,10 @@ router.post(
         return renderError("One or more profile fields are too long.");
       }
 
-      // Login resolves accounts by email across the platform, so profile
-      // email addresses must remain globally unique as well.
+      // The login flow scopes users by the resolved school subdomain.
+      // Email addresses therefore only need to be unique inside each school.
       const duplicate = await User.findOne({
+        school: req.user.school,
         email,
         _id: { $ne: req.user._id },
       }).select("_id");
@@ -85,7 +86,7 @@ router.post(
       const user = await User.findOne({
         _id: req.user._id,
         school: req.user.school,
-        role: "school_admin",
+        role: { $in: ["school_admin", "school_super_admin"] },
       }).select("firstName lastName email phone role school");
       if (!user) return res.status(404).send("Administrator account not found.");
 
