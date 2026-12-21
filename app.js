@@ -62,6 +62,7 @@ app.use(securityHeaders());
 app.use(express.json({ verify: (req, res, buffer) => { req.rawBody = Buffer.from(buffer); } }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use(tenantContext());
 app.use(express.static(path.join(__dirname, "public")));
 app.get("/favicon.ico", (req, res) => res.redirect(302, "/assets/images/logo.jpg"));
 app.use(csrfProtection());
