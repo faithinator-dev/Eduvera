@@ -1,8 +1,10 @@
 const School = require("../models/School");
 
 const RESERVED_SUBDOMAINS = new Set([
-  "www", "api", "admin", "platform", "billing", "support",
-  "mail", "status", "docs", "cdn", "assets", "static"
+  "www", "api", "admin", "platform", "superadmin", "console",
+  "billing", "support", "help", "mail", "status", "docs", "cdn",
+  "assets", "static", "app", "portal", "login", "register", "auth",
+  "student", "teacher", "parent", "staff", "student-portal", "parent-portal"
 ]);
 
 const cleanHost = (value) => {
