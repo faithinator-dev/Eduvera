@@ -54,6 +54,14 @@ router.post("/roles/:userId", protect, requireRole("school_super_admin"), async 
 
     if (!target) return res.status(404).send("School user not found.");
 
+    if (
+      (target.role === "student" || target.role === "parent" ||
+       nextRole === "student" || nextRole === "parent") &&
+      target.role !== nextRole
+    ) {
+      return res.status(409).send("Student and parent portal roles are managed through their linked school records and cannot be changed here.");
+    }
+
     if (target.role === "school_super_admin" && nextRole !== "school_super_admin") {
       const ownerCount = await User.countDocuments({
         school: req.user.school,
