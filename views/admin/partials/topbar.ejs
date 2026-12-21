@@ -4,12 +4,13 @@
             ☰
         </button>
         <div class="page-heading">
-            <span>Administration</span>
+            <span><%= user.role === "bursar" ? "Finance workspace" : user.role === "librarian" ? "Library workspace" : "Administration" %></span>
             <h1><%= typeof pageTitle !== "undefined" ? pageTitle : "Dashboard" %></h1>
         </div>
     </div>
 
     <div class="topbar-right">
+        <% if (user.role === "school_admin" || user.role === "school_super_admin") { %>
         <a class="icon-button notification-link"
            href="/admin/communications"
            aria-label="Open notifications and messages"
@@ -20,6 +21,7 @@
                       stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
         </a>
+        <% } %>
 
         <div class="topbar-divider"></div>
 
@@ -30,7 +32,7 @@
                 </span>
                 <span class="admin-info">
                     <strong><%= user.firstName %> <%= user.lastName %></strong>
-                    <span><%= user.role === "school_super_admin" ? "Proprietor / Board" : "School Admin" %></span>
+                    <span><%= user.role === "school_super_admin" ? "Proprietor / Board" : user.role === "school_admin" ? "School Admin" : user.role === "bursar" ? "Bursar" : user.role === "librarian" ? "Librarian" : "School Staff" %></span>
                 </span>
                 <span class="profile-arrow" aria-hidden="true">▾</span>
             </summary>
@@ -39,9 +41,10 @@
                 <div class="profile-dropdown-heading">
                     <strong><%= user.firstName %> <%= user.lastName %></strong>
                     <span><%= user.email %></span>
-                    <small><%= user.role === "school_super_admin" ? "School proprietor / board" : "School administrator" %></small>
+                    <small><%= user.role === "school_super_admin" ? "School proprietor / board" : user.role === "school_admin" ? "School administrator" : user.role === "bursar" ? "Finance staff" : user.role === "librarian" ? "Library staff" : "School employee" %></small>
                 </div>
 
+                <% if (user.role === "school_admin" || user.role === "school_super_admin") { %>
                 <a href="/admin/profile">
                     <span aria-hidden="true">◉</span>
                     My profile
@@ -66,6 +69,8 @@
                     <span aria-hidden="true">₦</span>
                     Subscription & billing
                 </a>
+
+                <% } %>
 
                 <form action="/logout" method="POST">
                     <button type="submit" class="profile-logout">
