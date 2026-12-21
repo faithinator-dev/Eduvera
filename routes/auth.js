@@ -284,6 +284,12 @@ router.post("/register-school", registrationRateLimit, async (req, res) => {
         {
           subdomain,
         },
+        {
+          slug: subdomain,
+        },
+        {
+          subdomain: slug,
+        },
       ],
     });
 
