@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="icon" type="image/jpeg" href="/assets/images/logo.jpg">
+  <style>
+    .role-page{padding:28px;max-width:1180px;margin:0 auto}.role-intro{margin-bottom:22px;color:var(--muted,#718096);line-height:1.6}
+    .role-card{background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;overflow:hidden}
+    .role-table{width:100%;border-collapse:collapse}.role-table th,.role-table td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--border,#e5e7eb);vertical-align:middle}
+    .role-table th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#718096)}
+    .role-person{font-weight:700}.role-email{font-size:12px;color:var(--muted,#718096);margin-top:4px}
+    .role-form{display:flex;gap:8px;align-items:center;min-width:250px}.role-form select{min-width:180px;padding:9px;border:1px solid var(--border,#d7dce5);border-radius:9px;background:var(--surface,#fff);color:inherit}
+    .role-form button{padding:9px 12px;border:0;border-radius:9px;background:#315fd5;color:white;font-weight:700;cursor:pointer}
+    .role-notice{padding:12px 14px;border-radius:10px;margin:12px 0 18px;background:#eaf8ef;color:#17643a}
+    .role-status{font-size:12px;color:var(--muted,#718096)}.role-note{padding:16px;color:var(--muted,#718096);font-size:13px;line-height:1.6}
+    @media(max-width:760px){.role-page{padding:16px}.role-card{overflow-x:auto}.role-table{min-width:760px}}
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout">
+    <%- include("partials/sidebar", { user, school }) %>
+    <main class="main-content">
+      <%- include("partials/topbar", { user, school, title: "Role Management" }) %>
+      <section class="role-page">
+        <h1>School role management</h1>
+        <p class="role-intro">Assign responsibilities within <strong><%= school?.name || "your school" %></strong>. Only school Super Admins can change roles. Changes take effect on the user's next request.</p>
+        <% if (saved) { %><div class="role-notice">The user's role has been updated.</div><% } %>
+        <div class="role-card">
+          <table class="role-table">
+            <thead><tr><th>Account</th><th>Current role</th><th>Assign role</th></tr></thead>
+            <tbody>
+              <% users.forEach((person) => { %>
+                <tr>
+                  <td>
+                    <div class="role-person"><%= person.firstName %> <%= person.lastName %></div>
+                    <div class="role-email"><%= person.email %></div>
+                    <div class="role-status"><%= person.isActive ? "Active account" : "Inactive account" %></div>
+                  </td>
+                  <td><%= roleLabels[person.role] || person.role %></td>
+                  <td>
+                    <form class="role-form" action="/admin/roles/<%= person._id %>" method="POST">
+                      <select name="role" aria-label="Role for <%= person.firstName %> <%= person.lastName %>">
+                        <% roles.forEach((role) => { %>
+                          <option value="<%= role %>" <%= person.role === role ? "selected" : "" %>><%= roleLabels[role] || role %></option>
+                        <% }) %>
+                      </select>
+                      <button type="submit">Save</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+          <div class="role-note">Keep at least one active School Super Admin account. Student and parent accounts are normally created from their respective school records; changing those account roles can affect portal access and linked records.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
