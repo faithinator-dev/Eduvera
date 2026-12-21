@@ -29,7 +29,17 @@
           <label>State<input name="state" value="<%= school.state || '' %>"></label>
           <label>Country<input name="country" value="<%= school.country || 'Nigeria' %>"></label>
           <label class="span-two">Address<textarea name="address" rows="2"><%= school.address || '' %></textarea></label>
-          <label>School portal address<input value="<%= (school.subdomain || school.slug) + '.eduvera.com' %>" readonly><small>Contact Eduvera support if your school's subdomain needs to change.</small></label>
+          <label>School portal address
+            <div class="operations-subdomain-field">
+              <% if (user.role === "school_super_admin") { %>
+                <input name="subdomain" value="<%= school.subdomain || school.slug %>" required pattern="[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?" maxlength="63" autocomplete="off">
+              <% } else { %>
+                <input value="<%= school.subdomain || school.slug %>" readonly>
+              <% } %>
+              <span>.eduvera.com</span>
+            </div>
+            <small><%= user.role === "school_super_admin" ? "The proprietor / board can change this address. The wildcard domain must be configured by Eduvera." : "Only a school proprietor or board Super Admin can change this address." %></small>
+          </label>
           <label>Homepage mode<select name="homepageMode"><option value="website" <%= (school.portalSettings?.homepageMode || "website") === "website" ? "selected" : "" %>>Show school website homepage</option><option value="portal-only" <%= school.portalSettings?.homepageMode === "portal-only" ? "selected" : "" %>>Redirect directly to school login</option></select></label>
           <label class="span-two">Homepage title<input name="welcomeTitle" maxlength="120" value="<%= school.portalSettings?.welcomeTitle || '' %>" placeholder="Welcome to our school"></label>
           <label class="span-two">Homepage welcome message<textarea name="welcomeMessage" maxlength="500" rows="3" placeholder="A short introduction for your school community"><%= school.portalSettings?.welcomeMessage || '' %></textarea></label>
