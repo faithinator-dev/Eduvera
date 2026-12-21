@@ -247,16 +247,15 @@ router.post(
         });
       }
 
-      // Login currently looks users up by email, so prevent cross-school
-      // email collisions as well as duplicates within this school.
-      const existingAccount = await User.findOne({ email }).select("_id school");
+      // Email addresses are unique within a school because login is tenant-scoped.
+      const existingAccount = await User.findOne({ school: req.user.school, email }).select("_id");
 
       if (existingAccount) {
         return renderTeacherForm(res, 409, {
           user: req.user,
           school: req.school,
           formData,
-          error: "This email already belongs to an Eduvera account. Use a different email address.",
+          error: "This email already belongs to an account in your school. Use a different email address.",
         });
       }
 
@@ -523,7 +522,7 @@ router.post(
           school: req.school,
           teacher: { ...teacher.toObject(), ...req.body },
           profile: { ...(profile || {}), ...profileFields },
-          error: "This email already belongs to another Eduvera account.",
+          error: "This email already belongs to another account in your school.",
         });
       }
 
