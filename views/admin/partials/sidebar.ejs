@@ -21,7 +21,7 @@
     <div class="school-mini-info">
       <strong> <%= school.name %> </strong>
 
-      <span> School Admin </span>
+      <span><%= user.role === "school_super_admin" ? "Proprietor / Board" : "School Admin" %></span>
     </div>
   </div>
 
@@ -206,6 +206,14 @@
       <span class="nav-icon">₦</span>
       <span>Fees & Finance</span>
     </a>
+
+    <% if (user.role === "school_super_admin") { %>
+      <p class="nav-label">SCHOOL GOVERNANCE</p>
+      <a href="/admin/roles" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'roles' ? 'active' : '' %>">
+        <span class="nav-icon">♙</span>
+        <span>Role Management</span>
+      </a>
+    <% } %>
 
     <p class="nav-label">SYSTEM</p>
 
