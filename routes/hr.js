@@ -79,7 +79,7 @@ router.post("/admin/hr/staff", protect, requireRole("school_admin"), loadSchool,
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).send("Enter a valid email address.");
     if ((hireDate && Number.isNaN(hireDate.getTime())) || (contractEndDate && Number.isNaN(contractEndDate.getTime()))) return res.status(400).send("Enter valid employment dates.");
     if (hireDate && contractEndDate && contractEndDate < hireDate) return res.status(400).send("Contract end date cannot be before the hire date.");
-    if (await User.findOne({ email }).select("_id")) return res.status(409).send("This email already belongs to an Eduvera account.");
+    if (await User.findOne({ school: req.user.school, email }).select("_id")) return res.status(409).send("This email is already used by an account in your school.");
     if (employeeId && await StaffProfile.findOne({ school: req.user.school, employeeId }).select("_id")) return res.status(409).send("This staff ID is already in use.");
 
     createdUser = await User.create({ school: req.user.school, firstName, lastName, email, phone, password, role: "staff", isActive: true });
