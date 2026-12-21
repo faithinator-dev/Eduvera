@@ -72,7 +72,7 @@ app.use(csrfProtection());
 app.get("/", (req, res) => {
   if (req.school) {
     if (req.school.portalSettings?.homepageMode === "portal-only") {
-      return res.redirect("/login");
+      return res.redirect("/student-portal");
     }
 
     return res.render("school/home", {
