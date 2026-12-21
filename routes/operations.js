@@ -13,6 +13,7 @@ const TransportBus = require("../models/TransportBus");
 const TransportRoute = require("../models/TransportRoute");
 const TransportAllocation = require("../models/TransportAllocation");
 const { protect, requireRole } = require("../middleware/auth");
+const { RESERVED_SUBDOMAINS } = require("../middleware/tenant");
 
 const router = express.Router();
 const clean = (value) => String(value ?? "").trim();
@@ -66,6 +67,31 @@ router.post("/operations/settings", protect, requireRole("school_admin"), loadSc
   try {
     const { name, email, phone, address, state, country, schoolDays } = req.body;
     if (!clean(name) || !clean(email)) return fail(res, "School name and email are required.");
+
+    const currentSubdomain = String(req.school.subdomain || req.school.slug || "").toLowerCase();
+    const requestedSubdomain = clean(req.body.subdomain).toLowerCase();
+
+    if (requestedSubdomain && requestedSubdomain !== currentSubdomain) {
+      if (req.user.role !== "school_super_admin") {
+        return fail(res, "Only a school proprietor or authorised board Super Admin can change the school address.", 403);
+      }
+
+      if (
+        !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(requestedSubdomain) ||
+        RESERVED_SUBDOMAINS.has(requestedSubdomain)
+      ) {
+        return fail(res, "Choose a valid available subdomain using letters, numbers and hyphens.");
+      }
+
+      const existingSchool = await School.findOne({
+        _id: { $ne: req.school._id },
+        $or: [{ subdomain: requestedSubdomain }, { slug: requestedSubdomain }]
+      }).select("_id");
+
+      if (existingSchool) return fail(res, "That school address is already in use. Choose another subdomain.", 409);
+      req.school.subdomain = requestedSubdomain;
+    }
+
     req.school.name = clean(name);
     req.school.email = clean(email).toLowerCase();
     req.school.phone = clean(phone);
