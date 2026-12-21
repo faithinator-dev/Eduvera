@@ -15,7 +15,7 @@
   <main>
     <h1>We couldn't find this school.</h1>
     <p><% if (subdomain) { %>The address "<%= subdomain %>" is not currently connected to an Eduvera school.<% } else { %>This school address is not valid.<% } %></p>
-    <a href="https://<%= (process.env?.APP_BASE_DOMAIN || 'eduvera.com') %>">Visit Eduvera</a>
+    <a href="https://eduvera.com">Visit Eduvera</a>
   </main>
 </body>
 </html>
