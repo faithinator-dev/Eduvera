@@ -30,7 +30,7 @@
                 </span>
                 <span class="admin-info">
                     <strong><%= user.firstName %> <%= user.lastName %></strong>
-                    <span>Administrator</span>
+                    <span><%= user.role === "school_super_admin" ? "Proprietor / Board" : "School Admin" %></span>
                 </span>
                 <span class="profile-arrow" aria-hidden="true">▾</span>
             </summary>
@@ -39,7 +39,7 @@
                 <div class="profile-dropdown-heading">
                     <strong><%= user.firstName %> <%= user.lastName %></strong>
                     <span><%= user.email %></span>
-                    <small>School administrator</small>
+                    <small><%= user.role === "school_super_admin" ? "School proprietor / board" : "School administrator" %></small>
                 </div>
 
                 <a href="/admin/profile">
