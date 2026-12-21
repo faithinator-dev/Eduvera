@@ -241,7 +241,7 @@ const createThreadMessage = async ({
 const getContactOptions = async (req) => {
   const role = req.user.role;
 
-  if (role === "school_admin") {
+  if (role === "school_admin" || role === "school_super_admin") {
     const users = await User.find({
       school: req.user.school,
       _id: { $ne: req.user._id },
