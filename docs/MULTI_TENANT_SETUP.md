@@ -56,13 +56,13 @@ Each school has:
 - `portalSettings.homepageMode = "website"`: render the school homepage at `/`.
 - `portalSettings.homepageMode = "portal-only"`: redirect `/` to `/login`.
 
-The registration form allows a school to choose the subdomain and homepage mode. The school homepage links to role-specific login choices.
+The registration form allows a school to choose the subdomain and homepage mode. An administrator can later update the homepage mode, welcome title and message under School Settings. The school homepage links to role-specific login choices.
 
 ## Role management
 
 The first account registered for a new school becomes `school_super_admin`. A School Super Admin can manage roles at `/admin/roles`.
 
-The School Super Admin is the proprietor/owner/board role. The School Admin role represents the principal/headmaster and school management. A School Super Admin can use routes that require the School Admin role, but a School Admin cannot access the Super Admin role-management screen.
+The School Super Admin is the proprietor/owner/board role. The School Admin role represents the principal/headmaster and school management. A School Super Admin can use routes that require the School Admin role, but a School Admin cannot access the Super Admin role-management screen. Role changes are recorded in the role-management audit history, and an owner cannot remove their own Super Admin role.
 
 Student and parent role changes are blocked in the generic role manager because those roles are connected to student profiles and parent-student relationships. Manage those accounts through their school records.
 
