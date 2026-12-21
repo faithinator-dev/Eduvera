@@ -23,7 +23,7 @@
   <div class="dashboard-layout">
     <%- include("partials/sidebar", { user, school }) %>
     <main class="main-content">
-      <%- include("partials/topbar", { user, school, title: "Role Management" }) %>
+      <%- include("partials/topbar", { user, pageTitle: "Role Management" }) %>
       <section class="role-page">
         <h1>School role management</h1>
         <p class="role-intro">Assign responsibilities within <strong><%= school?.name || "your school" %></strong>. Only school Super Admins can change roles. Changes take effect on the user's next request.</p>
