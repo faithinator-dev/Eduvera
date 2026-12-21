@@ -60,6 +60,7 @@ router.get("/admin/hr", protect, requireRole("school_admin"), loadSchool, async 
 
 router.post("/admin/hr/staff", protect, requireRole("school_admin"), loadSchool, async (req, res) => {
   let createdUser = null;
+  let createdRole = "staff";
   try {
     const firstName = clean(req.body.firstName);
     const lastName = clean(req.body.lastName);
@@ -70,7 +71,7 @@ router.post("/admin/hr/staff", protect, requireRole("school_admin"), loadSchool,
     const department = clean(req.body.department);
     const designation = clean(req.body.designation);
     const allowedStaffRoles = ["sub_teacher", "bursar", "librarian", "staff"];
-    const staffRole = allowedStaffRoles.includes(req.body.role) ? req.body.role : "staff";
+    createdRole = allowedStaffRoles.includes(req.body.role) ? req.body.role : "staff";
     const employmentType = employmentTypes.includes(req.body.employmentType) ? req.body.employmentType : "full_time";
     const hireDate = req.body.hireDate ? new Date(req.body.hireDate) : null;
     const contractEndDate = req.body.contractEndDate ? new Date(req.body.contractEndDate) : null;
@@ -84,12 +85,12 @@ router.post("/admin/hr/staff", protect, requireRole("school_admin"), loadSchool,
     if (await User.findOne({ school: req.user.school, email }).select("_id")) return res.status(409).send("This email is already used by an account in your school.");
     if (employeeId && await StaffProfile.findOne({ school: req.user.school, employeeId }).select("_id")) return res.status(409).send("This staff ID is already in use.");
 
-    createdUser = await User.create({ school: req.user.school, firstName, lastName, email, phone, password, role: staffRole, isActive: true });
+    createdUser = await User.create({ school: req.user.school, firstName, lastName, email, phone, password, role: createdRole, isActive: true });
     await StaffProfile.create({ school: req.user.school, user: createdUser._id, employeeId, department, designation, employmentType, hireDate, contractEndDate });
     return res.redirect("/admin/hr?created=1");
   } catch (error) {
     if (createdUser) {
-      await User.findOneAndDelete({ _id: createdUser._id, school: req.user.school, role: staffRole }).catch(() => {});
+      await User.findOneAndDelete({ _id: createdUser._id, school: req.user.school, role: createdRole }).catch(() => {});
     }
     console.error("CREATE STAFF:", error);
     return res.status(error.code === 11000 ? 409 : 500).send(error.code === 11000 ? "This staff ID or account already exists." : "Unable to create staff account.");
