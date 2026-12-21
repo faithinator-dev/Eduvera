@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 
 const User = require("../models/User");
 const School = require("../models/School");
+const RoleChangeLog = require("../models/RoleChangeLog");
 const { SCHOOL_ROLES, ROLE_LABELS } = require("../config/roles");
 const { protect, requireRole } = require("../middleware/auth");
 
@@ -16,15 +17,22 @@ const loadSchoolUsers = async (schoolId) =>
 
 router.get("/roles", protect, requireRole("school_super_admin"), async (req, res) => {
   try {
-    const [users, school] = await Promise.all([
+    const [users, school, roleLogs] = await Promise.all([
       loadSchoolUsers(req.user.school),
-      School.findById(req.user.school).select("name").lean()
+      School.findById(req.user.school).select("name").lean(),
+      RoleChangeLog.find({ school: req.user.school })
+        .sort({ changedAt: -1 })
+        .limit(25)
+        .populate("changedBy", "firstName lastName")
+        .populate("targetUser", "firstName lastName email")
+        .lean()
     ]);
     return res.render("admin/role-management", {
       title: "Role Management — Eduvera",
       user: req.user,
       school,
       users,
+      roleLogs,
       roles: SCHOOL_ROLES,
       roleLabels: ROLE_LABELS,
       error: null,
@@ -76,8 +84,17 @@ router.post("/roles/:userId", protect, requireRole("school_super_admin"), async 
       }
     }
 
+    const previousRole = target.role;
     target.role = nextRole;
     await target.save();
+
+    await RoleChangeLog.create({
+      school: req.user.school,
+      changedBy: req.user._id,
+      targetUser: target._id,
+      previousRole,
+      newRole: nextRole
+    });
 
     return res.redirect("/admin/roles?saved=1");
   } catch (error) {
