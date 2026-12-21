@@ -43,9 +43,6 @@ router.post("/roles/:userId", protect, requireRole("school_super_admin"), async 
     }
 
     const nextRole = String(req.body.role || "").trim();
-    if (!SCHOOL_ROLES.includes(nextRole)) {
-      return res.status(400).send("Choose a valid school role.");
-    }
 
     const target = await User.findOne({
       _id: req.params.userId,
@@ -53,6 +50,11 @@ router.post("/roles/:userId", protect, requireRole("school_super_admin"), async 
     }).select("firstName lastName email role isActive");
 
     if (!target) return res.status(404).send("School user not found.");
+
+    const isUnchangedLegacyStaff = target.role === "staff" && nextRole === "staff";
+    if (!SCHOOL_ROLES.includes(nextRole) && !isUnchangedLegacyStaff) {
+      return res.status(400).send("Choose a valid school role.");
+    }
 
     if (
       (target.role === "student" || target.role === "parent" ||
