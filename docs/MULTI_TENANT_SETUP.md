@@ -56,7 +56,7 @@ Each school has:
 - `portalSettings.homepageMode = "website"`: render the school homepage at `/`.
 - `portalSettings.homepageMode = "portal-only"`: redirect `/` to `/login`.
 
-The registration form allows a school to choose the subdomain and homepage mode. An administrator can later update the homepage mode, welcome title and message under School Settings. The school homepage links to role-specific login choices.
+The registration form allows a school to choose the subdomain and homepage mode. An authorised School Super Admin can later change the subdomain and update homepage mode, welcome title and message under School Settings. A previous generated school slug remains a hostname fallback for older records. The school homepage links to role-specific login choices.
 
 ## Role management
 
