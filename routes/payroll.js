@@ -44,7 +44,7 @@ const parseLines = (names, amounts) => {
 
 const loadPeople = async (schoolId) => {
   const [people, staffProfiles, teacherProfiles, salaries] = await Promise.all([
-    User.find({ school: schoolId, role: { $in: ["teacher", "staff"] }, isActive: true })
+    User.find({ school: schoolId, role: { $in: ["teacher", "sub_teacher", "bursar", "librarian", "staff"] }, isActive: true })
       .select("firstName lastName email role").sort({ firstName: 1, lastName: 1 }).lean(),
     StaffProfile.find({ school: schoolId }).lean(),
     TeacherProfile.find({ school: schoolId }).lean(),
@@ -86,7 +86,7 @@ router.post("/admin/payroll/salary/:userId", protect, requireRole("school_admin"
   try {
     if (!mongoose.isValidObjectId(req.params.userId)) return res.status(404).send("Employee not found.");
     const employee = await User.findOne({
-      _id: req.params.userId, school: req.user.school, role: { $in: ["teacher", "staff"] }, isActive: true
+      _id: req.params.userId, school: req.user.school, role: { $in: ["teacher", "sub_teacher", "bursar", "librarian", "staff"] }, isActive: true
     }).select("_id");
     if (!employee) return res.status(404).send("Active employee not found in this school.");
     const baseSalary = Number(req.body.baseSalary);
