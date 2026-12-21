@@ -10,7 +10,10 @@ const { protect, requireRole } = require("../middleware/auth");
 const router = express.Router();
 
 const loadSchoolUsers = async (schoolId) =>
-  User.find({ school: schoolId })
+  User.find({
+    school: schoolId,
+    role: { $nin: ["student", "parent"] }
+  })
     .select("firstName lastName email role isActive createdAt")
     .sort({ role: 1, firstName: 1, lastName: 1 })
     .lean();
