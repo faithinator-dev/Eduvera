@@ -23,6 +23,9 @@ const { csrfProtection } = require("./middleware/csrf");
 const { securityHeaders } = require("./middleware/securityHeaders");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 const authRoutes = require("./routes/auth");
+const portalEntryRoutes = require("./routes/portalEntry");
+const roleManagementRoutes = require("./routes/roleManagement");
+const { tenantContext } = require("./middleware/tenant");
 const subscriptionRoutes = require("./routes/subscription");
 const adminRoutes = require("./routes/admin");
 const adminWorkspaceRoutes = require("./routes/adminWorkspace");
@@ -67,6 +70,17 @@ app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
 app.get("/", (req, res) => {
+  if (req.school) {
+    if (req.school.portalSettings?.homepageMode === "portal-only") {
+      return res.redirect("/login");
+    }
+
+    return res.render("school/home", {
+      title: req.school.name + " â€” Eduvera",
+      school: req.school
+    });
+  }
+
   const canonicalUrl = process.env.APP_URL
     ? String(process.env.APP_URL).replace(/\/$/, "")
     : "http://localhost:" + PORT;
@@ -81,9 +95,11 @@ app.get("/terms", (req, res) => res.render("terms", { title: "Terms of Service â
 
 app.use("/", siteRoutes);
 app.use("/", authRoutes);
+app.use("/", portalEntryRoutes);
 app.use("/", subscriptionRoutes);
 app.use("/", mediaRoutes);
 app.use("/admin", adminRoutes);
+app.use("/admin", roleManagementRoutes);
 app.use("/admin", adminWorkspaceRoutes);
 app.use("/admin", senateRoutes);
 app.use("/admin", studentRoutes);
